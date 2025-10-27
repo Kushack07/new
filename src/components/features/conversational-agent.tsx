@@ -77,7 +77,7 @@ export function ConversationalAgent() {
           Conversational Companion
         </CardTitle>
         <CardDescription>
-          Talk through your feelings with an empathetic AI companion, powered by Dialogflow.
+          Talk through your feelings with an empathetic AI companion, powered by the Gemini API.
         </CardDescription>
       </CardHeader>
       <CardContent>
