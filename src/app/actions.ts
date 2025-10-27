@@ -20,6 +20,23 @@ export interface JournalFormState {
   timestamp: number;
 }
 
+/**
+ * Placeholder function to simulate sending an SOS alert.
+ * In a real application, this would trigger a backend service
+ * to send a push notification via Firebase Cloud Messaging (FCM).
+ * @param userId - The ID of the user in crisis.
+ * @param entry - The journal entry that triggered the alert.
+ */
+async function sendSosAlertToCaretakers(userId: string, entry: string) {
+  // TODO: Implement actual FCM logic here.
+  // 1. Fetch the user's designated caretakers from Firestore.
+  // 2. For each caretaker, get their FCM token.
+  // 3. Construct a notification payload with the user's name and a warning.
+  // 4. Use the Firebase Admin SDK to send the message to the caretakers' tokens.
+  console.log(`SOS Alert triggered for user ${userId}. Entry: "${entry}". Notifying caretakers.`);
+  // This is a simulation. In a real app, do not log sensitive entry data.
+}
+
 export async function analyzeJournalEntry(
   prevState: JournalFormState,
   formData: FormData
@@ -41,6 +58,12 @@ export async function analyzeJournalEntry(
   try {
     const { emotion, sentimentScore, isCrisis } = await detectUserEmotion({ text: userInput });
     const { response } = await generateEmpatheticResponse({ emotionalState: emotion, userInput });
+
+    if (isCrisis) {
+      // In a real app, you would get the authenticated user's ID here.
+      const mockUserId = 'user-123-mock'; 
+      await sendSosAlertToCaretakers(mockUserId, userInput);
+    }
 
     return {
       message: 'Analysis complete.',
