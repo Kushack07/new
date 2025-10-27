@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
   Card,
@@ -45,7 +46,7 @@ const EmotionIcon = ({ emotion }: { emotion: string }) => {
 };
 
 export function JournalSection() {
-  const [state, formAction] = useFormState(analyzeJournalEntry, initialState);
+  const [state, formAction] = useActionState(analyzeJournalEntry, initialState);
   const [displayedState, setDisplayedState] = useState(initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);

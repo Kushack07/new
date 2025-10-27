@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { useEffect, useState, type FC } from 'react';
 import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Tooltip } from 'recharts';
 import {
@@ -48,7 +49,7 @@ function SummaryButton() {
 }
 
 export function ProgressOverview() {
-  const [summaryState, formAction] = useFormState(generateWeeklySummary, initialSummaryState);
+  const [summaryState, formAction] = useActionState(generateWeeklySummary, initialSummaryState);
   const [displayedSummaryState, setDisplayedSummaryState] = useState(initialSummaryState);
   const [forecast, setForecast] = useState<MoodForecastOutput | null>(null);
   const [isForecastLoading, setIsForecastLoading] = useState(true);
