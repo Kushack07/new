@@ -5,6 +5,7 @@ import { detectUserEmotion } from '@/ai/flows/detect-user-emotion';
 import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-response';
 import { summarizeProgress } from '@/ai/flows/summarize-progress';
 import { transcribeAudio as transcribeAudioFlow, TranscribeAudioInput, TranscribeAudioOutput } from '@/ai/flows/transcribe-audio';
+import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowResponseInput, GetDialogflowResponseOutput } from '@/ai/flows/get-dialogflow-response';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 
@@ -89,4 +90,8 @@ export async function generateWeeklySummary(
 
 export async function transcribeAudio(input: TranscribeAudioInput): Promise<TranscribeAudioOutput> {
   return await transcribeAudioFlow(input);
+}
+
+export async function getDialogflowResponse(input: GetDialogflowResponseInput): Promise<GetDialogflowResponseOutput> {
+    return await getDialogflowResponseFlow(input);
 }
