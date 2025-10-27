@@ -19,9 +19,9 @@ import { Menu } from 'lucide-react';
 
 const NavLinks = () => (
     <>
-        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Home</Link>
+        <Link href="/" className="text-sm font-medium text-foreground underline-offset-4 underline">Home</Link>
         <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">About Us</Link>
-        <Link href="#" className="text-sm font-medium text-foreground underline-offset-4 underline">Services</Link>
+        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Services</Link>
         <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Contact Us</Link>
     </>
 )
@@ -84,22 +84,22 @@ export function AppHeader() {
         <nav className="hidden md:flex gap-6 items-center">
             <NavLinks />
         </nav>
-        <div className="hidden md:flex items-center gap-4">
+        <div className="flex items-center gap-4">
              <UserNav />
+             <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="md:hidden">
+                  <Menu className="h-6 w-6" />
+                  <span className="sr-only">Toggle navigation menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left">
+                <nav className="grid gap-6 text-lg font-medium mt-10">
+                    <NavLinks />
+                </nav>
+              </SheetContent>
+            </Sheet>
         </div>
-         <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="outline" size="icon" className="md:hidden">
-              <Menu className="h-6 w-6" />
-              <span className="sr-only">Toggle navigation menu</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left">
-            <nav className="grid gap-6 text-lg font-medium mt-10">
-                <NavLinks />
-            </nav>
-          </SheetContent>
-        </Sheet>
       </div>
     </header>
   );
