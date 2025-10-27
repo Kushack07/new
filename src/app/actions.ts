@@ -9,7 +9,6 @@ import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowRespon
 import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
-import { Auth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 const journalSchema = z.object({
   entry: z.string().min(10, { message: 'Your entry should be at least 10 characters long.' }).max(1000, { message: 'Your entry should be no more than 1000 characters.' }),
@@ -126,47 +125,7 @@ export async function getMoodForecast(): Promise<MoodForecastOutput> {
     return await getMoodForecastFlow();
 }
 
-const authSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
-
 export interface AuthFormState {
   message: string | null;
   success: boolean;
-}
-
-async function authAction(
-  authFunction: (auth: Auth, email: any, password: any) => Promise<any>,
-  prevState: AuthFormState,
-  formData: FormData
-): Promise<AuthFormState> {
-  const validatedFields = authSchema.safeParse(Object.fromEntries(formData));
-  if (!validatedFields.success) {
-    return { message: 'Invalid email or password.', success: false };
-  }
-  const { email, password } = validatedFields.data;
-
-  try {
-    const { getSdks } = await import('@/firebase');
-    const { auth } = getSdks();
-    await authFunction(auth, email, password);
-    return { message: null, success: true };
-  } catch (e: any) {
-    return { message: e.message, success: false };
-  }
-}
-
-export async function signUp(
-  prevState: AuthFormState,
-  formData: FormData
-): Promise<AuthFormState> {
-  return authAction(createUserWithEmailAndPassword, prevState, formData);
-}
-
-export async function signIn(
-  prevState: AuthFormState,
-  formData: FormData
-): Promise<AuthFormState> {
-  return authAction(signInWithEmailAndPassword, prevState, formData);
 }

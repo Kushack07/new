@@ -84,8 +84,8 @@ export function AppHeader() {
         <nav className="hidden md:flex gap-6 items-center">
             <NavLinks />
         </nav>
-        <div className="hidden md:flex">
-             {/* Placeholder for future user nav */}
+        <div className="hidden md:flex items-center gap-4">
+             <UserNav />
         </div>
          <Sheet>
           <SheetTrigger asChild>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,31 +13,71 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { signIn, signUp, type AuthFormState } from '@/app/actions';
+import { type AuthFormState } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { AlertCircle } from 'lucide-react';
-import { useUser } from '@/firebase';
-
-const initialSignInState: AuthFormState = { message: null, success: false };
-const initialSignUpState: AuthFormState = { message: null, success: false };
+import { AlertCircle, Loader2 } from 'lucide-react';
+import { useAuth, useUser } from '@/firebase';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { user } = useUser();
-  const [signInState, signInAction] = useActionState(signIn, initialSignInState);
-  const [signUpState, signUpAction] = useActionState(signUp, initialSignUpState);
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  
+  const [signInError, setSignInError] = useState<string | null>(null);
+  const [signUpError, setSignUpError] = useState<string | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isSigningUp, setIsSigningUp] = useState(false);
 
   useEffect(() => {
     if (user && !user.isAnonymous) {
       router.push('/');
     }
   }, [user, router]);
-  
-  useEffect(() => {
-    if (signInState.success || signUpState.success) {
-      router.push('/');
+
+  const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSigningIn(true);
+    setSignInError(null);
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      // Redirect is handled by the useEffect above
+    } catch (e: any) {
+      setSignInError(e.message);
+    } finally {
+      setIsSigningIn(false);
     }
-  }, [signInState, signUpState, router]);
+  };
+
+  const handleSignUp = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSigningUp(true);
+    setSignUpError(null);
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+    
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      // Redirect is handled by the useEffect above
+    } catch (e: any) {
+      setSignUpError(e.message);
+    } finally {
+      setIsSigningUp(false);
+    }
+  };
+  
+  if (isUserLoading || (user && !user.isAnonymous)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-10 w-10 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -54,24 +94,27 @@ export default function LoginPage() {
                 Sign in to your SentiHeal account to continue.
               </CardDescription>
             </CardHeader>
-            <form action={signInAction}>
+            <form onSubmit={handleSignIn}>
               <CardContent className="space-y-4">
-                {signInState?.message && (
+                {signInError && (
                   <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{signInState.message}</AlertDescription>
+                    <AlertDescription>{signInError}</AlertDescription>
                   </Alert>
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="email-signin">Email</Label>
-                  <Input id="email-signin" name="email" type="email" placeholder="m@example.com" required />
+                  <Input id="email-signin" name="email" type="email" placeholder="m@example.com" required disabled={isSigningIn}/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password-signin">Password</Label>
-                  <Input id="password-signin" name="password" type="password" required />
+                  <Input id="password-signin" name="password" type="password" required disabled={isSigningIn}/>
                 </div>
-                <Button type="submit" className="w-full">Sign In</Button>
+                <Button type="submit" className="w-full" disabled={isSigningIn}>
+                  {isSigningIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Sign In
+                </Button>
               </CardContent>
             </form>
           </Card>
@@ -84,24 +127,27 @@ export default function LoginPage() {
                 Create an account to get started with SentiHeal.
               </CardDescription>
             </CardHeader>
-             <form action={signUpAction}>
+             <form onSubmit={handleSignUp}>
               <CardContent className="space-y-4">
-                {signUpState?.message && (
+                {signUpError && (
                   <Alert variant="destructive">
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{signUpState.message}</AlertDescription>
+                    <AlertDescription>{signUpError}</AlertDescription>
                   </Alert>
                 )}
                 <div className="space-y-2">
                   <Label htmlFor="email-signup">Email</Label>
-                  <Input id="email-signup" name="email" type="email" placeholder="m@example.com" required />
+                  <Input id="email-signup" name="email" type="email" placeholder="m@example.com" required disabled={isSigningUp}/>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="password-signup">Password</Label>
-                  <Input id="password-signup" name="password" type="password" required minLength={6} />
+                  <Input id="password-signup" name="password" type="password" required minLength={6} disabled={isSigningUp}/>
                 </div>
-                <Button type="submit" className="w-full">Sign Up</Button>
+                <Button type="submit" className="w-full" disabled={isSigningUp}>
+                  {isSigningUp && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Sign Up
+                </Button>
               </CardContent>
             </form>
           </Card>
