@@ -1,6 +1,8 @@
 import { AppHeader } from "@/components/layout/app-header";
 import { FeaturesSection } from "@/components/features/features-section";
 import { Hero } from "@/components/features/hero";
+import { FindDoctorSection } from "@/components/features/find-doctor-section";
+import { Footer } from "@/components/layout/footer";
 
 export default function Home() {
   return (
@@ -9,7 +11,9 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <FeaturesSection />
+        <FindDoctorSection />
       </main>
+      <Footer />
     </div>
   );
 }
