@@ -1,41 +1,40 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 import Link from 'next/link';
 
 export function Hero() {
-  return (
-    <section className="bg-gradient-to-br from-background to-card py-24 md:py-32">
-      <div className="container mx-auto flex flex-col md:flex-row items-center px-6 gap-12">
-        {/* Left: Text */}
-        <div className="md:w-1/2 space-y-6 text-center md:text-left">
-          <h1 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">
-            Empower Your Mind with <span className="text-primary">SentiHeal</span>
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Your AI-powered companion for emotional wellness — track moods, talk with empathy, and find peace through smart mental health insights.
-          </p>
-          <div className="flex space-x-4 justify-center md:justify-start">
-             <Button asChild size="lg">
-                <Link href="/journal">Get Started</Link>
-             </Button>
-             <Button asChild size="lg" variant="outline">
-                <Link href="#about">Learn More</Link>
-             </Button>
-          </div>
-        </div>
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-background-calm');
 
-        {/* Right: Image */}
-        <div className="md:w-1/2 flex justify-center">
-           <Image
-              alt="AI and mental health concept illustration"
-              className="mx-auto aspect-square overflow-hidden rounded-2xl object-cover sm:w-full max-w-md shadow-2xl"
-              height="550"
-              src="https://images.unsplash.com/photo-1678893049193-0170461873ea?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-              width="550"
-              data-ai-hint="ai mental health"
-            />
+  return (
+    <section className="relative w-full h-[600px] flex items-center justify-center text-center">
+      {heroImage && (
+        <Image
+          src={heroImage.imageUrl}
+          alt={heroImage.description}
+          fill
+          className="object-cover"
+          data-ai-hint={heroImage.imageHint}
+          priority
+        />
+      )}
+      <div className="absolute inset-0 bg-white/20 backdrop-blur-sm"></div>
+      <div className="relative z-10 space-y-6 max-w-2xl px-4">
+        <h1 className="text-4xl md:text-5xl font-bold text-slate-800 leading-tight">
+          Empower Your Mind with <span className="text-primary">SentiHeal</span>
+        </h1>
+        <p className="text-lg text-slate-600">
+          Your AI-powered companion for emotional wellness — track moods, talk with empathy, and find peace through smart mental health insights.
+        </p>
+        <div className="flex space-x-4 justify-center md:justify-center">
+          <Button asChild size="lg">
+            <Link href="/journal">Get Started</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="bg-white/50 border-primary/50 text-primary hover:bg-white/80">
+            <Link href="#about">Learn More</Link>
+          </Button>
         </div>
       </div>
     </section>
