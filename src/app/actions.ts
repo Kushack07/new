@@ -22,18 +22,18 @@ export interface JournalFormState {
 
 /**
  * Placeholder function to simulate sending an SOS alert.
- * In a real application, this would trigger a backend service
- * to send a push notification via Firebase Cloud Messaging (FCM).
+ * In a real application, this would trigger a backend service.
  * @param userId - The ID of the user in crisis.
  * @param entry - The journal entry that triggered the alert.
  */
 async function sendSosAlertToCaretakers(userId: string, entry: string) {
-  // TODO: Implement actual FCM logic here.
-  // 1. Fetch the user's designated caretakers from Firestore.
-  // 2. For each caretaker, get their FCM token.
-  // 3. Construct a notification payload with the user's name and a warning.
-  // 4. Use the Firebase Admin SDK to send the message to the caretakers' tokens.
-  console.log(`SOS Alert triggered for user ${userId}. Entry: "${entry}". Notifying caretakers.`);
+  // TODO: Implement actual backend logic here.
+  // 1. Fetch the user's location using Google Maps Geolocation API or Find My Device.
+  // 2. Fetch the user's designated caretakers from Firestore.
+  // 3. For each caretaker, get their FCM token.
+  // 4. Construct a notification payload via Firebase Cloud Messaging (FCM) including the user's name, a warning, and their location.
+  // 5. Use the Firebase Admin SDK to send the message.
+  console.log(`SOS Alert triggered for user ${userId}. Entry: "${entry}". Notifying caretakers with location.`);
   // This is a simulation. In a real app, do not log sensitive entry data.
 }
 
