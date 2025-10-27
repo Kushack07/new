@@ -59,10 +59,10 @@ export function ProgressOverview() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <TrendingUp />
-          Your Weekly Progress
+          Emotional Trend Analysis
         </CardTitle>
         <CardDescription>
-          Visualize your emotional journey over the past week.
+          Visualize your emotional journey. These trends are generated from your entries and can be enhanced by powerful analytics tools.
         </CardDescription>
       </CardHeader>
       <CardContent>
