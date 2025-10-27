@@ -13,3 +13,12 @@ export type JournalAnalysis = {
   subject?: string;
   summary?: string;
 };
+
+export type PersonalizedRecommendation = {
+  id: string;
+  title: string;
+  description: string;
+  Icon: React.ElementType;
+  link: string;
+  reason: string;
+};

@@ -1,5 +1,5 @@
-import type { GuidedExercise } from '@/lib/definitions';
-import { BrainCircuit, Wind, Fingerprint } from 'lucide-react';
+import type { GuidedExercise, PersonalizedRecommendation } from '@/lib/definitions';
+import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck } from 'lucide-react';
 
 export const guidedExercises: GuidedExercise[] = [
   {
@@ -44,3 +44,30 @@ Day 5: TGIF. I'm exhausted but glad the week is almost over. I feel a sense of r
 Day 6: Spent the day resting and watching movies. It was good to disconnect. Feeling peaceful.
 Day 7: Feeling optimistic about the week ahead. Ready to tackle my challenges with a clearer mind. I feel hopeful.
 `;
+
+export const personalizedRecommendations: PersonalizedRecommendation[] = [
+  {
+    id: 'playlist-1',
+    title: 'Calming Morning Meditation',
+    description: 'A 10-minute guided meditation playlist to start your day with peace.',
+    Icon: Youtube,
+    link: 'https://www.youtube.com/results?search_query=10+minute+morning+meditation',
+    reason: "Because you've mentioned feeling overwhelmed.",
+  },
+  {
+    id: 'playlist-2',
+    title: 'Focus & Concentration Music',
+    description: 'Instrumental tracks to help you focus during work hours.',
+    Icon: Youtube,
+    link: 'https://www.youtube.com/results?search_query=focus+music',
+    reason: 'To help with your work-related stress.',
+  },
+   {
+    id: 'prompt-1',
+    title: 'Journal Prompt: Small Victories',
+    description: 'Reflect on three small things that went well today.',
+    Icon: UserCheck,
+    link: '#',
+    reason: 'To build on the positive momentum from your recent entries.',
+  },
+];

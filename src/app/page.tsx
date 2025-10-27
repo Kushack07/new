@@ -5,6 +5,7 @@ import { GuidedExercises } from "@/components/features/guided-exercises";
 import { CrisisSupport } from "@/components/features/crisis-support";
 import { FacialEmotionRecognition } from "@/components/features/facial-emotion-recognition";
 import { ConversationalAgent } from "@/components/features/conversational-agent";
+import { PersonalizedRecommendations } from "@/components/features/personalized-recommendations";
 
 export default function Home() {
   return (
@@ -20,6 +21,7 @@ export default function Home() {
           </div>
           <div className="space-y-8">
             <ProgressOverview />
+            <PersonalizedRecommendations />
             <CrisisSupport />
           </div>
         </div>
