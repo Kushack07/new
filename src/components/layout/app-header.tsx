@@ -13,15 +13,64 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { LogOut } from 'lucide-react';
+import { LogOut, MapPin, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
-import { Menu } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+
+const FindDoctorLink = () => {
+  const { toast } = useToast();
+
+  const handleFindDoctor = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: 'destructive',
+        title: 'Geolocation Not Supported',
+        description: 'Your browser does not support geolocation.',
+      });
+      window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+      return;
+    }
+
+    toast({
+      title: 'Finding Your Location',
+      description: 'Please allow location access to find doctors near you.',
+    });
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        window.open(
+          `https://www.google.com/maps/search/mental+health+doctor/@${latitude},${longitude},14z`,
+          '_blank'
+        );
+      },
+      () => {
+        toast({
+          variant: 'destructive',
+          title: 'Location Access Denied',
+          description: 'Searching for doctors without your precise location.',
+        });
+        window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+      }
+    );
+  };
+
+  return (
+    <button onClick={handleFindDoctor} className="flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+      <MapPin className="mr-2 h-4 w-4" />
+      Find a Doctor
+    </button>
+  );
+};
+
 
 const NavLinks = () => (
     <>
         <Link href="/" className="text-sm font-medium text-foreground underline-offset-4 underline">Home</Link>
         <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">About Us</Link>
         <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Services</Link>
+        <FindDoctorLink />
         <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Contact Us</Link>
     </>
 )
