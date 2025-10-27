@@ -17,8 +17,8 @@ const DetectUserEmotionInputSchema = z.object({
 export type DetectUserEmotionInput = z.infer<typeof DetectUserEmotionInputSchema>;
 
 const DetectUserEmotionOutputSchema = z.object({
-  emotion: z.string().describe('The detected emotion from the user input.'),
-  sentimentScore: z.number().describe('The sentiment score of the user input. Range from -1 to 1'),
+  emotion: z.string().describe('The detected emotion from the user input. Common emotions include: joy, sadness, anger, fear, surprise, disgust, love, hope, etc. You can also use more nuanced emotions like "overwhelmed" or "anxious".'),
+  sentimentScore: z.number().describe('The sentiment score of the user input. Range from -1 (very negative) to 1 (very positive).'),
 });
 export type DetectUserEmotionOutput = z.infer<typeof DetectUserEmotionOutputSchema>;
 
@@ -32,12 +32,9 @@ const prompt = ai.definePrompt({
   output: {schema: DetectUserEmotionOutputSchema},
   prompt: `You are an AI that detects the emotion of the user from their text input.
 
-  Analyze the following text and determine the user's emotion and sentiment score. Sentiment score range from -1 to 1.
+  Analyze the following text and determine the user's emotion and sentiment score.
 
   Text: {{{text}}}`,
-  config: {
-    model: 'googleCloud/language-v1-analyzeSentiment',
-  },
 });
 
 const detectUserEmotionFlow = ai.defineFlow(
@@ -47,7 +44,37 @@ const detectUserEmotionFlow = ai.defineFlow(
     outputSchema: DetectUserEmotionOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    
+    // First, get the sentiment from the Natural Language API
+    const sentimentAnalysis = await ai.generate({
+      model: 'googleai/gemini-2.5-flash',
+      prompt: `Analyze the sentiment of the following text and provide a score from -1.0 to 1.0. Text: "${input.text}"`,
+      output: {
+        schema: z.object({ sentimentScore: z.number() }),
+      },
+      config: {
+        temperature: 0.1,
+      }
+    });
+    
+    const sentimentScore = sentimentAnalysis.output?.sentimentScore ?? 0;
+
+    // Then, get the emotion from the generative model
+    const emotionAnalysis = await ai.generate({
+      prompt: `Based on the following text, what is the primary emotion being expressed? Text: "${input.text}"`,
+      output: {
+        schema: z.object({ emotion: z.string() }),
+      },
+      config: {
+        temperature: 0.4,
+      }
+    });
+    
+    const emotion = emotionAnalysis.output?.emotion ?? 'neutral';
+
+    return {
+      emotion,
+      sentimentScore,
+    };
   }
 );
