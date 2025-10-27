@@ -12,6 +12,7 @@ export type JournalAnalysis = {
   response: string;
   subject?: string;
   summary?: string;
+  isCrisis?: boolean;
 };
 
 export type PersonalizedRecommendation = {

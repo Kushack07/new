@@ -103,7 +103,11 @@ export function JournalSection() {
   useEffect(() => {
     if (state.timestamp !== displayedState.timestamp) {
       setDisplayedState(state);
-      if (state.analysis) {
+      
+      // Dispatch a custom event with the analysis results
+      window.dispatchEvent(new CustomEvent('journalAnalyzed', { detail: state }));
+
+      if (state.analysis && !state.analysis.isCrisis) {
         formRef.current?.reset();
       }
     }
@@ -162,7 +166,7 @@ export function JournalSection() {
         </CardFooter>
       </form>
 
-      {displayedState.analysis && (
+      {displayedState.analysis && !displayedState.analysis.isCrisis && (
         <div className="p-6 pt-0">
           <Alert className="bg-secondary/50">
             <div className="flex items-center justify-between">

@@ -39,7 +39,7 @@ export async function analyzeJournalEntry(
   const userInput = validatedFields.data.entry;
 
   try {
-    const { emotion, sentimentScore } = await detectUserEmotion({ text: userInput });
+    const { emotion, sentimentScore, isCrisis } = await detectUserEmotion({ text: userInput });
     const { response } = await generateEmpatheticResponse({ emotionalState: emotion, userInput });
 
     return {
@@ -48,6 +48,7 @@ export async function analyzeJournalEntry(
         emotion,
         sentimentScore,
         response,
+        isCrisis,
       },
       timestamp: Date.now(),
     };

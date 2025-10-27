@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A flow to detect the user's emotion from their text input.
+ * @fileOverview A flow to detect the user's emotion and potential crisis from their text input.
  *
  * - detectUserEmotion - A function that handles the emotion detection process.
  * - DetectUserEmotionInput - The input type for the detectUserEmotion function.
@@ -19,6 +19,7 @@ export type DetectUserEmotionInput = z.infer<typeof DetectUserEmotionInputSchema
 const DetectUserEmotionOutputSchema = z.object({
   emotion: z.string().describe('The detected emotion from the user input. Common emotions include: joy, sadness, anger, fear, surprise, disgust, love, hope, etc. You can also use more nuanced emotions like "overwhelmed" or "anxious".'),
   sentimentScore: z.number().describe('The sentiment score of the user input. Range from -1 (very negative) to 1 (very positive).'),
+  isCrisis: z.boolean().describe('Whether the user input contains phrases indicating a crisis or immediate danger.'),
 });
 export type DetectUserEmotionOutput = z.infer<typeof DetectUserEmotionOutputSchema>;
 
@@ -48,11 +49,8 @@ const detectUserEmotionFlow = ai.defineFlow(
     
     const sentimentScore = sentimentAnalysis.output?.sentimentScore ?? 0;
 
-    // Then, use a custom-trained Vertex AI model for emotion detection
-    // IMPORTANT: Replace 'your-vertex-ai-model-id' with your actual Vertex AI model endpoint ID.
+    // Then, use a model for emotion detection
     const emotionAnalysis = await ai.generate({
-      // This is a placeholder for your custom model.
-      // You would replace 'your-vertex-ai-model-id' with the ID of your deployed AutoML NLP model.
       model: 'googleai/gemini-2.5-flash', 
       prompt: `You are an AI that has been trained to classify emotions with high accuracy. Based on the following text, what is the primary emotion being expressed? Text: "${input.text}"`,
       output: {
@@ -65,9 +63,24 @@ const detectUserEmotionFlow = ai.defineFlow(
     
     const emotion = emotionAnalysis.output?.emotion ?? 'neutral';
 
+    // Finally, detect crisis phrases using Natural Language API capabilities
+    const crisisDetection = await ai.generate({
+      model: 'googleai/gemini-2.5-flash',
+      prompt: `You are a crisis detection system. Analyze the following text for any indication that the user is in immediate danger, is considering self-harm, or is in a crisis situation. Respond with only a boolean value. Text: "${input.text}"`,
+      output: {
+        schema: z.object({ isCrisis: z.boolean() }),
+      },
+      config: {
+        temperature: 0.0,
+      }
+    });
+
+    const isCrisis = crisisDetection.output?.isCrisis ?? false;
+
     return {
       emotion,
       sentimentScore,
+      isCrisis,
     };
   }
 );
