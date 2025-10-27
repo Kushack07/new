@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "breathing-exercise",
+      "description": "A person meditating peacefully outdoors by a lake.",
+      "imageUrl": "https://images.unsplash.com/photo-1536007164800-b7f11331f35c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWVkaXRhdGlvbiUyMG5hdHVyZXxlbnwwfHx8fDE3NjE0ODc2ODV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "meditation nature"
+    },
+    {
+      "id": "grounding-exercise",
+      "description": "A close-up of a hand gently touching a dewy leaf.",
+      "imageUrl": "https://images.unsplash.com/photo-1484538441406-ea31a113806f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoYW5kJTIwbmF0dXJlfGVufDB8fHx8MTc2MTU3NTA0OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "hand nature"
+    },
+    {
+      "id": "mindfulness-exercise",
+      "description": "Stacked stones on a beach at sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1532009877282-3340270e0529?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx6ZW4lMjBzdG9uZXN8ZW58MHx8fHwxNzYxNTc1MDQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "zen stones"
+    }
+  ]
 }

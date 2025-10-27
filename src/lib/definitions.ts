@@ -1,0 +1,15 @@
+export type GuidedExercise = {
+  id: string;
+  title: string;
+  description: string;
+  Icon: React.ElementType;
+  imageId: string;
+};
+
+export type JournalAnalysis = {
+  emotion: string;
+  sentimentScore: number;
+  response: string;
+  subject?: string;
+  summary?: string;
+};

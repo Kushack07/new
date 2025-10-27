@@ -1,0 +1,88 @@
+'use server';
+
+import { z } from 'zod';
+import { detectUserEmotion } from '@/ai/flows/detect-user-emotion';
+import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-response';
+import { summarizeProgress } from '@/ai/flows/summarize-progress';
+import { mockPastWeekEntries } from '@/lib/data';
+
+const journalSchema = z.object({
+  entry: z.string().min(10, { message: 'Your entry should be at least 10 characters long.' }).max(1000, { message: 'Your entry should be no more than 1000 characters.' }),
+});
+
+export interface JournalFormState {
+  message: string | null;
+  analysis: {
+    emotion: string;
+    response: string;
+  } | null;
+  timestamp: number;
+}
+
+export async function analyzeJournalEntry(
+  prevState: JournalFormState,
+  formData: FormData
+): Promise<JournalFormState> {
+  const validatedFields = journalSchema.safeParse({
+    entry: formData.get('entry'),
+  });
+
+  if (!validatedFields.success) {
+    return {
+      message: validatedFields.error.flatten().fieldErrors.entry?.[0] || 'Invalid input.',
+      analysis: null,
+      timestamp: Date.now(),
+    };
+  }
+
+  const userInput = validatedFields.data.entry;
+
+  try {
+    const { emotion } = await detectUserEmotion({ text: userInput });
+    const { response } = await generateEmpatheticResponse({ emotionalState: emotion, userInput });
+
+    return {
+      message: 'Analysis complete.',
+      analysis: {
+        emotion,
+        response,
+      },
+      timestamp: Date.now(),
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'Sorry, I had trouble analyzing your entry. Please try again.',
+      analysis: null,
+      timestamp: Datenow(),
+    };
+  }
+}
+
+
+export interface SummaryFormState {
+  message: string | null;
+  summary: string | null;
+  timestamp: number;
+}
+
+export async function generateWeeklySummary(
+  prevState: SummaryFormState,
+  formData: FormData
+): Promise<SummaryFormState> {
+  try {
+    const { summary } = await summarizeProgress({ pastWeekEntries: mockPastWeekEntries });
+    return {
+      message: 'Summary generated.',
+      summary,
+      timestamp: Date.now(),
+    };
+  } catch (error) {
+    console.error(error);
+    return {
+      message: 'Sorry, I had trouble generating the summary. Please try again.',
+      summary: null,
+      timestamp: Date.now(),
+    };
+  }
+}
