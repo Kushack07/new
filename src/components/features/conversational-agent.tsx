@@ -5,14 +5,20 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Bot, Loader2, Send, User } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Bot, Loader2, Send, User, Zap } from 'lucide-react';
 import { getDialogflowResponse } from '@/app/actions';
+import { Badge } from '../ui/badge';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'bot';
+  suggestedExercise?: {
+    id: string;
+    title: string;
+    description: string;
+  };
 }
 
 export function ConversationalAgent() {
@@ -51,8 +57,13 @@ export function ConversationalAgent() {
     scrollToBottom();
 
     try {
-      const { response } = await getDialogflowResponse({ message: input });
-      const botMessage: Message = { id: `bot-${Date.now()}`, text: response, sender: 'bot' };
+      const { response, suggestedExercise } = await getDialogflowResponse({ message: input });
+      const botMessage: Message = { 
+        id: `bot-${Date.now()}`, 
+        text: response, 
+        sender: 'bot',
+        suggestedExercise
+      };
       setMessages(prev => prev.filter(m => m.id !== botTypingMessage.id));
       setMessages(prev => [...prev, botMessage]);
     } catch (error) {
@@ -90,15 +101,28 @@ export function ConversationalAgent() {
                     <AvatarFallback><Bot size={16} /></AvatarFallback>
                   </Avatar>
                 )}
-                <div className={`rounded-lg px-3 py-2 max-w-sm ${message.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                  {message.id.includes('typing') ? (
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]"></span>
-                      <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]"></span>
-                      <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce"></span>
-                    </div>
-                  ) : (
-                    <p className="text-sm">{message.text}</p>
+                <div className="flex flex-col gap-2">
+                  <div className={`rounded-lg px-3 py-2 max-w-sm ${message.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
+                    {message.id.includes('typing') ? (
+                      <div className="flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]"></span>
+                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]"></span>
+                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce"></span>
+                      </div>
+                    ) : (
+                      <p className="text-sm">{message.text}</p>
+                    )}
+                  </div>
+                  {message.suggestedExercise && (
+                    <Card className="max-w-sm bg-accent/20">
+                      <CardHeader className="p-3">
+                        <CardTitle className="text-sm flex items-center gap-2"><Zap className="w-4 h-4 text-accent-foreground" /> Suggestion</CardTitle>
+                      </CardHeader>
+                      <CardContent className="p-3 pt-0">
+                          <h4 className="font-semibold">{message.suggestedExercise.title}</h4>
+                          <p className="text-xs text-muted-foreground">{message.suggestedExercise.description}</p>
+                      </CardContent>
+                    </Card>
                   )}
                 </div>
                 {message.sender === 'user' && (
