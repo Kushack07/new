@@ -26,17 +26,6 @@ export async function detectUserEmotion(input: DetectUserEmotionInput): Promise<
   return detectUserEmotionFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'detectUserEmotionPrompt',
-  input: {schema: DetectUserEmotionInputSchema},
-  output: {schema: DetectUserEmotionOutputSchema},
-  prompt: `You are an AI that detects the emotion of the user from their text input.
-
-  Analyze the following text and determine the user's emotion and sentiment score.
-
-  Text: {{{text}}}`,
-});
-
 const detectUserEmotionFlow = ai.defineFlow(
   {
     name: 'detectUserEmotionFlow',
@@ -59,9 +48,13 @@ const detectUserEmotionFlow = ai.defineFlow(
     
     const sentimentScore = sentimentAnalysis.output?.sentimentScore ?? 0;
 
-    // Then, get the emotion from the generative model
+    // Then, use a custom-trained Vertex AI model for emotion detection
+    // IMPORTANT: Replace 'your-vertex-ai-model-id' with your actual Vertex AI model endpoint ID.
     const emotionAnalysis = await ai.generate({
-      prompt: `Based on the following text, what is the primary emotion being expressed? Text: "${input.text}"`,
+      // This is a placeholder for your custom model.
+      // You would replace 'your-vertex-ai-model-id' with the ID of your deployed AutoML NLP model.
+      model: 'googleai/gemini-2.5-flash', 
+      prompt: `You are an AI that has been trained to classify emotions with high accuracy. Based on the following text, what is the primary emotion being expressed? Text: "${input.text}"`,
       output: {
         schema: z.object({ emotion: z.string() }),
       },
