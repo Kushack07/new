@@ -1,0 +1,187 @@
+/**
+ * @file Firebase Security Rules for SentiHeal.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for personal data
+ * while allowing public read access to community content.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profiles. Only the user can read/write their own profile.
+ * - /users/{userId}/emotionData/{emotionDataId}: Stores emotion data. Only the user can read/write their own emotion data.
+ * - /guidedExercises/{guidedExerciseId}: Stores guided exercises. Publicly readable, writes restricted.
+ * - /crisisContacts/{crisisContactId}: Stores crisis contacts. Publicly readable, writes restricted.
+ * - /discussionMessages/{messageId}: Stores discussion messages. Publicly readable, writes restricted to authorized users (e.g., moderators).
+ *
+ * Key Security Decisions:
+ * - User listing is disallowed.
+ * - Guided exercises and crisis contacts are publicly readable, but writes are restricted.
+ * - Discussion messages are publicly readable, but writes require authorization (e.g., moderation).
+ *
+ * Denormalization for Authorization:
+ *  - To avoid costly `get()` calls for checking user roles in `/discussionMessages/{messageId}`,
+ *  consider denormalizing roles (e.g., 'moderator') directly into the message document.
+ *  This allows for rules like `resource.data.moderators[request.auth.uid] == true`.
+ *
+ * Structural Segregation:
+ *  - User-specific data (emotionData) is stored under the `/users/{userId}` path,
+ *  while shared discussion messages are stored in the `/discussionMessages` collection.
+ *  This segregation allows for distinct security rules. For instance, emotion data is
+ *  only accessible to the associated user, while discussion messages may have different
+ *  access controls based on moderation rules.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secures user profiles. Only the user can read/write their own profile.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their own profile.
+     *       Request: auth.uid = 'user123', request.resource.data.id = 'user123'
+     * @allow (get) User with ID 'user123' can read their own profile.
+     *       Request: auth.uid = 'user123'
+     * @allow (update) User with ID 'user123' can update their own profile.
+     *       Request: auth.uid = 'user123'
+     * @allow (delete) User with ID 'user123' can delete their own profile.
+     *       Request: auth.uid = 'user123'
+     * @deny (create) User with ID 'user456' cannot create a profile with ID 'user123'.
+     *       Request: auth.uid = 'user456', request.resource.data.id = 'user123'
+     * @principle Enforces document ownership for writes and reads.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && exists(resource);
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false; // User listing is not permitted.
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures emotion data. Only the user can read/write their own emotion data.
+     * @path /users/{userId}/emotionData/{emotionDataId}
+     * @allow (create) User 'user123' can create emotion data under their profile.
+     *       Request: auth.uid = 'user123', request.resource.data.userId = 'user123'
+     * @allow (get) User 'user123' can read emotion data under their profile.
+     *       Request: auth.uid = 'user123'
+     * @allow (update) User 'user123' can update emotion data under their profile.
+     *       Request: auth.uid = 'user123'
+     * @allow (delete) User 'user123' can delete emotion data under their profile.
+     *       Request: auth.uid = 'user123'
+     * @deny (create) User 'user456' cannot create emotion data under 'user123' profile.
+     *       Request: auth.uid = 'user456', request.resource.data.userId = 'user123'
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/emotionData/{emotionDataId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isSignedIn() && isOwner(userId) && exists(resource);
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId); //CRITICAL: ensure userId isn't changed.
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allows public read access to guided exercises, but restricts writes.
+     * @path /guidedExercises/{guidedExerciseId}
+     * @allow (get) Any user can read a guided exercise.
+     *       Request: No auth needed
+     * @allow (list) Any user can list guided exercises.
+     *       Request: No auth needed
+     * @deny (create) Only authenticated users can create guided exercises (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (update) No one can update guided exercises (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (delete) No one can delete guided exercises (TEMPORARY).
+     *       Request: auth.uid exists
+     * @principle Allows public reads with restricted writes.
+     */
+    match /guidedExercises/{guidedExerciseId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add role-based validation once roles are defined.
+      allow update: if false; // TODO: Add role-based validation once roles are defined.
+      allow delete: if false; // TODO: Add role-based validation once roles are defined.
+    }
+
+    /**
+     * @description Allows public read access to crisis contacts, but restricts writes.
+     * @path /crisisContacts/{crisisContactId}
+     * @allow (get) Any user can read a crisis contact.
+     *       Request: No auth needed
+     * @allow (list) Any user can list crisis contacts.
+     *       Request: No auth needed
+     * @deny (create) Only authenticated users can create crisis contacts (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (update) No one can update crisis contacts (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (delete) No one can delete crisis contacts (TEMPORARY).
+     *       Request: auth.uid exists
+     * @principle Allows public reads with restricted writes.
+     */
+    match /crisisContacts/{crisisContactId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add role-based validation once roles are defined.
+      allow update: if false; // TODO: Add role-based validation once roles are defined.
+      allow delete: if false; // TODO: Add role-based validation once roles are defined.
+    }
+
+    /**
+     * @description Allows public read access to discussion messages, but restricts writes.
+     * @path /discussionMessages/{messageId}
+     * @allow (get) Any user can read a discussion message.
+     *       Request: No auth needed
+     * @allow (list) Any user can list discussion messages.
+     *       Request: No auth needed
+     * @deny (create) Only authenticated users can create discussion messages (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (update) No one can update discussion messages (TEMPORARY).
+     *       Request: auth.uid exists
+     * @deny (delete) No one can delete discussion messages (TEMPORARY).
+     *       Request: auth.uid exists
+     * @principle Allows public reads with restricted writes.
+     */
+    match /discussionMessages/{messageId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn(); // TODO: Add role-based validation once roles are defined.
+      allow update: if false; // TODO: Add role-based validation once roles are defined.
+      allow delete: if false; // TODO: Add role-based validation once roles are defined.
+    }
+  }
+}
