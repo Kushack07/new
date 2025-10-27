@@ -32,9 +32,9 @@
     },
     {
       "id": "about-sentiheal",
-      "description": "A diverse group of people in a therapy session, symbolizing community and support.",
-      "imageUrl": "https://images.unsplash.com/photo-1549490105-d3753fc7a35a?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "support group"
+      "description": "A person looking out over a calm body of water, symbolizing peace and reflection.",
+      "imageUrl": "https://images.unsplash.com/photo-1604881991720-f91add269bed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtZW50YWwlMjBoZWFsdGh8ZW58MHx8fHwxNzYxNTgzNTU5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mental health"
     },
     {
       "id": "hero-background-calm",
