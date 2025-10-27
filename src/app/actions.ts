@@ -5,6 +5,7 @@ import { detectUserEmotion } from '@/ai/flows/detect-user-emotion';
 import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-response';
 import { summarizeProgress } from '@/ai/flows/summarize-progress';
 import { mockPastWeekEntries } from '@/lib/data';
+import type { JournalAnalysis } from '@/lib/definitions';
 
 const journalSchema = z.object({
   entry: z.string().min(10, { message: 'Your entry should be at least 10 characters long.' }).max(1000, { message: 'Your entry should be no more than 1000 characters.' }),
@@ -12,10 +13,7 @@ const journalSchema = z.object({
 
 export interface JournalFormState {
   message: string | null;
-  analysis: {
-    emotion: string;
-    response: string;
-  } | null;
+  analysis: JournalAnalysis | null;
   timestamp: number;
 }
 
@@ -38,13 +36,14 @@ export async function analyzeJournalEntry(
   const userInput = validatedFields.data.entry;
 
   try {
-    const { emotion } = await detectUserEmotion({ text: userInput });
+    const { emotion, sentimentScore } = await detectUserEmotion({ text: userInput });
     const { response } = await generateEmpatheticResponse({ emotionalState: emotion, userInput });
 
     return {
       message: 'Analysis complete.',
       analysis: {
         emotion,
+        sentimentScore,
         response,
       },
       timestamp: Date.now(),
@@ -54,7 +53,7 @@ export async function analyzeJournalEntry(
     return {
       message: 'Sorry, I had trouble analyzing your entry. Please try again.',
       analysis: null,
-      timestamp: Datenow(),
+      timestamp: Date.now(),
     };
   }
 }

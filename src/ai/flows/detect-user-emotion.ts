@@ -35,6 +35,9 @@ const prompt = ai.definePrompt({
   Analyze the following text and determine the user's emotion and sentiment score. Sentiment score range from -1 to 1.
 
   Text: {{{text}}}`,
+  config: {
+    model: 'googleCloud/language-v1-analyzeSentiment',
+  },
 });
 
 const detectUserEmotionFlow = ai.defineFlow(

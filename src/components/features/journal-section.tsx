@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { analyzeJournalEntry, type JournalFormState } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Bot, Smile, Frown, Meh, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const initialState: JournalFormState = {
   message: null,
@@ -37,7 +38,7 @@ const EmotionIcon = ({ emotion }: { emotion: string }) => {
   if (lowerEmotion.includes('joy') || lowerEmotion.includes('hopeful') || lowerEmotion.includes('happy') || lowerEmotion.includes('optimism')) {
     return <Smile className="text-green-500" />;
   }
-  if (lowerEmotion.includes('sadness') || lowerEmotion.includes('anxiety') || loweremotion.includes('fear') || lowerEmotion.includes('overwhelmed')) {
+  if (lowerEmotion.includes('sadness') || lowerEmotion.includes('anxiety') || lowerEmotion.includes('fear') || lowerEmotion.includes('overwhelmed')) {
     return <Frown className="text-blue-500" />;
   }
   return <Meh className="text-yellow-500" />;
@@ -91,9 +92,14 @@ export function JournalSection() {
       {displayedState.analysis && (
         <div className="p-6 pt-0">
           <Alert className="bg-secondary/50">
-            <EmotionIcon emotion={displayedState.analysis.emotion} />
-            <AlertTitle className="capitalize">Detected Emotion: {displayedState.analysis.emotion}</AlertTitle>
-            <AlertDescription className="mt-2 text-foreground">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <EmotionIcon emotion={displayedState.analysis.emotion} />
+                <AlertTitle className="capitalize">Detected Emotion: {displayedState.analysis.emotion}</AlertTitle>
+              </div>
+              <Badge variant="outline">Sentiment: {displayedState.analysis.sentimentScore.toFixed(2)}</Badge>
+            </div>
+            <AlertDescription className="mt-4 text-foreground">
               {displayedState.analysis.response}
             </AlertDescription>
           </Alert>
