@@ -8,12 +8,14 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Bot, Loader2, Send, User, Zap } from 'lucide-react';
 import { getDialogflowResponse } from '@/app/actions';
-import { Badge } from '../ui/badge';
+import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'bot';
+  timestamp?: any;
   suggestedExercise?: {
     id: string;
     title: string;
@@ -22,11 +24,24 @@ interface Message {
 }
 
 export function ConversationalAgent() {
-  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [isBotResponding, setIsBotResponding] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const { user } = useUser();
+  const firestore = useFirestore();
 
+  const messagesRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'conversations');
+  }, [firestore, user]);
+
+  const messagesQuery = useMemoFirebase(() => {
+    if (!messagesRef) return null;
+    return query(messagesRef, orderBy('timestamp', 'asc'));
+  }, [messagesRef]);
+
+  const { data: messages, isLoading: areMessagesLoading } = useCollection<Message>(messagesQuery);
+  
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({
@@ -42,43 +57,45 @@ export function ConversationalAgent() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isBotResponding || !messagesRef) return;
 
-    const userMessage: Message = { id: `user-${Date.now()}`, text: input, sender: 'user' };
-    setMessages(prev => [...prev, userMessage]);
+    const userMessageText = input;
     setInput('');
-    setIsLoading(true);
     
-    // Simulate bot thinking time
-    await new Promise(resolve => setTimeout(resolve, 500));
-    
-    const botTypingMessage: Message = { id: `bot-typing-${Date.now()}`, text: '...', sender: 'bot' };
-    setMessages(prev => [...prev, botTypingMessage]);
-    scrollToBottom();
+    // Save user message to Firestore
+    addDocumentNonBlocking(messagesRef, {
+      text: userMessageText,
+      sender: 'user',
+      timestamp: serverTimestamp(),
+    });
+
+    setIsBotResponding(true);
 
     try {
-      const { response, suggestedExercise } = await getDialogflowResponse({ message: input });
-      const botMessage: Message = { 
-        id: `bot-${Date.now()}`, 
-        text: response, 
+      const { response, suggestedExercise } = await getDialogflowResponse({ message: userMessageText });
+      
+      // Save bot response to Firestore
+      addDocumentNonBlocking(messagesRef, {
+        text: response,
         sender: 'bot',
-        suggestedExercise
-      };
-      setMessages(prev => prev.filter(m => m.id !== botTypingMessage.id));
-      setMessages(prev => [...prev, botMessage]);
+        timestamp: serverTimestamp(),
+        ...(suggestedExercise && { suggestedExercise }),
+      });
+
     } catch (error) {
       console.error('Dialogflow error:', error);
-      const errorMessage: Message = {
-        id: `bot-error-${Date.now()}`,
+      // Save error message to Firestore
+      addDocumentNonBlocking(messagesRef, {
         text: "I'm having a little trouble connecting right now. Please try again in a moment.",
         sender: 'bot',
-      };
-      setMessages(prev => prev.filter(m => m.id !== botTypingMessage.id));
-      setMessages(prev => [...prev, errorMessage]);
+        timestamp: serverTimestamp(),
+      });
     } finally {
-      setIsLoading(false);
+      setIsBotResponding(false);
     }
   };
+
+  const isLoading = areMessagesLoading || isBotResponding;
 
   return (
     <Card>
@@ -94,7 +111,12 @@ export function ConversationalAgent() {
       <CardContent>
         <ScrollArea className="h-72 w-full pr-4" ref={scrollAreaRef}>
           <div className="space-y-4">
-            {messages.map(message => (
+            {areMessagesLoading && (
+              <div className="flex justify-center items-center h-full">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              </div>
+            )}
+            {messages && messages.map(message => (
               <div key={message.id} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender === 'bot' && (
                   <Avatar className="w-8 h-8 border">
@@ -103,15 +125,7 @@ export function ConversationalAgent() {
                 )}
                 <div className="flex flex-col gap-2">
                   <div className={`rounded-lg px-3 py-2 max-w-sm ${message.sender === 'user' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}>
-                    {message.id.includes('typing') ? (
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]"></span>
-                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]"></span>
-                        <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce"></span>
-                      </div>
-                    ) : (
-                      <p className="text-sm">{message.text}</p>
-                    )}
+                    <p className="text-sm">{message.text}</p>
                   </div>
                   {message.suggestedExercise && (
                     <Card className="max-w-sm bg-accent/20">
@@ -132,6 +146,20 @@ export function ConversationalAgent() {
                 )}
               </div>
             ))}
+            {isBotResponding && (
+              <div className="flex items-start gap-3">
+                <Avatar className="w-8 h-8 border">
+                  <AvatarFallback><Bot size={16} /></AvatarFallback>
+                </Avatar>
+                <div className="rounded-lg px-3 py-2 max-w-sm bg-muted">
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.3s]"></span>
+                    <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce [animation-delay:-0.15s]"></span>
+                    <span className="h-2 w-2 rounded-full bg-slate-400 animate-bounce"></span>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </ScrollArea>
       </CardContent>
@@ -147,7 +175,7 @@ export function ConversationalAgent() {
             disabled={isLoading}
           />
           <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
-            {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            {isBotResponding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span className="sr-only">Send</span>
           </Button>
         </form>

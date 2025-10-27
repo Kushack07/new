@@ -21,6 +21,47 @@
         "creationDate"
       ]
     },
+    "ConversationMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConversationMessage",
+      "type": "object",
+      "description": "Represents a single message in a conversation between a user and the AI companion.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "sender": {
+          "type": "string",
+          "description": "Indicates who sent the message, either 'user' or 'bot'."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The server timestamp of when the message was created.",
+          "format": "date-time"
+        },
+        "suggestedExercise": {
+          "type": "object",
+          "description": "An optional exercise suggested by the bot in its response.",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "text",
+        "sender",
+        "timestamp"
+      ]
+    },
     "EmotionData": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "EmotionData",
@@ -128,42 +169,6 @@
         "phoneNumber",
         "description"
       ]
-    },
-    "DiscussionMessage": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "DiscussionMessage",
-      "type": "object",
-      "description": "Represents a message in the moderated discussion.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the message."
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the User who created this message. (Relationship: User 1:N DiscussionMessage)"
-        },
-        "text": {
-          "type": "string",
-          "description": "Content of the message."
-        },
-        "toxicityScore": {
-          "type": "number",
-          "description": "Toxicity score of the message (from Perspective API)."
-        },
-        "timestamp": {
-          "type": "string",
-          "description": "Timestamp of when the message was sent.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "userId",
-        "text",
-        "toxicityScore",
-        "timestamp"
-      ]
     }
   },
   "auth": {
@@ -186,6 +191,26 @@
             {
               "name": "userId",
               "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/conversations/{messageId}",
+        "definition": {
+          "entityName": "ConversationMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ConversationMessage"
+          },
+          "description": "Stores the history of chat messages for a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier of the chat message."
             }
           ]
         }
@@ -238,22 +263,6 @@
             {
               "name": "crisisContactId",
               "description": "The unique identifier of the crisis contact."
-            }
-          ]
-        }
-      },
-      {
-        "path": "discussionMessages/{messageId}",
-        "definition": {
-          "entityName": "DiscussionMessage",
-          "schema": {
-            "$ref": "#/backend/entities/DiscussionMessage"
-          },
-          "description": "Stores messages from the moderated discussion. Includes 'userId' for identifying the message creator. Consider denormalizing admin roles into the document for efficient moderation rules (Authorization Independence).",
-          "params": [
-            {
-              "name": "messageId",
-              "description": "The unique identifier of the discussion message."
             }
           ]
         }
