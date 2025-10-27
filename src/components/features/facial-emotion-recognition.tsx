@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, VideoOff, Loader2, Smile, Frown, Meh, Angry, Surprised } from 'lucide-react';
+import { Video, VideoOff, Loader2, Smile, Frown, Meh, Angry, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '../ui/badge';
 
@@ -13,7 +13,7 @@ const emotions = [
   { name: 'Sad', icon: <Frown className="text-blue-500" /> },
   { name: 'Neutral', icon: <Meh className="text-yellow-500" /> },
   { name: 'Angry', icon: <Angry className="text-red-500" /> },
-  { name: 'Surprised', icon: <Surprised className="text-purple-500" /> },
+  { name: 'Surprised', icon: <AlertCircle className="text-purple-500" /> },
 ];
 
 export function FacialEmotionRecognition() {
