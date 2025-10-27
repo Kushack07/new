@@ -12,9 +12,9 @@ import {
 } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { analyzeJournalEntry, type JournalFormState } from '@/app/actions';
+import { analyzeJournalEntry, type JournalFormState, transcribeAudio } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Bot, Smile, Frown, Meh, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import { Bot, Smile, Frown, Meh, Sparkles, Loader2, Mic, Square } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const initialState: JournalFormState = {
@@ -48,6 +48,57 @@ export function JournalSection() {
   const [state, formAction] = useFormState(analyzeJournalEntry, initialState);
   const [displayedState, setDisplayedState] = useState(initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+
+  const handleStartRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = mediaRecorder;
+      const chunks: Blob[] = [];
+      mediaRecorder.ondataavailable = (event) => {
+        chunks.push(event.data);
+      };
+      mediaRecorder.onstop = async () => {
+        setIsTranscribing(true);
+        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = async () => {
+          const base64Audio = reader.result as string;
+          try {
+            const { transcription } = await transcribeAudio({ audioDataUri: base64Audio });
+            if (textareaRef.current) {
+              textareaRef.current.value = transcription;
+            }
+          } catch (error) {
+            console.error('Transcription failed:', error);
+            // Optionally, show an error to the user
+          } finally {
+            setIsTranscribing(false);
+          }
+        };
+      };
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+      // Optionally, show an error to the user that mic access was denied
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      // Stop all tracks on the stream to release the microphone
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+    }
+  };
 
   useEffect(() => {
     if (state.timestamp !== displayedState.timestamp) {
@@ -67,24 +118,46 @@ export function JournalSection() {
             How are you feeling today?
           </CardTitle>
           <CardDescription>
-            Write down your thoughts and feelings. Our AI companion will listen and respond with empathy.
+            Write down your thoughts and feelings, or use the microphone to record your entry.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Textarea
+            ref={textareaRef}
             name="entry"
             placeholder="I've been feeling a bit overwhelmed lately..."
             rows={5}
             required
             minLength={10}
             maxLength={1000}
+            disabled={isRecording || isTranscribing}
           />
           {displayedState.message && !displayedState.analysis && (
             <p className="text-sm font-medium text-destructive mt-2">{displayedState.message}</p>
           )}
         </CardContent>
         <CardFooter className="justify-between items-center">
-          <p className="text-xs text-muted-foreground">Your entries are private and analyzed anonymously.</p>
+           <div className="flex items-center gap-4">
+             <Button
+                type="button"
+                variant={isRecording ? 'destructive' : 'outline'}
+                size="icon"
+                onClick={isRecording ? handleStopRecording : handleStartRecording}
+                disabled={isTranscribing}
+                aria-label={isRecording ? 'Stop recording' : 'Start recording'}
+              >
+                {isTranscribing ? (
+                  <Loader2 className="animate-spin" />
+                ) : isRecording ? (
+                  <Square />
+                ) : (
+                  <Mic />
+                )}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                {isTranscribing ? 'Transcribing...' : (isRecording ? 'Recording...' : 'Your entries are private.')}
+              </p>
+           </div>
           <SubmitButton />
         </CardFooter>
       </form>

@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/generate-empathetic-response.ts';
 import '@/ai/flows/detect-user-emotion.ts';
 import '@/ai/flows/summarize-progress.ts';
+import '@/ai/flows/transcribe-audio.ts';

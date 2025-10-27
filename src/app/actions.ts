@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { detectUserEmotion } from '@/ai/flows/detect-user-emotion';
 import { generateEmpatheticResponse } from '@/ai/flows/generate-empathetic-response';
 import { summarizeProgress } from '@/ai/flows/summarize-progress';
+import { transcribeAudio as transcribeAudioFlow, TranscribeAudioInput, TranscribeAudioOutput } from '@/ai/flows/transcribe-audio';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 
@@ -84,4 +85,8 @@ export async function generateWeeklySummary(
       timestamp: Date.now(),
     };
   }
+}
+
+export async function transcribeAudio(input: TranscribeAudioInput): Promise<TranscribeAudioOutput> {
+  return await transcribeAudioFlow(input);
 }
