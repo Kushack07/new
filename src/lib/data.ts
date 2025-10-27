@@ -73,6 +73,33 @@ export const personalizedRecommendations: PersonalizedRecommendation[] = [
     reason: 'To build on your recent feelings of hope and optimism for the future.',
     videoId: '75GFzikmRY0',
   },
+  {
+    id: 'video-4',
+    title: 'Why You Should Practice Emotional First Aid',
+    description: 'Psychologist Guy Winch on the importance of emotional hygiene.',
+    Icon: Youtube,
+    link: 'https://www.youtube.com/watch?v=gIOf3MZuL0U',
+    reason: 'To learn how to manage and treat psychological injuries.',
+    videoId: 'gIOf3MZuL0U',
+  },
+  {
+    id: 'video-5',
+    title: 'A Guided Meditation on Self-Love',
+    description: 'A short, guided meditation to cultivate self-love and acceptance.',
+    Icon: Youtube,
+    link: 'https://www.youtube.com/watch?v=Te8DnpcA4-A',
+    reason: 'To help you cultivate a sense of self-worth and inner peace.',
+    videoId: 'Te8DnpcA4-A',
+  },
+  {
+    id: 'video-6',
+    title: 'How to Overcome Overthinking',
+    description: 'A video explaining the cycle of overthinking and how to break it.',
+    Icon: Youtube,
+    link: 'https://www.youtube.com/watch?v=-GXfLY4-d8w',
+    reason: 'To help you break free from rumination and find mental clarity.',
+    videoId: '-GXfLY4-d8w',
+  },
 ];
 
 export const blogPosts: BlogPost[] = [
