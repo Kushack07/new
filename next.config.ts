@@ -42,10 +42,11 @@ const nextConfig: NextConfig = {
       }
     ],
   },
-  webpack: (config) => {
-    config.externals.push('pino-pretty', 'lokijs', 'encoding');
-    return config;
-  }
+  devIndicators: {
+    allowedDevOrigins: [
+      'https://6000-firebase-studio-1761574619066.cluster-ikxjzjhlifcwuroomfkjrx437g.cloudworkstations.dev',
+    ],
+  },
 };
 
 export default nextConfig;
