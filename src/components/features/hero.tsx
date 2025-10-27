@@ -6,31 +6,35 @@ import Link from 'next/link';
 
 export function Hero() {
   return (
-    <section className="w-full py-12 md:py-24 lg:py-32">
-      <div className="container px-4 md:px-6">
-        <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 xl:gap-24">
-          <div className="flex flex-col justify-center space-y-4">
-            <div className="space-y-2">
-              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                Your Personal Guide to Emotional Wellness
-              </h1>
-              <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                SentiHeal is your private companion for tracking emotions, practicing mindfulness, and finding support whenever you need it. Start your journey to a healthier mind today.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                <Button asChild size="lg">
-                    <Link href="/journal">Get Started</Link>
-                </Button>
-            </div>
+    <section className="bg-gradient-to-br from-background to-card py-24 md:py-32">
+      <div className="container mx-auto flex flex-col md:flex-row items-center px-6 gap-12">
+        {/* Left: Text */}
+        <div className="md:w-1/2 space-y-6 text-center md:text-left">
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground leading-tight">
+            Empower Your Mind with <span className="text-primary">SentiHeal</span>
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            Your AI-powered companion for emotional wellness — track moods, talk with empathy, and find peace through smart mental health insights.
+          </p>
+          <div className="flex space-x-4 justify-center md:justify-start">
+             <Button asChild size="lg">
+                <Link href="/journal">Get Started</Link>
+             </Button>
+             <Button asChild size="lg" variant="outline">
+                <Link href="#about">Learn More</Link>
+             </Button>
           </div>
+        </div>
+
+        {/* Right: Image */}
+        <div className="md:w-1/2 flex justify-center">
            <Image
-              alt="A person meditating in a peaceful, sunlit room"
-              className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full"
+              alt="AI and mental health concept illustration"
+              className="mx-auto aspect-square overflow-hidden rounded-2xl object-cover sm:w-full max-w-md shadow-2xl"
               height="550"
-              src="https://images.unsplash.com/photo-1506126613408-4446ce3984a5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+              src="https://images.unsplash.com/photo-1678893049193-0170461873ea?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
               width="550"
-              data-ai-hint="wellness meditation"
+              data-ai-hint="ai mental health"
             />
         </div>
       </div>
