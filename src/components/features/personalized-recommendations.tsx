@@ -8,10 +8,17 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { UserCheck, Youtube } from 'lucide-react';
-import { personalizedRecommendations } from '@/lib/data';
+import { allRecommendations } from '@/lib/data';
 import Image from 'next/image';
+import type { VideoRecommendation } from '@/lib/definitions';
 
-export function PersonalizedRecommendations() {
+interface PersonalizedRecommendationsProps {
+  recommendations: VideoRecommendation[] | null;
+}
+
+export function PersonalizedRecommendations({ recommendations }: PersonalizedRecommendationsProps) {
+  const recommendationsToDisplay = recommendations ?? allRecommendations.slice(0, 3);
+
   return (
     <Card>
       <CardHeader>
@@ -20,11 +27,13 @@ export function PersonalizedRecommendations() {
           Personalized For You
         </CardTitle>
         <CardDescription>
-          AI-powered recommendations based on your recent activity and mood trends.
+          {recommendations 
+            ? "AI-powered recommendations based on your recent entry."
+            : "Some of our top recommendations to get you started."}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {personalizedRecommendations.map((rec) => (
+        {recommendationsToDisplay.map((rec) => (
           <a
             key={rec.id}
             href={rec.link}

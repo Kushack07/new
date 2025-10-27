@@ -1,4 +1,4 @@
-import type { GuidedExercise, PersonalizedRecommendation, BlogPost } from '@/lib/definitions';
+import type { GuidedExercise, VideoRecommendation, BlogPost } from '@/lib/definitions';
 import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse } from 'lucide-react';
 
 export const guidedExercises: GuidedExercise[] = [
@@ -45,60 +45,60 @@ Day 6: Spent the day resting and watching movies. It was good to disconnect. Fee
 Day 7: Feeling optimistic about the week ahead. Ready to tackle my challenges with a clearer mind. I feel hopeful.
 `;
 
-export const personalizedRecommendations: PersonalizedRecommendation[] = [
+export const allRecommendations: VideoRecommendation[] = [
   {
     id: 'video-1',
     title: 'A 10-Minute Meditation for Stress',
     description: 'A guided meditation to help you find calm and clarity.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=z6X5oEig1wA',
     reason: 'Since you mentioned feeling overwhelmed, this short meditation could help.',
     videoId: 'z6X5oEig1wA',
+    tags: ['stress', 'anxiety', 'overwhelmed', 'meditation'],
   },
   {
     id: 'video-2',
     title: 'How to Handle "Constructive" Criticism',
     description: 'Learn how to process feedback without letting it get you down.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=DqOK52CiO-w',
     reason: 'To help you navigate tough feedback in a more resilient way.',
     videoId: 'DqOK52CiO-w',
+    tags: ['sadness', 'criticism', 'resilience'],
   },
    {
     id: 'video-3',
     title: 'The Power of a Growth Mindset',
     description: 'Discover how changing your mindset can help you face challenges with optimism.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=75GFzikmRY0',
     reason: 'To build on your recent feelings of hope and optimism for the future.',
     videoId: '75GFzikmRY0',
+    tags: ['optimism', 'hope', 'growth mindset', 'motivation'],
   },
   {
     id: 'video-4',
     title: 'Why You Should Practice Emotional First Aid',
     description: 'Psychologist Guy Winch on the importance of emotional hygiene.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=gIOf3MZuL0U',
     reason: 'To learn how to manage and treat psychological injuries.',
     videoId: 'gIOf3MZuL0U',
+    tags: ['resilience', 'mental health', 'psychology'],
   },
   {
     id: 'video-5',
     title: 'A Guided Meditation on Self-Love',
     description: 'A short, guided meditation to cultivate self-love and acceptance.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=Te8DnpcA4-A',
     reason: 'To help you cultivate a sense of self-worth and inner peace.',
     videoId: 'Te8DnpcA4-A',
+    tags: ['self-love', 'sadness', 'anxiety', 'meditation'],
   },
   {
     id: 'video-6',
     title: 'How to Overcome Overthinking',
     description: 'A video explaining the cycle of overthinking and how to break it.',
-    Icon: Youtube,
     link: 'https://www.youtube.com/watch?v=-GXfLY4-d8w',
     reason: 'To help you break free from rumination and find mental clarity.',
     videoId: '-GXfLY4-d8w',
+    tags: ['anxiety', 'overwhelmed', 'stress', 'overthinking'],
   },
 ];
 

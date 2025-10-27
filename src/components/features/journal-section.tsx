@@ -45,7 +45,7 @@ const EmotionIcon = ({ emotion }: { emotion: string }) => {
   return <Meh className="text-yellow-500" />;
 };
 
-export function JournalSection() {
+export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (state: JournalFormState) => void }) {
   const [state, formAction] = useActionState(analyzeJournalEntry, initialState);
   const [displayedState, setDisplayedState] = useState(initialState);
   const formRef = useRef<HTMLFormElement>(null);
@@ -104,6 +104,7 @@ export function JournalSection() {
   useEffect(() => {
     if (state.timestamp !== displayedState.timestamp) {
       setDisplayedState(state);
+      onAnalysisComplete(state);
       
       // Dispatch a custom event with the analysis results
       window.dispatchEvent(new CustomEvent('journalAnalyzed', { detail: state }));
@@ -112,7 +113,7 @@ export function JournalSection() {
         formRef.current?.reset();
       }
     }
-  }, [state, displayedState.timestamp]);
+  }, [state, displayedState.timestamp, onAnalysisComplete]);
   
   return (
     <Card>

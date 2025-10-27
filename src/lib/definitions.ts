@@ -10,19 +10,18 @@ export type JournalAnalysis = {
   emotion: string;
   sentimentScore: number;
   response: string;
-  subject?: string;
-  summary?: string;
   isCrisis?: boolean;
+  recommendations?: VideoRecommendation[];
 };
 
-export type PersonalizedRecommendation = {
+export type VideoRecommendation = {
   id: string;
   title: string;
   description: string;
-  Icon: React.ElementType;
   link: string;
   reason: string;
   videoId?: string;
+  tags: string[];
 };
 
 export type BlogPost = {

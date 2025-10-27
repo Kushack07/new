@@ -9,6 +9,7 @@ import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowRespon
 import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
+import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
 
 const journalSchema = z.object({
   entry: z.string().min(10, { message: 'Your entry should be at least 10 characters long.' }).max(1000, { message: 'Your entry should be no more than 1000 characters.' }),
@@ -65,6 +66,8 @@ export async function analyzeJournalEntry(
       await sendSosAlertToCaretakers(mockUserId, userInput);
     }
 
+    const { recommendations } = await getVideoRecommendations({ emotion, userInput });
+
     return {
       message: 'Analysis complete.',
       analysis: {
@@ -72,6 +75,7 @@ export async function analyzeJournalEntry(
         sentimentScore,
         response,
         isCrisis,
+        recommendations,
       },
       timestamp: Date.now(),
     };

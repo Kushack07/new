@@ -7,3 +7,4 @@ import '@/ai/flows/summarize-progress.ts';
 import '@/ai/flows/transcribe-audio.ts';
 import '@/ai/flows/get-dialogflow-response.ts';
 import '@/ai/flows/get-mood-forecast.ts';
+import '@/ai/flows/get-video-recommendations.ts';
