@@ -14,6 +14,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
 import { LogOut } from 'lucide-react';
+import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+import { Menu } from 'lucide-react';
+
+const NavLinks = () => (
+    <>
+        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Home</Link>
+        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">About Us</Link>
+        <Link href="#" className="text-sm font-medium text-foreground underline-offset-4 underline">Services</Link>
+        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Contact Us</Link>
+    </>
+)
 
 function UserNav() {
   const auth = useAuth();
@@ -54,7 +65,7 @@ function UserNav() {
   }
 
   return (
-    <Button asChild variant="outline" className="bg-transparent hover:bg-white/10 text-white border-white/50 hover:text-white">
+    <Button asChild variant="outline">
       <Link href="/login">Login</Link>
     </Button>
   );
@@ -62,15 +73,33 @@ function UserNav() {
 
 export function AppHeader() {
   return (
-    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b border-white/10 bg-black/20 backdrop-blur-sm sticky top-0 z-10">
+    <header className="px-4 py-3 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <Logo />
-          <h1 className="text-xl font-bold tracking-tight text-foreground">
-            SentiHeal
+          <h1 className="text-2xl font-bold tracking-tighter text-foreground">
+            Sentiheal
           </h1>
         </Link>
-        <UserNav />
+        <nav className="hidden md:flex gap-6 items-center">
+            <NavLinks />
+        </nav>
+        <div className="hidden md:flex">
+             {/* Placeholder for future user nav */}
+        </div>
+         <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="outline" size="icon" className="md:hidden">
+              <Menu className="h-6 w-6" />
+              <span className="sr-only">Toggle navigation menu</span>
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left">
+            <nav className="grid gap-6 text-lg font-medium mt-10">
+                <NavLinks />
+            </nav>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );

@@ -14,8 +14,6 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // If the user is not logged in and we are not in the middle of a loading state,
-    // initiate an anonymous sign-in.
     if (!user && !isUserLoading) {
       initiateAnonymousSignIn(auth);
     }
@@ -31,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full dark">
+    <html lang="en" className="h-full">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -42,7 +40,7 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          'font-body antialiased min-h-screen bg-background bg-calm'
+          'font-body antialiased min-h-screen bg-background'
         )}
       >
         <FirebaseClientProvider>
