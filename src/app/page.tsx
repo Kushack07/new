@@ -1,9 +1,12 @@
+'use client';
+
 import { AppHeader } from "@/components/layout/app-header";
 import { FeaturesSection } from "@/components/features/features-section";
 import { Hero } from "@/components/features/hero";
 import { FindDoctorSection } from "@/components/features/find-doctor-section";
 import { Footer } from "@/components/layout/footer";
 import { AboutSection } from "@/components/features/about-section";
+import { BlogSection } from "@/components/features/blog-section";
 
 export default function Home() {
   return (
@@ -13,6 +16,7 @@ export default function Home() {
         <Hero />
         <AboutSection />
         <FeaturesSection />
+        <BlogSection />
         <FindDoctorSection />
       </main>
       <Footer />

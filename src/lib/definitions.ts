@@ -23,3 +23,12 @@ export type PersonalizedRecommendation = {
   link: string;
   reason: string;
 };
+
+export type BlogPost = {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  imageId: string;
+  link: string;
+};

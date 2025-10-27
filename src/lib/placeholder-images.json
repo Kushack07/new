@@ -41,6 +41,24 @@
       "description": "Abstract generative art of calm, flowing blue and teal waves.",
       "imageUrl": "https://images.unsplash.com/photo-1620121692029-d088224ddc74?q=80&w=2000&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
       "imageHint": "calm background"
+    },
+    {
+      "id": "blog-mindfulness",
+      "description": "A serene shot of a person practicing yoga at sunrise.",
+      "imageUrl": "https://images.unsplash.com/photo-1592895792095-85fa785192a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtaW5kZnVsbmVzcyUyMHlvZ2F8ZW58MHx8fHwxNzYxNTgzOTk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mindfulness yoga"
+    },
+    {
+      "id": "blog-sleep",
+      "description": "A calm and cozy bedroom with soft lighting, ready for a restful night.",
+      "imageUrl": "https://images.unsplash.com/photo-1644082088449-a3abd6197981?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbGVlcCUyMGJlZHJvb218ZW58MHx8fHwxNzYxNTgzOTk3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sleep bedroom"
+    },
+    {
+      "id": "blog-stress",
+      "description": "A person sitting by a window with a cup of tea, looking relaxed.",
+      "imageUrl": "https://images.unsplash.com/photo-1560232657-ffb2e8f5938a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxyZWxheGluZyUyMHN0cmVzc3xlbnwwfHx8fDE3NjE1ODM5OTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "relaxing stress"
     }
   ]
 }

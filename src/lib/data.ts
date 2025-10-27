@@ -1,4 +1,4 @@
-import type { GuidedExercise, PersonalizedRecommendation } from '@/lib/definitions';
+import type { GuidedExercise, PersonalizedRecommendation, BlogPost } from '@/lib/definitions';
 import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse } from 'lucide-react';
 
 export const guidedExercises: GuidedExercise[] = [
@@ -69,5 +69,32 @@ export const personalizedRecommendations: PersonalizedRecommendation[] = [
     Icon: UserCheck,
     link: '#',
     reason: 'To build on the positive momentum from your recent entries.',
+  },
+];
+
+export const blogPosts: BlogPost[] = [
+  {
+    id: 'blog-1',
+    category: 'Mindfulness',
+    title: 'The Art of Mindful Living: A Beginner’s Guide',
+    description: 'Discover how to bring mindfulness into your daily life, reducing stress and increasing your sense of presence.',
+    imageId: 'blog-mindfulness',
+    link: '#',
+  },
+  {
+    id: 'blog-2',
+    category: 'Sleep',
+    title: 'Unlocking Better Sleep: Tips for a Restful Night',
+    description: 'Struggling with sleep? Explore proven techniques to improve your sleep hygiene and wake up refreshed.',
+    imageId: 'blog-sleep',
+    link: '#',
+  },
+  {
+    id: 'blog-3',
+    category: 'Stress',
+    title: 'Navigating Stress: How to Find Calm in Chaos',
+    description: 'Learn practical strategies to manage stress, build resilience, and maintain balance in a fast-paced world.',
+    imageId: 'blog-stress',
+    link: '#',
   },
 ];
