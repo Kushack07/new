@@ -25,11 +25,12 @@ export function Hero() {
             </div>
           </div>
            <Image
-              alt="Hero"
-              className="mx-auto aspect-[4/3] overflow-hidden rounded-xl object-contain sm:w-full"
+              alt="A person meditating in a peaceful, sunlit room"
+              className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full"
               height="550"
-              src="https://storage.googleapis.com/project-prophet-prod/sentiheal-hero.png"
+              src="https://images.unsplash.com/photo-1506126613408-4446ce3984a5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
               width="550"
+              data-ai-hint="wellness meditation"
             />
         </div>
       </div>
