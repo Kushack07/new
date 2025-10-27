@@ -1,5 +1,5 @@
 import type { GuidedExercise, PersonalizedRecommendation } from '@/lib/definitions';
-import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck } from 'lucide-react';
+import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse } from 'lucide-react';
 
 export const guidedExercises: GuidedExercise[] = [
   {
@@ -47,20 +47,20 @@ Day 7: Feeling optimistic about the week ahead. Ready to tackle my challenges wi
 
 export const personalizedRecommendations: PersonalizedRecommendation[] = [
   {
-    id: 'playlist-1',
-    title: 'Calming Morning Meditation',
-    description: 'A 10-minute guided meditation playlist to start your day with peace.',
-    Icon: Youtube,
-    link: 'https://www.youtube.com/results?search_query=10+minute+morning+meditation',
-    reason: "Because you've mentioned feeling overwhelmed.",
+    id: 'event-1',
+    title: 'Yoga in the Park - Central Park',
+    description: 'A free community yoga session to help you connect with nature and your body.',
+    Icon: MapPin,
+    link: 'https://www.google.com/maps/search/?api=1&query=yoga+in+central+park',
+    reason: 'To help you de-stress with some gentle, local activity.',
   },
   {
-    id: 'playlist-2',
-    title: 'Focus & Concentration Music',
-    description: 'Instrumental tracks to help you focus during work hours.',
-    Icon: Youtube,
-    link: 'https://www.youtube.com/results?search_query=focus+music',
-    reason: 'To help with your work-related stress.',
+    id: 'activity-1',
+    title: 'Reminder: Go for a 15-minute walk',
+    description: 'A short walk can boost your mood and clear your head. Let\'s get moving!',
+    Icon: HeartPulse,
+    link: '#',
+    reason: 'Since you\'ve been inside, some light activity could be beneficial.',
   },
    {
     id: 'prompt-1',
