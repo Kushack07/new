@@ -17,9 +17,12 @@ import {
 } from '@/components/ui/chart';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { generateWeeklySummary, type SummaryFormState } from '@/app/actions';
-import { TrendingUp, Sparkles, Info, Loader2 } from 'lucide-react';
+import { generateWeeklySummary, getMoodForecast, type SummaryFormState } from '@/app/actions';
+import { TrendingUp, Sparkles, Info, Loader2, BrainCircuit } from 'lucide-react';
 import { mockWeeklySentiment } from '@/lib/data';
+import type { MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
+import { Badge } from '../ui/badge';
+import { Separator } from '../ui/separator';
 
 const chartConfig = {
   sentiment: {
@@ -45,14 +48,31 @@ function SummaryButton() {
 }
 
 export function ProgressOverview() {
-  const [state, formAction] = useFormState(generateWeeklySummary, initialSummaryState);
-  const [displayedState, setDisplayedState] = useState(initialSummaryState);
+  const [summaryState, formAction] = useFormState(generateWeeklySummary, initialSummaryState);
+  const [displayedSummaryState, setDisplayedSummaryState] = useState(initialSummaryState);
+  const [forecast, setForecast] = useState<MoodForecastOutput | null>(null);
+  const [isForecastLoading, setIsForecastLoading] = useState(true);
 
   useEffect(() => {
-    if (state.timestamp !== displayedState.timestamp) {
-      setDisplayedState(state);
+    if (summaryState.timestamp !== displayedSummaryState.timestamp) {
+      setDisplayedSummaryState(summaryState);
     }
-  }, [state, displayedState.timestamp]);
+  }, [summaryState, displayedSummaryState.timestamp]);
+
+  useEffect(() => {
+    async function fetchForecast() {
+      try {
+        setIsForecastLoading(true);
+        const forecastData = await getMoodForecast();
+        setForecast(forecastData);
+      } catch (error) {
+        console.error('Failed to fetch mood forecast:', error);
+      } finally {
+        setIsForecastLoading(false);
+      }
+    }
+    fetchForecast();
+  }, []);
 
   return (
     <Card>
@@ -62,10 +82,10 @@ export function ProgressOverview() {
           Emotional Trend Analysis
         </CardTitle>
         <CardDescription>
-          Visualize your emotional journey. These trends are generated from your entries and can be enhanced by powerful analytics tools.
+          Visualize your emotional journey and get AI-powered insights, including predictive mood forecasts.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-6">
         <ChartContainer config={chartConfig} className="w-full h-48">
           <ResponsiveContainer>
             <LineChart
@@ -80,16 +100,44 @@ export function ProgressOverview() {
             </LineChart>
           </ResponsiveContainer>
         </ChartContainer>
+
+        <Separator />
+
+        <div>
+          <h4 className="text-sm font-semibold flex items-center gap-2 mb-2">
+            <BrainCircuit className="w-4 h-4 text-primary" />
+            Predictive Mood Forecast
+          </h4>
+          {isForecastLoading ? (
+             <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Forecasting your mood for tomorrow...</span>
+            </div>
+          ) : forecast ? (
+            <Alert variant="default" className="bg-background">
+               <div className="flex items-center justify-between">
+                <AlertTitle className="capitalize text-primary-foreground/90">
+                  Tomorrow's Outlook: {forecast.predictedMood}
+                </AlertTitle>
+                <Badge variant="outline">Confidence: {(forecast.confidence * 100).toFixed(0)}%</Badge>
+              </div>
+              <AlertDescription className="mt-2 text-muted-foreground">{forecast.reasoning}</AlertDescription>
+            </Alert>
+          ) : (
+             <p className="text-xs text-muted-foreground">Could not retrieve mood forecast at this time.</p>
+          )}
+        </div>
+
       </CardContent>
       <CardFooter className="flex-col items-start gap-4">
-        {displayedState.summary ? (
+        {displayedSummaryState.summary ? (
            <Alert className="bg-accent/10 border-accent/50">
              <Info className="h-4 w-4 text-accent-foreground" />
              <AlertTitle className="text-accent-foreground">Your AI-Generated Summary</AlertTitle>
-             <AlertDescription className="text-muted-foreground">{displayedState.summary}</AlertDescription>
+             <AlertDescription className="text-muted-foreground">{displayedSummaryState.summary}</AlertDescription>
            </Alert>
         ) : (
-          <p className="text-xs text-muted-foreground">Click the button below to generate an AI summary of your week based on your entries.</p>
+          <p className="text-xs text-muted-foreground">You can also generate an AI summary of your week based on your entries.</p>
         )}
         <form action={formAction}>
           <SummaryButton />

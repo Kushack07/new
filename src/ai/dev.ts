@@ -6,3 +6,4 @@ import '@/ai/flows/detect-user-emotion.ts';
 import '@/ai/flows/summarize-progress.ts';
 import '@/ai/flows/transcribe-audio.ts';
 import '@/ai/flows/get-dialogflow-response.ts';
+import '@/ai/flows/get-mood-forecast.ts';
