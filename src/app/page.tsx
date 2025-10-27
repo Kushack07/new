@@ -3,6 +3,7 @@ import { JournalSection } from "@/components/features/journal-section";
 import { ProgressOverview } from "@/components/features/progress-overview";
 import { GuidedExercises } from "@/components/features/guided-exercises";
 import { CrisisSupport } from "@/components/features/crisis-support";
+import { FacialEmotionRecognition } from "@/components/features/facial-emotion-recognition";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto grid gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-8">
             <JournalSection />
+            <FacialEmotionRecognition />
             <GuidedExercises />
           </div>
           <div className="space-y-8">
