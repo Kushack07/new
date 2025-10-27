@@ -6,8 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, Loader2, Send, User, Zap } from 'lucide-react';
-import { getDialogflowResponse } from '@/app/actions';
+import { Bot, Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
+import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
 import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 
@@ -26,7 +26,12 @@ interface Message {
 export function ConversationalAgent() {
   const [input, setInput] = useState('');
   const [isBotResponding, setIsBotResponding] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+
   const { user } = useUser();
   const firestore = useFirestore();
 
@@ -55,16 +60,19 @@ export function ConversationalAgent() {
     scrollToBottom();
   }, [messages]);
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isBotResponding || !messagesRef) return;
+  const playAudio = (audioDataUri: string) => {
+    if (audioRef.current) {
+      audioRef.current.src = audioDataUri;
+      audioRef.current.play();
+    }
+  };
 
-    const userMessageText = input;
-    setInput('');
+  const processAndRespond = async (messageText: string) => {
+    if (!messageText.trim() || !messagesRef) return;
     
     // Save user message to Firestore
     addDocumentNonBlocking(messagesRef, {
-      text: userMessageText,
+      text: messageText,
       sender: 'user',
       timestamp: serverTimestamp(),
     });
@@ -72,7 +80,7 @@ export function ConversationalAgent() {
     setIsBotResponding(true);
 
     try {
-      const { response, suggestedExercise } = await getDialogflowResponse({ message: userMessageText });
+      const { response, suggestedExercise } = await getDialogflowResponse({ message: messageText });
       
       // Save bot response to Firestore
       addDocumentNonBlocking(messagesRef, {
@@ -81,21 +89,78 @@ export function ConversationalAgent() {
         timestamp: serverTimestamp(),
         ...(suggestedExercise && { suggestedExercise }),
       });
+      
+      // Generate and play audio for the bot's response
+      const { audioDataUri } = await textToSpeech({ text: response });
+      playAudio(audioDataUri);
 
     } catch (error) {
-      console.error('Dialogflow error:', error);
+      console.error('Dialogflow or TTS error:', error);
+      const errorMessage = "I'm having a little trouble connecting right now. Please try again in a moment.";
       // Save error message to Firestore
       addDocumentNonBlocking(messagesRef, {
-        text: "I'm having a little trouble connecting right now. Please try again in a moment.",
+        text: errorMessage,
         sender: 'bot',
         timestamp: serverTimestamp(),
       });
+      const { audioDataUri } = await textToSpeech({ text: errorMessage });
+      playAudio(audioDataUri);
+
     } finally {
       setIsBotResponding(false);
     }
+  }
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const userMessageText = input;
+    setInput('');
+    await processAndRespond(userMessageText);
   };
 
-  const isLoading = areMessagesLoading || isBotResponding;
+  const handleStartRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      mediaRecorderRef.current = mediaRecorder;
+      const chunks: Blob[] = [];
+      mediaRecorder.ondataavailable = (event) => {
+        chunks.push(event.data);
+      };
+      mediaRecorder.onstop = async () => {
+        setIsTranscribing(true);
+        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.readAsDataURL(audioBlob);
+        reader.onloadend = async () => {
+          const base64Audio = reader.result as string;
+          try {
+            const { transcription } = await transcribeAudio({ audioDataUri: base64Audio });
+            await processAndRespond(transcription);
+          } catch (error) {
+            console.error('Transcription failed:', error);
+          } finally {
+            setIsTranscribing(false);
+          }
+        };
+      };
+      mediaRecorder.start();
+      setIsRecording(true);
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+    }
+  };
+
+  const handleStopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      mediaRecorderRef.current.stream.getTracks().forEach(track => track.stop());
+    }
+  };
+
+
+  const isLoading = areMessagesLoading || isBotResponding || isTranscribing;
 
   return (
     <Card>
@@ -162,12 +227,13 @@ export function ConversationalAgent() {
             )}
           </div>
         </ScrollArea>
+        <audio ref={audioRef} className="hidden" />
       </CardContent>
       <CardFooter>
         <form onSubmit={handleSubmit} className="flex w-full items-center space-x-2">
           <Input
             id="message"
-            placeholder="Type your message..."
+            placeholder="Type or record your message..."
             className="flex-1"
             autoComplete="off"
             value={input}
@@ -177,6 +243,16 @@ export function ConversationalAgent() {
           <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
             {isBotResponding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span className="sr-only">Send</span>
+          </Button>
+          <Button
+            type="button"
+            size="icon"
+            variant={isRecording ? 'destructive' : 'outline'}
+            onClick={isRecording ? handleStopRecording : handleStartRecording}
+            disabled={isBotResponding || isTranscribing}
+            aria-label={isRecording ? 'Stop recording' : 'Start recording'}
+          >
+            {isTranscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : (isRecording ? <Square /> : <Mic />)}
           </Button>
         </form>
       </CardFooter>

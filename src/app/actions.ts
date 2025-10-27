@@ -7,6 +7,7 @@ import { summarizeProgress } from '@/ai/flows/summarize-progress';
 import { transcribeAudio as transcribeAudioFlow, TranscribeAudioInput, TranscribeAudioOutput } from '@/ai/flows/transcribe-audio';
 import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowResponseInput, GetDialogflowResponseOutput } from '@/ai/flows/get-dialogflow-response';
 import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
+import { textToSpeech as textToSpeechFlow, TextToSpeechInput, TextToSpeechOutput } from '@/ai/flows/text-to-speech';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
@@ -128,6 +129,11 @@ export async function getDialogflowResponse(input: GetDialogflowResponseInput): 
 export async function getMoodForecast(): Promise<MoodForecastOutput> {
     return await getMoodForecastFlow();
 }
+
+export async function textToSpeech(input: TextToSpeechInput): Promise<TextToSpeechOutput> {
+  return await textToSpeechFlow(input);
+}
+
 
 export interface AuthFormState {
   message: string | null;
