@@ -54,7 +54,7 @@ function UserNav() {
   }
 
   return (
-    <Button asChild>
+    <Button asChild variant="outline" className="bg-transparent hover:bg-white/10 text-white border-white/50 hover:text-white">
       <Link href="/login">Login</Link>
     </Button>
   );
@@ -62,7 +62,7 @@ function UserNav() {
 
 export function AppHeader() {
   return (
-    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b border-border/60 bg-background/90 backdrop-blur-sm sticky top-0 z-10">
+    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b border-white/10 bg-black/20 backdrop-blur-sm sticky top-0 z-10">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <Logo />
