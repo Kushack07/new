@@ -7,10 +7,9 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
-import { UserCheck } from 'lucide-react';
+import { UserCheck, Youtube } from 'lucide-react';
 import { personalizedRecommendations } from '@/lib/data';
+import Image from 'next/image';
 
 export function PersonalizedRecommendations() {
   return (
@@ -25,36 +24,36 @@ export function PersonalizedRecommendations() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <ul className="space-y-4">
-          {personalizedRecommendations.map((rec, index) => (
-            <li key={rec.id}>
-              <div className="flex flex-col gap-2">
-                <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 h-8 w-8 rounded-full bg-secondary text-secondary-foreground flex items-center justify-center mt-1">
-                    <rec.Icon className="h-5 w-5" />
-                  </div>
-                  <div className="flex-1">
-                    <a 
-                      href={rec.link} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="font-semibold text-sm hover:underline"
-                    >
-                      {rec.title}
-                    </a>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      {rec.description}
-                    </p>
-                     <p className="text-xs text-accent-foreground/80 mt-2 font-light italic">
-                      "{rec.reason}"
-                    </p>
+        {personalizedRecommendations.map((rec) => (
+          <a
+            key={rec.id}
+            href={rec.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block group"
+          >
+            <Card className="overflow-hidden transition-all duration-300 hover:shadow-md hover:border-primary/50">
+              <div className="grid grid-cols-3">
+                <div className="relative col-span-1">
+                  <Image
+                    src={`https://img.youtube.com/vi/${rec.videoId}/mqdefault.jpg`}
+                    alt={rec.title}
+                    width={168}
+                    height={94}
+                    className="object-cover w-full h-full"
+                  />
+                   <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Youtube className="w-8 h-8 text-white" />
                   </div>
                 </div>
+                <div className="col-span-2 p-3">
+                   <h4 className="font-semibold text-sm leading-tight">{rec.title}</h4>
+                   <p className="text-xs text-muted-foreground mt-1 italic">"{rec.reason}"</p>
+                </div>
               </div>
-              {index < personalizedRecommendations.length - 1 && <Separator className="mt-4" />}
-            </li>
-          ))}
-        </ul>
+            </Card>
+          </a>
+        ))}
       </CardContent>
     </Card>
   );

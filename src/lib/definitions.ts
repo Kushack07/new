@@ -22,6 +22,7 @@ export type PersonalizedRecommendation = {
   Icon: React.ElementType;
   link: string;
   reason: string;
+  videoId?: string;
 };
 
 export type BlogPost = {
