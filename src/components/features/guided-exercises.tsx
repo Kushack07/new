@@ -6,9 +6,17 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { guidedExercises } from '@/lib/data';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { Zap } from 'lucide-react';
+import { Zap, PlayCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 export function GuidedExercises() {
@@ -20,33 +28,66 @@ export function GuidedExercises() {
           Quick Exercises
         </CardTitle>
         <CardDescription>
-          Take a short break to calm your mind and body with these guided exercises.
+          Take a short break to calm your mind. Click on an exercise for a guided session.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {guidedExercises.map((exercise) => {
           const placeholder = PlaceHolderImages.find(p => p.id === exercise.imageId);
           return (
-            <div key={exercise.id} className="group relative overflow-hidden rounded-lg">
-              {placeholder && (
-                <Image
-                  src={placeholder.imageUrl}
-                  alt={placeholder.description}
-                  width={400}
-                  height={250}
-                  data-ai-hint={placeholder.imageHint}
-                  className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-              <div className="absolute bottom-0 left-0 p-4">
-                <Badge variant="secondary" className="mb-1 bg-background/80">
-                  <exercise.Icon className="w-3 h-3 mr-1.5" />
-                  {exercise.title}
-                </Badge>
-                <p className="text-xs text-primary-foreground/80 font-light">{exercise.description}</p>
-              </div>
-            </div>
+            <Dialog key={exercise.id}>
+              <DialogTrigger asChild>
+                <div className="group relative overflow-hidden rounded-lg cursor-pointer">
+                  {placeholder && (
+                    <Image
+                      src={placeholder.imageUrl}
+                      alt={placeholder.description}
+                      width={400}
+                      height={250}
+                      data-ai-hint={placeholder.imageHint}
+                      className="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-center justify-center">
+                     <PlayCircle className="w-12 h-12 text-white/70 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform group-hover:scale-110" />
+                  </div>
+                  <div className="absolute bottom-0 left-0 p-4">
+                    <Badge variant="secondary" className="mb-1 bg-background/80">
+                      <exercise.Icon className="w-3 h-3 mr-1.5" />
+                      {exercise.title}
+                    </Badge>
+                    <p className="text-xs text-primary-foreground/80 font-light">{exercise.description}</p>
+                  </div>
+                </div>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[600px]">
+                <DialogHeader>
+                  <DialogTitle className="text-2xl flex items-center gap-2"> <exercise.Icon className="w-6 h-6 text-primary" /> {exercise.title}</DialogTitle>
+                  <DialogDescription>
+                    {exercise.description} Follow the steps and video below.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-6 mt-4">
+                   <div className="aspect-video w-full">
+                     <iframe
+                        className="w-full h-full rounded-lg"
+                        src={`https://www.youtube.com/embed/${exercise.videoId}`}
+                        title={`YouTube video player for ${exercise.title}`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      ></iframe>
+                   </div>
+                  <div>
+                    <h3 className="font-semibold mb-2">How to do it:</h3>
+                    <ol className="list-decimal list-inside space-y-2 text-muted-foreground">
+                      {exercise.steps.map((step, index) => (
+                        <li key={index}>{step}</li>
+                      ))}
+                    </ol>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
           );
         })}
       </CardContent>

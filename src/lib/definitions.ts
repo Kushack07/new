@@ -4,6 +4,8 @@ export type GuidedExercise = {
   description: string;
   Icon: React.ElementType;
   imageId: string;
+  steps: string[];
+  videoId: string;
 };
 
 export type JournalAnalysis = {

@@ -8,6 +8,15 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'A simple technique to calm your nervous system and reduce stress.',
     Icon: Wind,
     imageId: 'breathing-exercise',
+    videoId: 'tEmt1Znux58',
+    steps: [
+      'Find a comfortable seated position.',
+      'Inhale slowly through your nose for a count of 4.',
+      'Hold your breath for a count of 4.',
+      'Exhale slowly through your mouth for a count of 4.',
+      'Hold your breath again for a count of 4.',
+      'Repeat the cycle for 2-3 minutes.'
+    ]
   },
   {
     id: 'grounding',
@@ -15,6 +24,15 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'Engage your senses to ground yourself in the present moment.',
     Icon: Fingerprint,
     imageId: 'grounding-exercise',
+    videoId: 'c36g1-tco10',
+    steps: [
+      'Acknowledge 5 things you can see around you.',
+      'Acknowledge 4 things you can touch around you.',
+      'Acknowledge 3 things you can hear.',
+      'Acknowledge 2 things you can smell.',
+      'Acknowledge 1 thing you can taste.',
+      'End with a deep breath.'
+    ]
   },
   {
     id: 'mindfulness',
@@ -22,6 +40,14 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'Practice observing your thoughts and feelings without judgment.',
     Icon: BrainCircuit,
     imageId: 'mindfulness-exercise',
+    videoId: 'I-q-2533_o0',
+    steps: [
+      'Sit comfortably and close your eyes.',
+      'Focus on your breath, noticing the sensation of each inhale and exhale.',
+      'As thoughts arise, simply acknowledge them without judgment.',
+      'Gently guide your focus back to your breath.',
+      'Continue for 5 minutes, allowing thoughts to come and go like clouds in the sky.'
+    ]
   },
 ];
 
