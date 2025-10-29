@@ -6,10 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Bot, Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
+import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
 import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { RaccoonIcon } from '../icons/misc';
 
 interface Message {
   id: string;
@@ -166,11 +167,11 @@ export function ConversationalAgent() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Bot />
-          Conversational Companion
+          <RaccoonIcon className="w-8 h-8" />
+          Chat with Raccu
         </CardTitle>
         <CardDescription>
-          Talk through your feelings with an empathetic AI companion, powered by the Gemini API.
+          Hey there! I’m Raccu, your little emotional support buddy. Here to listen, understand, and help you feel better.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -185,7 +186,7 @@ export function ConversationalAgent() {
               <div key={message.id} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender === 'bot' && (
                   <Avatar className="w-8 h-8 border">
-                    <AvatarFallback><Bot size={16} /></AvatarFallback>
+                    <AvatarFallback className="bg-primary/10"><RaccoonIcon className="w-5 h-5 text-primary" /></AvatarFallback>
                   </Avatar>
                 )}
                 <div className="flex flex-col gap-2">
@@ -214,7 +215,7 @@ export function ConversationalAgent() {
             {isBotResponding && (
               <div className="flex items-start gap-3">
                 <Avatar className="w-8 h-8 border">
-                  <AvatarFallback><Bot size={16} /></AvatarFallback>
+                  <AvatarFallback className="bg-primary/10"><RaccoonIcon className="w-5 h-5 text-primary" /></AvatarFallback>
                 </Avatar>
                 <div className="rounded-lg px-3 py-2 max-w-sm bg-muted">
                   <div className="flex items-center gap-1.5">

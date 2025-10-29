@@ -44,3 +44,27 @@ export const MoonZzzIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
         <path d="M19 12h.01" />
     </svg>
 );
+
+export const RaccoonIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg
+    {...props}
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M13 13.1a3 3 0 0 0-4-3.8" />
+    <path d="M11 11.2a3 3 0 0 0-3.8 4" />
+    <path d="M22 17a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V7a2 2 0 0 0-2-2h-1a2 2 0 0 1-2-2V2" />
+    <path d="M15 19v-4a2 2 0 0 0-2-2H9.5a2.5 2.5 0 0 1 0-5H11a2 2 0 0 1 2-2V3.5" />
+    <path d="M18 19v-4a2 2 0 0 0-2-2h-1a2 2 0 0 1 0-4h2a2 2 0 0 1 2 2v1" />
+    <path d="M2.5 10.5a2.5 2.5 0 1 1 0-5" />
+    <path d="M7 10.2v-.1" />
+    <path d="M5 8.7a2.5 2.5 0 1 0-5 0" />
+  </svg>
+);
