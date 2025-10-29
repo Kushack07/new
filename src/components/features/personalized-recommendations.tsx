@@ -44,16 +44,20 @@ export function PersonalizedRecommendations({ recommendations }: PersonalizedRec
             <Card className="overflow-hidden transition-all duration-300 hover:shadow-md hover:border-primary/50">
               <div className="grid grid-cols-3">
                 <div className="relative col-span-1">
-                  <Image
-                    src={`https://img.youtube.com/vi/${rec.videoId}/mqdefault.jpg`}
-                    alt={rec.title}
-                    width={168}
-                    height={94}
-                    className="object-cover w-full h-full"
-                  />
-                   <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Youtube className="w-8 h-8 text-white" />
-                  </div>
+                  {rec.videoId && (
+                    <>
+                      <Image
+                        src={`https://img.youtube.com/vi/${rec.videoId}/mqdefault.jpg`}
+                        alt={rec.title}
+                        width={168}
+                        height={94}
+                        className="object-cover w-full h-full"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Youtube className="w-8 h-8 text-white" />
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div className="col-span-2 p-3">
                    <h4 className="font-semibold text-sm leading-tight">{rec.title}</h4>
