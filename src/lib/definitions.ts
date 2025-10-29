@@ -34,3 +34,9 @@ export type BlogPost = {
   imageId: string;
   link: string;
 };
+
+export type RaccoonEmotion = {
+  name: string;
+  imagePath: string;
+  backgroundColor: string;
+};

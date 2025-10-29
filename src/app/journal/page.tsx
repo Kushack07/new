@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { ConversationalAgent } from "@/components/features/conversational-agent";
 import { CrisisSupport } from "@/components/features/crisis-support";
-import { FacialEmotionRecognition } from "@/components/features/facial-emotion-recognition";
+import { LiveRaccoon } from "@/components/features/live-raccoon";
 import { GuidedExercises } from "@/components/features/guided-exercises";
 import { JournalSection } from "@/components/features/journal-section";
 import { PersonalizedRecommendations } from "@/components/features/personalized-recommendations";
@@ -32,7 +32,7 @@ export default function JournalPage() {
               <CrisisSupport />
               <GuidedExercises />
               <PersonalizedRecommendations recommendations={recommendations} />
-              <FacialEmotionRecognition />
+              <LiveRaccoon />
             </div>
           </div>
         </main>

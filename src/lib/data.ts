@@ -1,5 +1,6 @@
-import type { GuidedExercise, VideoRecommendation, BlogPost } from '@/lib/definitions';
+import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion } from '@/lib/definitions';
 import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse } from 'lucide-react';
+import { PlaceHolderImages } from './placeholder-images';
 
 export const guidedExercises: GuidedExercise[] = [
   {
@@ -152,5 +153,35 @@ export const blogPosts: BlogPost[] = [
     description: 'Learn practical strategies to manage stress, build resilience, and maintain balance in a fast-paced world.',
     imageId: 'blog-stress',
     link: '#',
+  },
+];
+
+
+const findImage = (id: string) => {
+  const image = PlaceHolderImages.find(p => p.id === id);
+  if (!image) throw new Error(`Placeholder image with id "${id}" not found.`);
+  return image.imageUrl;
+};
+
+export const raccoonEmotions: RaccoonEmotion[] = [
+  {
+    name: 'Happy',
+    imagePath: findImage('raccu-happy'),
+    backgroundColor: '#FBBF24', // amber-400
+  },
+  {
+    name: 'Sad',
+    imagePath: findImage('raccu-sad'),
+    backgroundColor: '#60A5FA', // blue-400
+  },
+  {
+    name: 'Worried',
+    imagePath: findImage('raccu-worried'),
+    backgroundColor: '#A78BFA', // violet-400
+  },
+  {
+    name: 'Neutral',
+    imagePath: findImage('raccu-neutral'),
+    backgroundColor: '#A1A1AA', // zinc-400
   },
 ];

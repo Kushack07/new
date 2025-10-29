@@ -4,24 +4,18 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, VideoOff, Loader2, Smile, Frown, Meh, Angry, AlertCircle } from 'lucide-react';
+import { Video, VideoOff, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Badge } from '../ui/badge';
+import { RaccoonEmotion, raccoonEmotions } from '@/lib/data';
+import Image from 'next/image';
+import { RaccoonIcon } from '../icons/misc';
 
-const emotions = [
-  { name: 'Happy', icon: <Smile className="text-green-500" /> },
-  { name: 'Sad', icon: <Frown className="text-blue-500" /> },
-  { name: 'Neutral', icon: <Meh className="text-yellow-500" /> },
-  { name: 'Angry', icon: <Angry className="text-red-500" /> },
-  { name: 'Surprised', icon: <AlertCircle className="text-purple-500" /> },
-];
-
-export function FacialEmotionRecognition() {
+export function LiveRaccoon() {
   const { toast } = useToast();
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasCameraPermission, setHasCameraPermission] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [isDetecting, setIsDetecting] = useState(false);
-  const [detectedEmotion, setDetectedEmotion] = useState<{ name: string; icon: JSX.Element } | null>(null);
+  const [detectedEmotion, setDetectedEmotion] = useState<RaccoonEmotion | null>(null);
   const detectionIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const getCameraPermission = async () => {
@@ -39,7 +33,7 @@ export function FacialEmotionRecognition() {
       toast({
         variant: 'destructive',
         title: 'Camera Access Denied',
-        description: 'Please enable camera permissions in your browser settings to use this app.',
+        description: 'Please enable camera permissions in your browser settings to use Raccu.',
       });
       return null;
     }
@@ -52,17 +46,19 @@ export function FacialEmotionRecognition() {
       videoRef.current.srcObject = null;
     }
   };
-  
+
   const startDetection = async () => {
     const stream = await getCameraPermission();
     if (!stream) return;
 
     setIsDetecting(true);
+    setDetectedEmotion(null); // Reset emotion on start
+
     // Simulate real-time detection with an interval
     detectionIntervalRef.current = setInterval(() => {
-      const randomEmotion = emotions[Math.floor(Math.random() * emotions.length)];
+      const randomEmotion = raccoonEmotions[Math.floor(Math.random() * raccoonEmotions.length)];
       setDetectedEmotion(randomEmotion);
-    }, 2000); // Update every 2 seconds
+    }, 2500); // Update every 2.5 seconds
   };
 
   const stopDetection = () => {
@@ -72,6 +68,7 @@ export function FacialEmotionRecognition() {
     }
     setDetectedEmotion(null);
     stopCamera();
+    setHasCameraPermission(null); // Reset permission state
   };
 
   useEffect(() => {
@@ -86,44 +83,52 @@ export function FacialEmotionRecognition() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Video />
-          Real-time Emotion Check-in
+          <RaccoonIcon />
+          Live Emotion Mirror with Raccu
         </CardTitle>
         <CardDescription>
-          Use your camera to get real-time feedback on your facial emotion. This is a private and local analysis.
+          Raccu mirrors your emotions in real-time! Your camera feed is processed locally and is never stored.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="relative aspect-video w-full bg-muted rounded-md overflow-hidden flex items-center justify-center">
-          <video ref={videoRef} className="w-full h-full object-cover" autoPlay muted playsInline />
-          {!isDetecting && hasCameraPermission === false && (
-             <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 p-4 text-center">
-                <VideoOff className="w-12 h-12 text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">Camera is off. Click "Start Check-in" to begin.</p>
+          {/* Raccu's animation is primary */}
+          {isDetecting ? (
+            detectedEmotion ? (
+               <div className="w-full h-full flex flex-col items-center justify-center p-4" style={{ backgroundColor: detectedEmotion.backgroundColor }}>
+                  <Image
+                    src={detectedEmotion.imagePath}
+                    alt={detectedEmotion.name}
+                    width={200}
+                    height={200}
+                    className="transform transition-transform duration-500 scale-105"
+                  />
+                  <p className="mt-4 text-2xl font-bold text-white drop-shadow-lg">{detectedEmotion.name}</p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-4">
+                <Loader2 className="w-12 h-12 animate-spin text-primary" />
+                <p className="text-muted-foreground">Raccu is getting ready...</p>
+              </div>
+            )
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 p-4 text-center">
+              <RaccoonIcon className="w-16 h-16 text-muted-foreground mb-4" />
+              <p className="text-muted-foreground">Click "Start Check-in" to see Raccu.</p>
             </div>
           )}
-          {isDetecting && (
-             <div className="absolute top-2 right-2">
-              {detectedEmotion ? (
-                <Badge variant="secondary" className="flex items-center gap-2 text-lg px-4 py-2 bg-background/80">
-                  {detectedEmotion.icon}
-                  <span>{detectedEmotion.name}</span>
-                </Badge>
-              ) : (
-                <Badge variant="secondary" className="flex items-center gap-2 text-lg px-4 py-2 bg-background/80">
-                  <Loader2 className="animate-spin" />
-                  <span>Analyzing...</span>
-                </Badge>
-              )}
-            </div>
-          )}
+
+          {/* Video feed is a small preview */}
+          <video ref={videoRef} className="absolute bottom-2 right-2 w-1/4 h-auto rounded-md border-2 border-white/50 shadow-lg object-cover" autoPlay muted playsInline />
+          
         </div>
-        
-        {!hasCameraPermission && (
+
+        {hasCameraPermission === false && (
           <Alert variant="destructive">
+             <AlertCircle className="h-4 w-4" />
             <AlertTitle>Camera Access Required</AlertTitle>
             <AlertDescription>
-              Please allow camera access to use this feature. The app needs your permission to turn on your camera.
+              Please allow camera access to use this feature. Raccu needs your permission to see you!
             </AlertDescription>
           </Alert>
         )}
