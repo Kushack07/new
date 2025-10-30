@@ -186,6 +186,50 @@
         "completedOnboarding"
       ]
     },
+    "JournalEntry": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "JournalEntry",
+      "type": "object",
+      "description": "Represents a single daily journal entry from the user.",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who created the entry."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The server timestamp when the entry was created."
+        },
+        "overallMood": {
+          "type": "string",
+          "description": "The user's overall mood for the day (e.g., 'Good', 'Awful')."
+        },
+        "emotions": {
+          "type": "array",
+          "description": "A list of specific emotions the user felt.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "activities": {
+          "type": "array",
+          "description": "A list of activities the user participated in.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reflectionText": {
+          "type": "string",
+          "description": "The user's free-form text reflection."
+        }
+      },
+      "required": [
+        "userId",
+        "timestamp",
+        "overallMood"
+      ]
+    },
     "ConversationMessage": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ConversationMessage",
@@ -416,6 +460,22 @@
             {
               "name": "emotionDataId",
               "description": "The unique identifier of the emotion data entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "journal_entries/{entryId}",
+        "definition": {
+          "entityName": "JournalEntry",
+          "schema": {
+            "$ref": "#/backend/entities/JournalEntry"
+          },
+          "description": "Stores daily journal entries from users. The 'userId' field inside the document ensures ownership.",
+          "params": [
+            {
+              "name": "entryId",
+              "description": "The unique identifier of the journal entry."
             }
           ]
         }

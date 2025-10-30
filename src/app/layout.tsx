@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { FloatingRaccu } from '@/components/features/floating-raccu';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
+import { BottomNavBar } from '@/components/layout/bottom-nav-bar';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -76,9 +77,12 @@ export default function RootLayout({
       >
         <FirebaseClientProvider>
           <AuthWrapper>
-            {children}
+            <div className="pb-20">
+              {children}
+            </div>
             <FloatingRaccu />
             <FirebaseErrorListener />
+            <BottomNavBar />
           </AuthWrapper>
         </FirebaseClientProvider>
         <Toaster />

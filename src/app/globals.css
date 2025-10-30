@@ -12,6 +12,8 @@
     --popover-foreground: 222 84% 5%;
     --primary: 263 100% 88%; /* #D0BFFF - Soft lavender */
     --primary-foreground: 222 84% 5%;
+    --primary-action: 98 52% 51%; /* #76c043 - Soft Green */
+    --primary-action-foreground: 210 40% 98%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
@@ -40,6 +42,8 @@
     --popover-foreground: 210 40% 98%;
     --primary: 263 80% 70%; /* #D0BFFF - Brighter lavender for dark mode */
     --primary-foreground: 222 84% 5%;
+    --primary-action: 98 45% 45%;
+    --primary-action-foreground: 210 40% 98%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
