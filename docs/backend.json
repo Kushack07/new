@@ -163,11 +163,21 @@
           "items": {
             "type": "object",
             "properties": {
-              "day": { "type": "number" },
-              "summary": { "type": "string" },
-              "description": { "type": "string" },
-              "startTime": { "type": "string" },
-              "endTime": { "type": "string" }
+              "day": {
+                "type": "number"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "startTime": {
+                "type": "string"
+              },
+              "endTime": {
+                "type": "string"
+              }
             }
           }
         }

@@ -35,7 +35,9 @@ export default function AnalyzingPage() {
         const plan = await generateDailyPlan(preferences);
         
         // Save the generated plan to Firestore without blocking
-        setDocumentNonBlocking(preferencesRef!, { dailyPlan: plan.dailyPlan }, { merge: true });
+        if (preferencesRef) {
+          setDocumentNonBlocking(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
+        }
 
         // Redirect to the plan page
         router.replace('/my-plan');

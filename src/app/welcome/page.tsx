@@ -136,15 +136,16 @@ export default function WelcomePage() {
             finalAnswers[q.key] = [];
         }
     });
-    savePreferences(finalAnswers);
+    savePreferences(finalAnswers, false);
   };
   
-  const savePreferences = (preferencesToSave: any, skipAnalysis = false) => {
+  const savePreferences = (preferencesToSave: any, skipAnalysis: boolean) => {
     if (!user || !firestore) return;
     setIsLoading(true);
 
     const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
     
+    // Non-blocking write
     setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
 
     if (skipAnalysis) {
