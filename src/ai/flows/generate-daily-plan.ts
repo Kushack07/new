@@ -57,31 +57,24 @@ const prompt = ai.definePrompt({
   name: 'generateDailyPlanPrompt',
   input: { schema: OnboardingAnswersSchema },
   output: { schema: DailyPlanSchema },
-  prompt: `You are an expert-level wellness and productivity coach. A new user has just submitted their onboarding goals.
+  prompt: `You are an expert wellness coach. Generate a 7-day starter plan based on the user's goals.
 
-Your one and only task is to generate a 7-day "Starter Plan" based on their goals. The plan must be returned as a *single JSON object* and nothing else.
-
-*User's Goals Data (formatted as JSON):*
+User's Goals Data:
 - Main Goals: {{{json goals}}}
 - Time Commitment: {{{json timeCommitment}}}
 - Current Feeling: {{{json currentFeeling}}}
 - Stress Triggers: {{{json stressTriggers}}}
 - Content Preference: {{{json contentPreference}}}
-- Main Motivation: {{{json mainMotivation}}}
 
-*Output Instructions:*
-1.  Create a JSON object with one key: "dailyPlan".
-2.  "dailyPlan" must be an *array* of event objects.
-3.  Create 2-3 tasks per day for the first 7 days.
-4.  Each event object *MUST* have the following 5 keys, formatted for a potential Google Calendar API integration:
-    - day: An integer (1, 2, 3, etc.) for which day this task is for.
-    - summary: The event title (e.g., "☀ 5-Min Morning Mindfulness"). Use emojis to make it engaging.
-    - description: A short, motivating description of the task.
-    - startTime: The start time in 24-hour HH:MM format (e.g., "07:30").
-    - endTime: The end time in 24-hour HH:MM format (e.g., "07:35").
-5. The plan should be realistic, actionable, and directly tied to the user's stated goals and time commitment.
+Output Instructions:
+1. Create a JSON object with one key: "dailyPlan".
+2. "dailyPlan" must be an array of event objects.
+3. Create 2-3 tasks per day for 7 days.
+4. Each event object must have these 5 keys: day, summary, description, startTime, endTime.
+5. Times must be in 24-hour HH:MM format.
+6. The plan should be realistic and tied to the user's goals.
 
-Return ONLY the JSON object and nothing else.`,
+Return ONLY the JSON object.`,
 });
 
 const generateDailyPlanFlow = ai.defineFlow(
