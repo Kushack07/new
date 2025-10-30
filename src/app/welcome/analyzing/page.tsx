@@ -10,7 +10,7 @@ import type { UserPreferences } from '@/lib/definitions';
 export default function AnalyzingPage() {
   const router = useRouter();
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const [error, setError] = useState<string | null>(null);
 
   const preferencesRef = useMemoFirebase(() => {
@@ -21,7 +21,8 @@ export default function AnalyzingPage() {
   const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
 
   useEffect(() => {
-    if (isPreferencesLoading || !preferences || !user || !firestore) {
+    // Wait until we have all the necessary data: user, firestore, and their preferences.
+    if (isUserLoading || isPreferencesLoading || !preferences || !user || !firestore) {
       return;
     }
 
@@ -36,24 +37,26 @@ export default function AnalyzingPage() {
         // 1. Generate the plan using the AI flow.
         const plan = await generateDailyPlan(preferences);
         
-        if (preferencesRef) {
+        if (preferencesRef && plan?.dailyPlan) {
           // 2. CRITICAL: Use a blocking write to ensure the plan is saved before redirecting.
           await setDoc(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
+           // 3. Redirect to the plan page only AFTER the plan is successfully saved.
+          router.replace('/my-plan');
+        } else {
+            throw new Error("AI failed to generate a valid plan.");
         }
 
-        // 3. Redirect to the plan page only AFTER the plan is successfully saved.
-        router.replace('/my-plan');
-      } catch (error) {
-        console.error("Failed to generate or save the daily plan:", error);
+      } catch (err) {
+        console.error("Failed to generate or save the daily plan:", err);
         setError("Sorry, we couldn't create your plan right now. Please try again later.");
         // Optional: Redirect the user back to a safe page after showing the error.
-        setTimeout(() => router.replace('/'), 5000);
+        setTimeout(() => router.replace('/welcome'), 5000);
       }
     };
 
     createPlan();
 
-  }, [preferences, isPreferencesLoading, user, firestore, router, preferencesRef]);
+  }, [preferences, isUserLoading, isPreferencesLoading, user, firestore, router, preferencesRef]);
   
   if (error) {
     return (
@@ -65,7 +68,6 @@ export default function AnalyzingPage() {
       </div>
     );
   }
-
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">

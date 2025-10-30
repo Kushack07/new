@@ -27,32 +27,33 @@ export default function Home() {
   }, [firestore, user]);
 
   const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
-  const [isRouting, setIsRouting] = useState(true);
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    // Wait for both user and preferences data to be resolved
+    // CRITICAL: Do not make any routing decisions until auth and preferences have finished loading.
     if (isUserLoading || isPreferencesLoading) {
       return;
     }
-    
-    // If a user is logged in (anonymous or full)
+
+    // Now that we have a definitive user state, decide where to go.
     if (user) {
-      // Check if they have a plan. The plan is the last step of onboarding.
+      // User exists (anonymous or full account)
       if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
-        // If they have a plan, go to the plan page.
+        // User has completed onboarding and has a plan.
         router.replace('/my-plan');
       } else {
-        // Otherwise, they need to go through onboarding.
+        // User exists but has not completed onboarding.
         router.replace('/welcome');
       }
     } else {
-      // If there is no user at all, stop the routing process and show the public homepage.
-      setIsRouting(false);
+      // No user is signed in at all. They are a public visitor.
+      // The page is ready to be shown.
+      setIsReady(true);
     }
   }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
 
-  // While we determine where to send the user, show a loading state.
-  if (isRouting) {
+  // While waiting for the initial auth/data check, show a loading screen.
+  if (!isReady) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -64,7 +65,7 @@ export default function Home() {
     );
   }
 
-  // This public homepage is only shown when there is no user and routing is complete.
+  // This public homepage is only shown when there is no user and the initial checks are complete.
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
