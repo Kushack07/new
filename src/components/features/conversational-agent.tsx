@@ -10,7 +10,7 @@ import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
 import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
-import { RaccoonIcon } from '../icons/misc';
+import { RaccuIconAnimated, RaccoonIcon } from '../icons/misc';
 
 interface Message {
   id: string;
@@ -167,7 +167,7 @@ export function ConversationalAgent() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <RaccoonIcon className="w-8 h-8" />
+          <RaccuIconAnimated className="w-8 h-8" />
           Chat with Raccu
         </CardTitle>
         <CardDescription>

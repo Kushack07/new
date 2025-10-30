@@ -81,56 +81,53 @@ export const RaccuIconAnimated: React.FC<React.SVGProps<SVGSVGElement>> = (props
   >
     <style>
       {`
-        .ear-left, .ear-right {
-          animation: ear-twitch 4s ease-in-out infinite;
-          transform-origin: bottom center;
+        .body-breathing {
+          animation: breathing 4s ease-in-out infinite;
         }
-        .ear-right {
-          animation-delay: -2s;
+        @keyframes breathing {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.03); }
         }
-        @keyframes ear-twitch {
-          2%, 10% { transform: rotate(-5deg) scale(1.02); }
-          5%, 13% { transform: rotate(5deg) scale(1); }
-          8%, 15% { transform: rotate(0deg) scale(1); }
+        .eye-blink {
+            animation: blink 5s ease-in-out infinite;
+            transform-origin: center;
         }
-        .tail-main {
-          animation: tail-wag 3s ease-in-out infinite;
-          transform-origin: 15% 50%;
-        }
-        @keyframes tail-wag {
-          0%, 100% { transform: rotate(0deg); }
-          50% { transform: rotate(10deg); }
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
         }
       `}
     </style>
     <g stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5">
-      {/* Tail */}
-      <g className="tail-main">
-        <path d="M42 34c-6 0-8-4-12-4s-6 4-12 4" fill="#6B7280"/>
-        <path d="M42 34c-6 0-8-4-12-4s-6 4-12 4" strokeDasharray="3 4" stroke="white" strokeWidth="2"/>
-        <path d="M42,34 C43,33 44,31 44,29 C44,27 43,25 42,24" fill="none" />
-      </g>
-      
-      {/* Body */}
-      <path d="M30,34 C28,26 30,16 36,14 C42,12 44,20 42,28 C40,36 32,38 30,34Z" fill="#9CA3AF" />
-      
-      {/* Head */}
-      <circle cx="24" cy="24" r="12" fill="#D1D5DB" />
-      
-      {/* Face Markings */}
-      <path d="M28,22 a5,5 0 0 0-8,0" fill="#4B5563" />
-      <path d="M29,24 a4,3 0 0 1-10,0" fill="white" />
+        <g transform="translate(0, 2)" className="body-breathing" style={{ transformOrigin: '24px 30px' }}>
+            {/* Tail */}
+            <path d="M42 34c-6 0-8-4-12-4s-6 4-12 4" fill="#6B7280" stroke="#6B7280"/>
+            <path d="M42 34c-6 0-8-4-12-4s-6 4-12 4" strokeDasharray="3 4" stroke="white" strokeWidth="2"/>
+            <path d="M42,34 C43,33 44,31 44,29 C44,27 43,25 42,24" fill="none" />
+            
+            {/* Body */}
+            <path d="M30,34 C28,26 30,16 36,14 C42,12 44,20 42,28 C40,36 32,38 30,34Z" fill="#9CA3AF" stroke="#9CA3AF" />
+            
+            {/* Head */}
+            <circle cx="24" cy="24" r="12" fill="#D1D5DB" stroke="#D1D5DB" />
+            
+            {/* Face Markings */}
+            <path d="M28,22 a5,5 0 0 0-8,0" fill="#4B5563" stroke="#4B5563" />
+            <path d="M29,24 a4,3 0 0 1-10,0" fill="white" stroke="white"/>
 
-      {/* Ears */}
-      <path className="ear-left" d="M15,18 a4,4 0 0 1 4,-4" fill="#4B5563"/>
-      <path className="ear-right" d="M33,18 a4,4 0 0 0-4,-4" fill="#4B5563"/>
+            {/* Ears */}
+            <path className="ear-left" d="M15,18 a4,4 0 0 1 4,-4" fill="#4B5563" stroke="#4B5563"/>
+            <path className="ear-right" d="M33,18 a4,4 0 0 0-4,-4" fill="#4B5563" stroke="#4B5563"/>
 
-      {/* Eyes */}
-      <circle cx="21" cy="24" r="1.5" fill="black" />
-      <circle cx="27" cy="24" r="1.5" fill="black" />
-      
-      {/* Nose */}
-      <path d="M24,28 a1,1 0 0 1 0,-2 a1,1 0 0 1 0,2" fill="black" />
+            {/* Eyes */}
+            <g className="eye-blink">
+                <circle cx="21" cy="24" r="1.5" fill="black" stroke="black" />
+                <circle cx="27" cy="24" r="1.5" fill="black" stroke="black" />
+            </g>
+            
+            {/* Nose */}
+            <path d="M24,28 a1,1 0 0 1 0,-2 a1,1 0 0 1 0,2" fill="black" stroke="black"/>
+        </g>
     </g>
   </svg>
 );
