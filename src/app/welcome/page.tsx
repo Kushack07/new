@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { soundscapes } from '@/lib/data';
 
 const questions = [
   {
@@ -109,6 +110,28 @@ export default function WelcomePage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    // Find the forest soundscape for background music
+    const forestSound = soundscapes.find(s => s.id === 'scape-2');
+    if (forestSound && !audioRef.current) {
+        // Create and configure the audio element
+        const audio = new Audio(forestSound.audioUrl);
+        audio.loop = true;
+        audio.volume = 0.2; // Start with a gentle volume
+        audio.play().catch(error => console.error("Audio autoplay was prevented:", error));
+        audioRef.current = audio;
+    }
+
+    // Cleanup function to stop and nullify the audio element on component unmount
+    return () => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current = null;
+        }
+    };
+  }, []);
 
   const handleSelect = (key: string, option: string) => {
     setAnswers(prev => {
@@ -123,32 +146,47 @@ export default function WelcomePage() {
 
   const savePreferences = (preferencesToSave: any) => {
     if (!user || !firestore) return;
-    setIsLoading(true);
-
-    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
     
+    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
     setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
   };
   
+  const handleFinish = () => {
+    setIsLoading(true);
+    // Save the final batch of answers
+    const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
+    questions.forEach(q => {
+      if (!finalAnswers[q.key]) {
+        finalAnswers[q.key] = [];
+      }
+    });
+    
+    if (!user || !firestore) {
+      router.push('/');
+      return;
+    };
+    
+    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
+    
+    // Use the non-blocking write but wait for it to logically complete before navigating
+    setDocumentNonBlocking(preferencesRef, finalAnswers, { merge: true });
+    
+    // Give a small delay for the non-blocking write to be processed before redirecting
+    setTimeout(() => {
+      router.push('/welcome/analyzing');
+    }, 100);
+  }
+
   const handleNext = () => {
     if (isLoading) return;
-    
-    // Save current step answers before moving to the next
-    const currentQuestionKey = questions[currentStep].key;
-    savePreferences({ [currentQuestionKey]: answers[currentQuestionKey] || [] });
 
     if (currentStep < questions.length - 1) {
+       // Save current step answers before moving to the next
+      const currentQuestionKey = questions[currentStep].key;
+      savePreferences({ [currentQuestionKey]: answers[currentQuestionKey] || [] });
       setCurrentStep(prev => prev + 1);
     } else {
-      // This is the finish action
-      const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
-       questions.forEach(q => {
-        if (!finalAnswers[q.key]) {
-            finalAnswers[q.key] = [];
-        }
-      });
-      savePreferences(finalAnswers);
-      router.push('/welcome/analyzing');
+      handleFinish();
     }
   };
   
@@ -160,7 +198,7 @@ export default function WelcomePage() {
     }, {} as Record<string, any>);
     defaultPreferences.completedOnboarding = true;
     savePreferences(defaultPreferences);
-    router.push('/');
+    router.push('/welcome/analyzing');
   }
 
   return (
