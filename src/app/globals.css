@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
+    --background: 264 100% 98%; /* #F5F0FF - Light, desaturated purple */
     --foreground: 222 84% 5%;
-    --card: 210 40% 100%;
+    --card: 264 100% 100%;
     --card-foreground: 222 84% 5%;
-    --popover: 210 40% 100%;
+    --popover: 264 100% 100%;
     --popover-foreground: 222 84% 5%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 263 100% 88%; /* #D0BFFF - Soft lavender */
+    --primary-foreground: 222 84% 5%;
     --secondary: 210 40% 96%;
     --secondary-foreground: 222 47% 11%;
     --muted: 210 40% 96%;
     --muted-foreground: 215 20% 65%;
-    --accent: 180 50% 45%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 201 71% 77%; /* #A0D2EB - Muted blue */
+    --accent-foreground: 222 84% 5%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 217 91% 60%;
+    --ring: 263 100% 88%;
     --radius: 0.8rem;
     --chart-1: 220 70% 50%;
     --chart-2: 170 70% 40%;
@@ -32,25 +32,25 @@
   }
 
   .dark {
-    --background: 224 71% 4%;
+    --background: 264 20% 8%; /* Darker purple for dark mode */
     --foreground: 210 40% 98%;
-    --card: 224 71% 8%;
+    --card: 264 20% 12%;
     --card-foreground: 210 40% 98%;
-    --popover: 224 71% 4%;
+    --popover: 264 20% 8%;
     --popover-foreground: 210 40% 98%;
-    --primary: 263 80% 58%;
-    --primary-foreground: 210 40% 98%;
+    --primary: 263 80% 70%; /* #D0BFFF - Brighter lavender for dark mode */
+    --primary-foreground: 222 84% 5%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 180 50% 45%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 201 50% 60%; /* #A0D2EB - Brighter blue for dark mode */
+    --accent-foreground: 222 84% 5%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 263 80% 58%;
+    --ring: 263 80% 70%;
     --chart-1: 220 70% 50%;
     --chart-2: 170 70% 40%;
     --chart-3: 200 70% 45%;
@@ -65,15 +65,15 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'PT Sans', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'PT Sans', sans-serif;
   }
 }
 
-.bg-calm {
-  background-color: hsl(var(--background));
-}
-
 .gradient-background {
-  background: linear-gradient(-45deg, #1a1a2e, #1f2a40, #2b3a42, #23d5ab);
+  background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), hsl(var(--accent) / 0.8));
   background-size: 400% 400%;
   animation: gradient 15s ease infinite;
 }

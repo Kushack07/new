@@ -9,13 +9,15 @@ import { FirebaseClientProvider, useAuth, useUser } from '@/firebase';
 import { useEffect } from 'react';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { FloatingRaccu } from '@/components/features/floating-raccu';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (!user && !isUserLoading) {
+    // If the user state has been loaded and there is no user, sign them in anonymously.
+    if (!isUserLoading && !user) {
       initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth]);
@@ -35,19 +37,20 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap"
+          href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
           rel="stylesheet"
         />
       </head>
       <body
         className={cn(
-          'font-body antialiased min-h-screen bg-calm'
+          'font-body antialiased min-h-screen bg-background'
         )}
       >
         <FirebaseClientProvider>
           <AuthWrapper>
             {children}
             <FloatingRaccu />
+            <FirebaseErrorListener />
           </AuthWrapper>
         </FirebaseClientProvider>
         <Toaster />

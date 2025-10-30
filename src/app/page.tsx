@@ -31,14 +31,14 @@ export default function Home() {
     // Wait for user and preferences to load
     if (isUserLoading || isPreferencesLoading) return;
 
-    // If user is logged in (and not anonymous), preferences are loaded, but don't exist, redirect to welcome page
-    if (user && !user.isAnonymous && !preferences) {
+    // If a user exists (anonymous or signed-in) and their preferences haven't been loaded/set, redirect to welcome.
+    if (user && !preferences) {
       router.push('/welcome');
     }
   }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
 
-  // Show a loading state while we check for preferences
-  if (isUserLoading || isPreferencesLoading) {
+  // Show a loading state while we check for the user and their preferences
+  if (isUserLoading || isPreferencesLoading || (user && !preferences)) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -50,7 +50,8 @@ export default function Home() {
     )
   }
 
-  // If user is anonymous or has preferences, show the homepage
+  // If user is loaded and has preferences, show the homepage.
+  // This also handles the case where there is no user, so the public homepage is shown.
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
