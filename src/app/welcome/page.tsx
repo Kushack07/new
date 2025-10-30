@@ -89,7 +89,18 @@ const questions = [
     question: 'How do you want to track your progress?',
     options: ['😄 By tracking my mood daily', '🔥 By tracking my "streak" (consecutive days)', '😌 I don\'t need to track, I\'ll know if it\'s working'],
   },
+  {
+    key: 'meditationExperience',
+    question: 'What is your level of experience with meditation?',
+    options: ['Yes, I have experience', 'Yes, but I want to learn more', 'No, I have never tried'],
+  },
+  {
+    key: 'contentPreference',
+    question: 'Which content would you like to see more of?',
+    options: ['Meditation courses', 'Relaxing sounds', 'Breathing exercises', 'Sleep practices'],
+  },
 ];
+
 
 export default function WelcomePage() {
   const router = useRouter();
@@ -113,6 +124,7 @@ export default function WelcomePage() {
   };
 
   const handleNext = () => {
+    if (isLoading) return;
     if (currentStep < questions.length - 1) {
       setCurrentStep(prev => prev + 1);
     } else {
