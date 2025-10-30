@@ -2,6 +2,10 @@
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import type { DailyPlanEvent } from '@/lib/definitions';
+import { Button } from '@/components/ui/button';
+import { CalendarPlus } from 'lucide-react';
+import { getGoogleCalendarUrl } from '@/lib/utils';
+
 
 interface PlanDisplayProps {
   plan: DailyPlanEvent[];
@@ -21,7 +25,7 @@ export function PlanDisplay({ plan }: PlanDisplayProps) {
               <CardHeader>
                   <CardTitle>Your Personalized 7-Day Starter Plan</CardTitle>
                   <CardDescription>
-                      Here is a weekly wellness plan crafted by your AI companion based on your goals.
+                      Here is a weekly wellness plan crafted by your AI companion based on your goals. Add events to your calendar to stay on track.
                   </CardDescription>
               </CardHeader>
           </Card>
@@ -41,7 +45,13 @@ export function PlanDisplay({ plan }: PlanDisplayProps) {
                       </div>
                        <div className="flex-1">
                           <h3 className="font-semibold">{event.summary}</h3>
-                          <p className="text-muted-foreground text-sm">{event.description}</p>
+                          <p className="text-muted-foreground text-sm mb-3">{event.description}</p>
+                           <Button asChild variant="outline" size="sm">
+                                <a href={getGoogleCalendarUrl(event)} target="_blank" rel="noopener noreferrer">
+                                    <CalendarPlus className="mr-2 h-4 w-4" />
+                                    Add to Planner
+                                </a>
+                            </Button>
                       </div>
                     </CardContent>
                   </Card>
