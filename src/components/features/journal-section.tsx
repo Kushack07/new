@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import {
   Card,
   CardContent,
@@ -13,10 +13,11 @@ import {
 } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { analyzeJournalEntry, type JournalFormState, transcribeAudio } from '@/app/actions';
+import { analyzeJournalEntry, type JournalFormState, transcribeAudio, generateSuggestion } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Bot, Smile, Frown, Meh, Sparkles, Loader2, Mic, Square } from 'lucide-react';
+import { Bot, Smile, Frown, Meh, Sparkles, Loader2, Mic, Square, Lightbulb } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useDebounce } from '@/hooks/use-debounce';
 
 const initialState: JournalFormState = {
   message: null,
@@ -55,6 +56,33 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
   const [isTranscribing, setIsTranscribing] = useState(false);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
+  const [textValue, setTextValue] = useState('');
+  const debouncedTextValue = useDebounce(textValue, 500);
+  const [suggestion, setSuggestion] = useState('');
+  const [isSuggestionLoading, startSuggestionTransition] = useTransition();
+
+  useEffect(() => {
+    if (debouncedTextValue.trim().length > 10) {
+      startSuggestionTransition(async () => {
+        const { suggestion: newSuggestion } = await generateSuggestion({ text: debouncedTextValue });
+        setSuggestion(newSuggestion);
+      });
+    } else {
+      setSuggestion('');
+    }
+  }, [debouncedTextValue]);
+
+  const handleApplySuggestion = () => {
+    if (textareaRef.current) {
+      const currentText = textareaRef.current.value;
+      const newText = currentText.endsWith(' ') ? `${currentText}${suggestion}` : `${currentText} ${suggestion}`;
+      textareaRef.current.value = newText;
+      setTextValue(newText);
+      setSuggestion('');
+    }
+  };
+
+
   const handleStartRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -75,6 +103,7 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             const { transcription } = await transcribeAudio({ audioDataUri: base64Audio });
             if (textareaRef.current) {
               textareaRef.current.value = transcription;
+              setTextValue(transcription);
             }
           } catch (error) {
             console.error('Transcription failed:', error);
@@ -111,6 +140,8 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
 
       if (state.analysis && !state.analysis.isCrisis) {
         formRef.current?.reset();
+        setTextValue('');
+        setSuggestion('');
       }
     }
   }, [state, displayedState.timestamp, onAnalysisComplete]);
@@ -124,7 +155,7 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             How are you feeling today?
           </CardTitle>
           <CardDescription>
-            Write down your thoughts and feelings, or use the microphone to record your entry.
+            Write down your thoughts and feelings. AI suggestions will appear as you type to help you along.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -137,7 +168,32 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             minLength={10}
             maxLength={1000}
             disabled={isRecording || isTranscribing}
+            onChange={(e) => setTextValue(e.target.value)}
           />
+           {(isSuggestionLoading || suggestion) && (
+              <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/50 rounded-md">
+                {isSuggestionLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Generating suggestion...</span>
+                  </>
+                ) : suggestion ? (
+                  <>
+                    <Lightbulb className="h-4 w-4 text-amber-500" />
+                    <span className="italic flex-1">"{suggestion}"</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleApplySuggestion}
+                      className="text-primary hover:text-primary"
+                    >
+                      Use
+                    </Button>
+                  </>
+                ) : null}
+              </div>
+            )}
           {displayedState.message && !displayedState.analysis && (
             <p className="text-sm font-medium text-destructive mt-2">{displayedState.message}</p>
           )}

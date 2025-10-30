@@ -8,6 +8,7 @@ import { transcribeAudio as transcribeAudioFlow, TranscribeAudioInput, Transcrib
 import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowResponseInput, GetDialogflowResponseOutput } from '@/ai/flows/get-dialogflow-response';
 import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput, TextToSpeechOutput } from '@/ai/flows/text-to-speech';
+import { generateSuggestion as generateSuggestionFlow, GenerateSuggestionInput, GenerateSuggestionOutput } from '@/ai/flows/generate-suggestion';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
@@ -132,6 +133,10 @@ export async function getMoodForecast(): Promise<MoodForecastOutput> {
 
 export async function textToSpeech(input: TextToSpeechInput): Promise<TextToSpeechOutput> {
   return await textToSpeechFlow(input);
+}
+
+export async function generateSuggestion(input: GenerateSuggestionInput): Promise<GenerateSuggestionOutput> {
+  return await generateSuggestionFlow(input);
 }
 
 
