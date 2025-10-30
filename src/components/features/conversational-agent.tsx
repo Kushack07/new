@@ -10,10 +10,10 @@ import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
 import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
-import { RaccuIconAnimated, RaccoonIcon } from '../icons/misc';
+import { RaccuIconAnimated } from '../icons/misc';
 
 interface Message {
-  id: string;
+  id?: string;
   text: string;
   sender: 'user' | 'bot';
   timestamp?: any;
@@ -81,7 +81,15 @@ export function ConversationalAgent() {
     setIsBotResponding(true);
 
     try {
-      const { response, suggestedExercise } = await getDialogflowResponse({ message: messageText });
+      // Get the last 10 messages for context
+      const history = messages
+        ? messages.slice(-10).map(m => ({ text: m.text, sender: m.sender }))
+        : [];
+
+      const { response, suggestedExercise } = await getDialogflowResponse({
+        message: messageText,
+        history: history,
+      });
       
       // Save bot response to Firestore
       addDocumentNonBlocking(messagesRef, {
@@ -186,7 +194,7 @@ export function ConversationalAgent() {
               <div key={message.id} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender === 'bot' && (
                   <Avatar className="w-8 h-8 border">
-                    <AvatarFallback className="bg-primary/10"><RaccoonIcon className="w-5 h-5 text-primary" /></AvatarFallback>
+                    <AvatarFallback className="bg-primary/10"><RaccuIconAnimated className="w-6 h-6 text-primary" /></AvatarFallback>
                   </Avatar>
                 )}
                 <div className="flex flex-col gap-2">
@@ -215,7 +223,7 @@ export function ConversationalAgent() {
             {isBotResponding && (
               <div className="flex items-start gap-3">
                 <Avatar className="w-8 h-8 border">
-                  <AvatarFallback className="bg-primary/10"><RaccoonIcon className="w-5 h-5 text-primary" /></AvatarFallback>
+                  <AvatarFallback className="bg-primary/10"><RaccuIconAnimated className="w-6 h-6 text-primary" /></AvatarFallback>
                 </Avatar>
                 <div className="rounded-lg px-3 py-2 max-w-sm bg-muted">
                   <div className="flex items-center gap-1.5">
