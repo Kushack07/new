@@ -73,3 +73,34 @@ export type Soundscape = {
     imageId: string;
     audioUrl: string;
 };
+
+export type DailyPlanEvent = {
+    day: number;
+    summary: string;
+    description: string;
+    startTime: string;
+    endTime: string;
+}
+
+export type UserPreferences = {
+    completedOnboarding: boolean;
+    goals: string[];
+    currentFeeling: string[];
+    whatsOnMind: string[];
+    sleepDescription: string[];
+    stressTriggers: string[];
+    anxiousMoments: string[];
+    happinessObstacle: string[];
+    learningPreference: string[];
+    guidancePreference: string[];
+    topicsCuriosity: string[];
+    practiceTime: string[];
+    timeCommitment: string[];
+    practiceLocation: string[];
+    mainMotivation: string[];
+    whatLookingFor: string[];
+    progressTracking: string[];
+    meditationExperience: string[];
+    contentPreference: string[];
+    dailyPlan?: DailyPlanEvent[];
+}

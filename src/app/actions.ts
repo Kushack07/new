@@ -9,6 +9,7 @@ import { getDialogflowResponse as getDialogflowResponseFlow, GetDialogflowRespon
 import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai/flows/get-mood-forecast';
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput, TextToSpeechOutput } from '@/ai/flows/text-to-speech';
 import { generateSuggestion as generateSuggestionFlow, GenerateSuggestionInput, GenerateSuggestionOutput } from '@/ai/flows/generate-suggestion';
+import { generateDailyPlan as generateDailyPlanFlow, GenerateDailyPlanInput, GenerateDailyPlanOutput } from '@/ai/flows/generate-daily-plan';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
@@ -137,6 +138,10 @@ export async function textToSpeech(input: TextToSpeechInput): Promise<TextToSpee
 
 export async function generateSuggestion(input: GenerateSuggestionInput): Promise<GenerateSuggestionOutput> {
   return await generateSuggestionFlow(input);
+}
+
+export async function generateDailyPlan(input: GenerateDailyPlanInput): Promise<GenerateDailyPlanOutput> {
+  return await generateDailyPlanFlow(input);
 }
 
 

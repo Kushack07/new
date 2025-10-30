@@ -156,6 +156,20 @@
           "items": {
             "type": "string"
           }
+        },
+        "dailyPlan": {
+          "type": "array",
+          "description": "A personalized 7-day wellness plan.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "day": { "type": "number" },
+              "summary": { "type": "string" },
+              "description": { "type": "string" },
+              "startTime": { "type": "string" },
+              "endTime": { "type": "string" }
+            }
+          }
         }
       },
       "required": [

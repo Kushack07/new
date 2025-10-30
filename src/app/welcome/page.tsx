@@ -121,43 +121,37 @@ export default function WelcomePage() {
   };
 
   const handleSkip = () => {
-    // Create a default preference object to mark onboarding as completed
     const defaultPreferences = questions.reduce((acc, q) => {
         acc[q.key] = [];
         return acc;
-    }, {} as Record<string, string[]>);
+    }, {} as Record<string, any>);
     defaultPreferences.completedOnboarding = true;
-    defaultPreferences.meditationExperience = []; // Keep this for schema consistency
-
-    savePreferences(defaultPreferences);
+    savePreferences(defaultPreferences, true);
   }
 
   const handleFinish = () => {
     const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
-     // Ensure all question keys exist in the final answers, even if empty
     questions.forEach(q => {
         if (!finalAnswers[q.key]) {
             finalAnswers[q.key] = [];
         }
     });
-    // Add empty array for the removed question to not break firestore schema
-    finalAnswers['meditationExperience'] = [];
-    finalAnswers['contentPreference'] = []; // Also add this from previous versions for safety
-
     savePreferences(finalAnswers);
   };
   
-  const savePreferences = (preferencesToSave: any) => {
+  const savePreferences = (preferencesToSave: any, skipAnalysis = false) => {
     if (!user || !firestore) return;
     setIsLoading(true);
 
     const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
     
-    // Non-blocking write
     setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
 
-    // We can redirect immediately due to optimistic updates
-    router.push('/');
+    if (skipAnalysis) {
+        router.push('/');
+    } else {
+        router.push('/welcome/analyzing');
+    }
   }
 
   return (

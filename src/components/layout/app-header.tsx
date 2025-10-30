@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { LogOut, MapPin, Menu } from 'lucide-react';
+import { LogOut, MapPin, Menu, GanttChart } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
@@ -70,6 +70,7 @@ const NavLinks = () => {
     const pathname = usePathname();
     const links = [
         { href: '/', label: 'Home' },
+        { href: '/my-plan', label: 'My Plan' },
         { href: '/journal', label: 'Journal' },
         { href: '/explore', label: 'Explore' },
     ];
@@ -120,6 +121,13 @@ function UserNav() {
               </p>
             </div>
           </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+           <DropdownMenuItem asChild>
+              <Link href="/my-plan">
+                <GanttChart className="mr-2 h-4 w-4" />
+                <span>My Plan</span>
+              </Link>
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => auth.signOut()}>
             <LogOut className="mr-2 h-4 w-4" />

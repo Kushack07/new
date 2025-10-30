@@ -31,6 +31,11 @@ export default function Home() {
     // Wait for user and preferences to load
     if (isUserLoading || isPreferencesLoading) return;
 
+    if (user && preferences?.dailyPlan) {
+      router.push('/my-plan');
+      return;
+    }
+
     // If a user exists (anonymous or signed-in) and their preferences haven't been loaded/set, redirect to welcome.
     if (user && !preferences) {
       router.push('/welcome');
