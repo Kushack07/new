@@ -21,6 +21,36 @@
         "creationDate"
       ]
     },
+    "UserPreferences": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserPreferences",
+      "type": "object",
+      "description": "Stores the user's onboarding preferences.",
+      "properties": {
+        "completedOnboarding": {
+          "type": "boolean",
+          "description": "Whether the user has completed the onboarding flow."
+        },
+        "goals": {
+          "type": "string",
+          "description": "The user's primary goal (e.g., 'Improve sleep', 'Reduce stress')."
+        },
+        "meditationExperience": {
+          "type": "string",
+          "description": "The user's level of experience with meditation."
+        },
+        "contentPreference": {
+          "type": "string",
+          "description": "The type of content the user wants to see more of."
+        }
+      },
+      "required": [
+        "completedOnboarding",
+        "goals",
+        "meditationExperience",
+        "contentPreference"
+      ]
+    },
     "ConversationMessage": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ConversationMessage",
@@ -191,6 +221,26 @@
             {
               "name": "userId",
               "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "users/{userId}/preferences/{prefId}",
+        "definition": {
+          "entityName": "UserPreferences",
+          "schema": {
+            "$ref": "#/backend/entities/UserPreferences"
+          },
+          "description": "Stores user onboarding preferences. `prefId` is typically 'main'.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "prefId",
+              "description": "The identifier for the preference document."
             }
           ]
         }

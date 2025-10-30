@@ -8,10 +8,49 @@ import { Footer } from "@/components/layout/footer";
 import { AboutSection } from "@/components/features/about-section";
 import { BlogSection } from "@/components/features/blog-section";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { useFirestore, useUser, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function Home() {
+  const router = useRouter();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  const preferencesRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid, 'preferences', 'main');
+  }, [firestore, user]);
+
+  const { data: preferences, isLoading: isPreferencesLoading } = useDoc(preferencesRef);
+
+  useEffect(() => {
+    // Wait for user and preferences to load
+    if (isUserLoading || isPreferencesLoading) return;
+
+    // If user is logged in (and not anonymous), preferences are loaded, but don't exist, redirect to welcome page
+    if (user && !user.isAnonymous && !preferences) {
+      router.push('/welcome');
+    }
+  }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
+
+  // Show a loading state while we check for preferences
+  if (isUserLoading || isPreferencesLoading) {
+    return (
+      <div className="flex flex-col min-h-screen bg-background">
+        <AppHeader />
+        <main className="flex-1 flex items-center justify-center">
+            <Loader2 className="w-10 h-10 animate-spin" />
+        </main>
+        <Footer />
+      </div>
+    )
+  }
+
+  // If user is anonymous or has preferences, show the homepage
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />

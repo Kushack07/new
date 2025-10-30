@@ -55,6 +55,12 @@
       "imageHint": "relaxing stress"
     },
     {
+      "id": "onboarding-background",
+      "description": "Lush, blurred tropical leaves providing a serene background.",
+      "imageUrl": "https://images.unsplash.com/photo-1516038858273-588265a85465?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx0cm9waWNhbCUyMGxlYXZlc3xlbnwwfHx8fDE3MjI1NTIwOTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tropical leaves"
+    },
+    {
       "id": "raccu-happy",
       "description": "A cute, smiling raccoon animation.",
       "imageUrl": "https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/raccu-happy.png",
