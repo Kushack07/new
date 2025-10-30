@@ -83,7 +83,7 @@ export function ConversationalAgent() {
     try {
       // Get the last 10 messages for context
       const history = messages
-        ? messages.slice(-10).map(m => ({ text: m.text, sender: m.sender }))
+        ? messages.slice(-10).map(m => ({ text: m.text, sender: m.sender as 'user' | 'bot' }))
         : [];
 
       const { response, suggestedExercise } = await getDialogflowResponse({
