@@ -46,7 +46,13 @@ const generateSuggestionFlow = ai.defineFlow(
     if (input.text.trim().length < 10) {
       return { suggestion: '' };
     }
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      return output!;
+    } catch (error) {
+      console.error("Error generating suggestion:", error);
+      // Return an empty suggestion on error to prevent crashing
+      return { suggestion: '' };
+    }
   }
 );
