@@ -20,14 +20,74 @@ const questions = [
     options: ['😊 Calm and content', '😥 A little stressed', '🤯 Overwhelmed and anxious', '😴 Tired and low-energy', '😔 Sad or empty', '🧐 Just browsing'],
   },
   {
-    key: 'stressTriggers',
-    question: 'What often triggers your stress?',
-    options: ['⏳ Tight deadlines', '🗣 Difficult people', '🔮 Future uncertainty', '🏟 Public speaking', '📚 Feeling unprepared'],
+    key: 'whatsOnMind',
+    question: "What's on your mind the most?",
+    options: ['💼 Work or school pressure', '👥 My relationships', '🩺 My health', '💸 Financial worries', '🌪 I can\'t stop my thoughts'],
   },
   {
-    key: 'contentPreference',
-    question: 'Which content would you like to see more of?',
-    options: ['🧘 Meditation courses', '🎵 Relaxing sounds', '🌬️ Breathing exercises', '🛌 Sleep practices'],
+    key: 'sleepDescription',
+    question: 'How would you describe your sleep?',
+    options: ['🛌 I sleep well', '🕰 I have trouble falling asleep', '👻 I wake up often during the night', '🥱 I feel tired even after sleeping', 'irregular My sleep is very irregular'],
+  },
+  {
+    key: 'stressTriggers',
+    question: 'What often triggers your stress?',
+    options: ['⏳ Tight deadlines', '🗣 Difficult people', '🔮 Future uncertainty', '🏟 Public speaking or social events', '📚 Feeling unprepared'],
+  },
+  {
+    key: 'anxiousMoments',
+    question: 'When do you feel most anxious?',
+    options: ['☀ In the morning', '🤝 In social situations', '👤 When I\'m alone', '🌙 At night, when trying to sleep', '🌀 It\'s a constant feeling'],
+  },
+  {
+    key: 'happinessObstacle',
+    question: 'What is your biggest obstacle to feeling happy?',
+    options: ['💬 Negative self-talk', '⏪ Dwelling on the past', '➡ Worrying about the future', '📉 Lack of motivation', '💔 Feeling disconnected from others'],
+  },
+  {
+    key: 'learningPreference',
+    question: 'How do you prefer to learn?',
+    options: ['🔉 By listening (e.g., guided audio)', '🤸 By doing (e.g., interactive exercises)', '📖 By reading (e.g., short articles)', '📺 Visually (e.g., instructional videos)'],
+  },
+  {
+    key: 'guidancePreference',
+    question: 'What kind of guidance do you prefer?',
+    options: ['☁ A gentle, calming voice', '👨‍🏫 A clear, instructional voice', '🌊 Just music and nature sounds', '🤫 Minimal talking, more silence'],
+  },
+  {
+    key: 'topicsCuriosity',
+    question: 'What topics are you curious about?',
+    options: ['🧠 Mindfulness', '🙏 Gratitude', '💪 Building confidence', '😠 Handling difficult emotions', '🎯 Improving focus'],
+  },
+  {
+    key: 'practiceTime',
+    question: 'When would you like to practice?',
+    options: ['🌅 First thing in the morning', '☕ During a break in my day', '🌆 In the evening to unwind', '😴 Right before I go to sleep'],
+  },
+  {
+    key: 'timeCommitment',
+    question: 'How much time can you commit each day?',
+    options: ['⏱ Just 2-5 minutes', '🕙 10 minutes', '🕜 15-20 minutes', '♾ Whatever it takes'],
+  },
+  {
+    key: 'practiceLocation',
+    question: 'Where will you most likely be practicing?',
+    options: ['🏠 At home, in a quiet room', '🖥 At my desk', '🚌 While commuting (e.g., on a bus or train)', '🌳 Outside in nature'],
+  },
+  {
+    key: 'mainMotivation',
+    question: 'What is your main motivation for starting?',
+    options: ['📈 I want long-term change', '🩹 I need quick relief from stress', '🧑‍⚕ A doctor or friend recommended it', '🤔 I\'m just curious'],
+  },
+  {
+    key: 'whatLookingFor',
+    question: 'What are you looking for?',
+    options: ['🛠 Quick coping techniques', '📅 A long-term daily habit', '💡 A deep understanding of my mind', '💞 Better relationships'],
+  },
+  {
+    key: 'progressTracking',
+    question: 'How do you want to track your progress?',
+    options: ['😄 By tracking my mood daily', '🔥 By tracking my "streak" (consecutive days)', '😌 I don\'t need to track, I\'ll know if it\'s working'],
   },
 ];
 
@@ -62,19 +122,18 @@ export default function WelcomePage() {
 
   const handleSkip = () => {
     // Create a default preference object to mark onboarding as completed
-    const defaultPreferences = {
-        completedOnboarding: true,
-        goals: [],
-        meditationExperience: [],
-        contentPreference: [],
-        currentFeeling: [],
-        stressTriggers: [],
-    };
+    const defaultPreferences = questions.reduce((acc, q) => {
+        acc[q.key] = [];
+        return acc;
+    }, {} as Record<string, string[]>);
+    defaultPreferences.completedOnboarding = true;
+    defaultPreferences.meditationExperience = []; // Keep this for schema consistency
+
     savePreferences(defaultPreferences);
   }
 
   const handleFinish = () => {
-    const finalAnswers = { ...answers, completedOnboarding: true };
+    const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
      // Ensure all question keys exist in the final answers, even if empty
     questions.forEach(q => {
         if (!finalAnswers[q.key]) {
@@ -83,6 +142,7 @@ export default function WelcomePage() {
     });
     // Add empty array for the removed question to not break firestore schema
     finalAnswers['meditationExperience'] = [];
+    finalAnswers['contentPreference'] = []; // Also add this from previous versions for safety
 
     savePreferences(finalAnswers);
   };

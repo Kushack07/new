@@ -33,7 +33,112 @@
         },
         "goals": {
           "type": "array",
-          "description": "The user's primary goals (e.g., 'Improve sleep', 'Reduce stress').",
+          "description": "The user's primary goals.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "currentFeeling": {
+          "type": "array",
+          "description": "How the user is feeling right now.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "whatsOnMind": {
+          "type": "array",
+          "description": "What is on the user's mind the most.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sleepDescription": {
+          "type": "array",
+          "description": "A description of the user's sleep quality.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stressTriggers": {
+          "type": "array",
+          "description": "What often triggers the user's stress.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "anxiousMoments": {
+          "type": "array",
+          "description": "When the user feels most anxious.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "happinessObstacle": {
+          "type": "array",
+          "description": "The biggest obstacle to the user's happiness.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "learningPreference": {
+          "type": "array",
+          "description": "The user's preferred learning style.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guidancePreference": {
+          "type": "array",
+          "description": "The type of guidance the user prefers.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topicsCuriosity": {
+          "type": "array",
+          "description": "Topics the user is curious about.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "practiceTime": {
+          "type": "array",
+          "description": "When the user would like to practice.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeCommitment": {
+          "type": "array",
+          "description": "How much time the user can commit daily.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "practiceLocation": {
+          "type": "array",
+          "description": "Where the user will most likely be practicing.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mainMotivation": {
+          "type": "array",
+          "description": "The user's main motivation for starting.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "whatLookingFor": {
+          "type": "array",
+          "description": "What the user is looking for.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "progressTracking": {
+          "type": "array",
+          "description": "How the user wants to track their progress.",
           "items": {
             "type": "string"
           }
@@ -51,29 +156,10 @@
           "items": {
             "type": "string"
           }
-        },
-        "currentFeeling": {
-          "type": "array",
-          "description": "How the user is feeling right now.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "stressTriggers": {
-          "type": "array",
-          "description": "What often triggers the user's stress.",
-          "items": {
-            "type": "string"
-          }
         }
       },
       "required": [
-        "completedOnboarding",
-        "goals",
-        "meditationExperience",
-        "contentPreference",
-        "currentFeeling",
-        "stressTriggers"
+        "completedOnboarding"
       ]
     },
     "ConversationMessage": {
