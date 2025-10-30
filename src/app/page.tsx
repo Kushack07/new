@@ -31,19 +31,22 @@ export default function Home() {
     // Wait for user and preferences to load
     if (isUserLoading || isPreferencesLoading) return;
 
-    if (user && preferences?.dailyPlan) {
-      router.push('/my-plan');
-      return;
+    if (user) {
+        // If a user exists (anonymous or not)
+        if (preferences?.dailyPlan) {
+            // And they have a plan, go to the plan page
+            router.replace('/my-plan');
+        } else {
+            // Otherwise, they need to go through onboarding
+            router.replace('/welcome');
+        }
     }
-
-    // If a user exists (anonymous or signed-in) and their preferences haven't been loaded/set, redirect to welcome.
-    if (user && !preferences) {
-      router.push('/welcome');
-    }
+    // If there is no user at all, do nothing and show the public homepage.
   }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
 
-  // Show a loading state while we check for the user and their preferences
-  if (isUserLoading || isPreferencesLoading || (user && !preferences)) {
+  // Show a loading state while we check for the user and their preferences.
+  // This screen will be visible for both new and returning users during the initial check.
+  if (isUserLoading || isPreferencesLoading || user) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -55,8 +58,7 @@ export default function Home() {
     )
   }
 
-  // If user is loaded and has preferences, show the homepage.
-  // This also handles the case where there is no user, so the public homepage is shown.
+  // This public homepage is only shown when there is no user at all.
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />

@@ -28,15 +28,14 @@ export default function MyPlanPage() {
       if (isUserLoading || isPreferencesLoading) {
           return;
       }
-      // If loading is finished and there's no plan, redirect to home.
-      // The home page will then redirect to /welcome if needed.
+      // If loading is finished and there's no plan data, redirect to the welcome page to start onboarding.
       if (!preferences?.dailyPlan) {
-          router.replace('/');
+          router.replace('/welcome');
       }
   }, [isUserLoading, isPreferencesLoading, preferences, router]);
 
 
-  if (isUserLoading || isPreferencesLoading) {
+  if (isUserLoading || isPreferencesLoading || !preferences?.dailyPlan) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -45,19 +44,6 @@ export default function MyPlanPage() {
         </main>
       </div>
     );
-  }
-
-  if (!preferences?.dailyPlan) {
-    return (
-       <div className="flex flex-col min-h-screen bg-background">
-        <AppHeader />
-        <main className="flex-1 flex flex-col items-center justify-center text-center p-8">
-            <h1 className="text-2xl font-bold mb-4">No Plan Found</h1>
-            <p className="text-muted-foreground mb-6">Complete the onboarding questionnaire to generate your personalized wellness plan.</p>
-            <Button onClick={() => router.push('/welcome')}>Start Onboarding</Button>
-        </main>
-      </div>
-    )
   }
 
   const planByDay = preferences.dailyPlan.reduce((acc, event) => {
