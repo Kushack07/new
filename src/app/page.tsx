@@ -13,7 +13,8 @@ import Link from "next/link";
 import { useFirestore, useUser, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { UserPreferences } from "@/lib/definitions";
 
 export default function Home() {
   const router = useRouter();
@@ -25,28 +26,33 @@ export default function Home() {
     return doc(firestore, 'users', user.uid, 'preferences', 'main');
   }, [firestore, user]);
 
-  const { data: preferences, isLoading: isPreferencesLoading } = useDoc(preferencesRef);
+  const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
+  const [isRouting, setIsRouting] = useState(true);
 
   useEffect(() => {
-    // Wait for user and preferences to load
-    if (isUserLoading || isPreferencesLoading) return;
-
-    if (user) {
-        // If a user exists (anonymous or not)
-        if (preferences?.dailyPlan) {
-            // And they have a plan, go to the plan page
-            router.replace('/my-plan');
-        } else {
-            // Otherwise, they need to go through onboarding
-            router.replace('/welcome');
-        }
+    // Wait for both user and preferences data to be resolved
+    if (isUserLoading || isPreferencesLoading) {
+      return;
     }
-    // If there is no user at all, do nothing and show the public homepage.
+    
+    // If a user is logged in (anonymous or full)
+    if (user) {
+      // Check if they have a plan. The plan is the last step of onboarding.
+      if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
+        // If they have a plan, go to the plan page.
+        router.replace('/my-plan');
+      } else {
+        // Otherwise, they need to go through onboarding.
+        router.replace('/welcome');
+      }
+    } else {
+      // If there is no user at all, stop the routing process and show the public homepage.
+      setIsRouting(false);
+    }
   }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
 
-  // Show a loading state while we check for the user and their preferences.
-  // This screen will be visible for both new and returning users during the initial check.
-  if (isUserLoading || isPreferencesLoading || user) {
+  // While we determine where to send the user, show a loading state.
+  if (isRouting) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -55,10 +61,10 @@ export default function Home() {
         </main>
         <Footer />
       </div>
-    )
+    );
   }
 
-  // This public homepage is only shown when there is no user at all.
+  // This public homepage is only shown when there is no user and routing is complete.
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />

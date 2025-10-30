@@ -8,13 +8,14 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import type { UserPreferences, DailyPlanEvent } from '@/lib/definitions';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 export default function MyPlanPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const preferencesRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -24,18 +25,21 @@ export default function MyPlanPage() {
   const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
   
   useEffect(() => {
-      // If still loading, do nothing.
+      // If we are still determining the user or preference state, do nothing.
       if (isUserLoading || isPreferencesLoading) {
           return;
       }
-      // If loading is finished and there's no plan data, redirect to the welcome page to start onboarding.
-      if (!preferences?.dailyPlan) {
+      
+      // After loading, if there's no user or the preferences doc doesn't exist,
+      // or if it exists but has no dailyPlan, redirect to onboarding.
+      if (!preferences || !preferences.dailyPlan || preferences.dailyPlan.length === 0) {
+          setIsRedirecting(true);
           router.replace('/welcome');
       }
   }, [isUserLoading, isPreferencesLoading, preferences, router]);
 
 
-  if (isUserLoading || isPreferencesLoading || !preferences?.dailyPlan) {
+  if (isUserLoading || isPreferencesLoading || !preferences?.dailyPlan || preferences.dailyPlan.length === 0 || isRedirecting) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />

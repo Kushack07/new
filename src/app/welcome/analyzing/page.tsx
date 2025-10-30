@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useUser, useDoc, useMemoFirebase, setDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 import { generateDailyPlan } from '@/app/actions';
 import type { UserPreferences } from '@/lib/definitions';
 
@@ -11,6 +11,7 @@ export default function AnalyzingPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user } = useUser();
+  const [error, setError] = useState<string | null>(null);
 
   const preferencesRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -25,7 +26,7 @@ export default function AnalyzingPage() {
     }
 
     // If a plan already exists, don't regenerate it.
-    if (preferences.dailyPlan) {
+    if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
         router.replace('/my-plan');
         return;
     }
@@ -34,24 +35,36 @@ export default function AnalyzingPage() {
       try {
         const plan = await generateDailyPlan(preferences);
         
-        // Save the generated plan to Firestore without blocking
         if (preferencesRef) {
-          setDocumentNonBlocking(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
+          // Use a blocking write here to ensure the plan is saved before redirecting
+          await setDoc(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
         }
 
-        // Redirect to the plan page
+        // Redirect to the plan page only after the plan is saved
         router.replace('/my-plan');
       } catch (error) {
         console.error("Failed to generate or save the daily plan:", error);
-        // If there's an error, redirect the user back to the main page
-        // so they aren't stuck on the loading screen.
-        router.replace('/');
+        setError("Sorry, we couldn't create your plan right now. Please try again later.");
+        // Redirect the user back to the main page so they aren't stuck.
+        setTimeout(() => router.replace('/'), 3000);
       }
     };
 
     createPlan();
 
   }, [preferences, isPreferencesLoading, user, firestore, router, preferencesRef]);
+  
+  if (error) {
+    return (
+      <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">
+        <div className="relative z-10 w-full max-w-2xl text-center space-y-6">
+            <h2 className="text-3xl md:text-4xl font-bold">Something went wrong</h2>
+            <p className="text-lg text-white/80">{error}</p>
+        </div>
+      </div>
+    );
+  }
+
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">
