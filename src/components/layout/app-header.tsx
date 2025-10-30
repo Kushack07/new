@@ -13,9 +13,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { LogOut, MapPin, Menu } from 'lucide-react';
+import { Compass, LogOut, MapPin, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
 
 const FindDoctorLink = () => {
@@ -65,15 +67,31 @@ const FindDoctorLink = () => {
 };
 
 
-const NavLinks = () => (
-    <>
-        <Link href="/" className="text-sm font-medium text-foreground underline-offset-4 underline">Home</Link>
-        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">About Us</Link>
-        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Services</Link>
-        <FindDoctorLink />
-        <Link href="#" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">Contact Us</Link>
-    </>
-)
+const NavLinks = () => {
+    const pathname = usePathname();
+    const links = [
+        { href: '/', label: 'Home' },
+        { href: '/journal', label: 'Journal' },
+        { href: '/explore', label: 'Explore' },
+    ];
+    return (
+        <>
+            {links.map(link => (
+                 <Link 
+                    key={link.href}
+                    href={link.href} 
+                    className={cn(
+                        "text-sm font-medium transition-colors hover:text-foreground",
+                        pathname === link.href ? "text-foreground" : "text-muted-foreground"
+                    )}
+                 >
+                    {link.label}
+                 </Link>
+            ))}
+            <FindDoctorLink />
+        </>
+    )
+}
 
 function UserNav() {
   const auth = useAuth();
@@ -122,7 +140,7 @@ function UserNav() {
 
 export function AppHeader() {
   return (
-    <header className="px-4 py-3 sm:px-6 lg:px-8">
+    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-40">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <Logo />

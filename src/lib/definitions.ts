@@ -40,3 +40,36 @@ export type RaccoonEmotion = {
   imagePath: string;
   backgroundColor: string;
 };
+
+export type Meditation = {
+  id: string;
+  title: string;
+  duration: string;
+  category: 'Anxiety' | 'Sleep' | 'Focus';
+  videoId: string;
+  imageId: string;
+  description: string;
+};
+
+export type MusicTrack = {
+    id: string;
+    title: string;
+    artist: string;
+    imageId: string;
+    videoId: string;
+};
+
+export type SleepStory = {
+    id: string;
+    title: string;
+    narrator: string;
+    duration: string;
+    imageId: string;
+};
+
+export type Soundscape = {
+    id: string;
+    title: string;
+    imageId: string;
+    audioUrl: string;
+};

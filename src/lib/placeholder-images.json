@@ -77,6 +77,96 @@
       "description": "A raccoon animation with a calm, neutral expression.",
       "imageUrl": "https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/raccu-neutral.png",
       "imageHint": "raccoon neutral"
+    },
+    {
+      "id": "meditation-anxiety-1",
+      "description": "Calm water with ripples",
+      "imageUrl": "https://images.unsplash.com/photo-1494500764479-0c8f2919a3d8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Y2FsbSUyMHdhdGVyfGVufDB8fHx8MTc2MTc2NjA1Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "calm water"
+    },
+    {
+      "id": "meditation-anxiety-2",
+      "description": "A quiet forest path",
+      "imageUrl": "https://images.unsplash.com/photo-1605196560547-b2f7281b7355?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxmb3Jlc3QlMjBwYXRofGVufDB8fHx8MTc2MTgzNDYxNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest path"
+    },
+    {
+      "id": "meditation-sleep-1",
+      "description": "A starry night sky",
+      "imageUrl": "https://images.unsplash.com/photo-1528353518104-dbd48bee7bc4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuaWdodCUyMHNreXxlbnwwfHx8fDE3NjE3OTcwNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "night sky"
+    },
+    {
+      "id": "meditation-sleep-2",
+      "description": "A cozy, dimly lit room",
+      "imageUrl": "https://images.unsplash.com/photo-1607283920858-d6693b1db8f1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxjb3p5JTIwcm9vbXxlbnwwfHx8fDE3NjE4MzM3ODl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cozy room"
+    },
+    {
+      "id": "meditation-focus-1",
+      "description": "A single water droplet creating ripples",
+      "imageUrl": "https://images.unsplash.com/photo-1556197908-96ed0fa30b65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3YXRlciUyMGRyb3BsZXR8ZW58MHx8fHwxNzYxNzUyMDkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "water droplet"
+    },
+    {
+      "id": "meditation-focus-2",
+      "description": "A clear, sunlit path",
+      "imageUrl": "https://images.unsplash.com/photo-1582508400160-02dc43520d43?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzdW5saXQlMjBwYXRofGVufDB8fHx8MTc2MTgzNjQyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sunlit path"
+    },
+    {
+      "id": "music-piano",
+      "description": "Close-up of piano keys",
+      "imageUrl": "https://images.unsplash.com/photo-1512733596533-7b00ccf8ebaf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaWFubyUyMGtleXN8ZW58MHx8fHwxNzYxODM2NDI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "piano keys"
+    },
+    {
+      "id": "music-ambient",
+      "description": "Abstract colorful light trails",
+      "imageUrl": "https://images.unsplash.com/photo-1550275994-2bc88dc68637?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMGxpZ2h0fGVufDB8fHx8MTc2MTc0MzM2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract light"
+    },
+    {
+      "id": "music-lofi",
+      "description": "A person studying at a desk at night",
+      "imageUrl": "https://images.unsplash.com/photo-1585832770485-e68a5dbfad52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkeSUyMGRlc2t8ZW58MHx8fHwxNzYxODI5NDE1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "study desk"
+    },
+    {
+      "id": "sleep-story-woods",
+      "description": "A magical, moonlit forest",
+      "imageUrl": "https://images.unsplash.com/photo-1576037790350-89c26155ee0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtb29ubGl0JTIwZm9yZXN0fGVufDB8fHx8MTc2MTgzNjQyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "moonlit forest"
+    },
+    {
+      "id": "sleep-story-stars",
+      "description": "A galaxy full of stars",
+      "imageUrl": "https://images.unsplash.com/photo-1504333638930-c8787321eee0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z2FsYXh5JTIwc3RhcnN8ZW58MHx8fHwxNzYxNzgwMDk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "galaxy stars"
+    },
+    {
+      "id": "soundscape-rain",
+      "description": "Raindrops on a window pane",
+      "imageUrl": "https://images.unsplash.com/photo-1511634829096-045a111727eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyYWluJTIwd2luZG93fGVufDB8fHx8MTc2MTc2MjIwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "rain window"
+    },
+    {
+      "id": "soundscape-forest",
+      "description": "A lush green forest at night",
+      "imageUrl": "https://images.unsplash.com/photo-1534577403868-27b805ca4b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb3Jlc3QlMjBuaWdodHxlbnwwfHx8fDE3NjE4MzY0Mjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "forest night"
+    },
+    {
+      "id": "soundscape-ocean",
+      "description": "Calm ocean waves on a sandy beach",
+      "imageUrl": "https://images.unsplash.com/photo-1615472768508-9db82090f4c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvY2VhbiUyMGJlYWNofGVufDB8fHx8MTc2MTcyMzk4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "ocean beach"
+    },
+    {
+      "id": "soundscape-fire",
+      "description": "A cozy fireplace with crackling flames",
+      "imageUrl": "https://images.unsplash.com/photo-1543393470-b2c833b98dce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb3p5JTIwZmlyZXBsYWNlfGVufDB8fHx8MTc2MTczMzQzMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cozy fireplace"
     }
   ]
 }

@@ -1,5 +1,5 @@
-import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion } from '@/lib/definitions';
-import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse } from 'lucide-react';
+import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion, Meditation, MusicTrack, SleepStory, Soundscape } from '@/lib/definitions';
+import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse, Sparkles, Star, Headphones } from 'lucide-react';
 import { PlaceHolderImages } from './placeholder-images';
 
 export const guidedExercises: GuidedExercise[] = [
@@ -50,6 +50,33 @@ export const guidedExercises: GuidedExercise[] = [
       'Continue for 5 minutes, allowing thoughts to come and go like clouds in the sky.'
     ]
   },
+];
+
+export const allMeditations: Meditation[] = [
+  { id: 'med-anxiety-1', title: 'Letting Go of Anxiety', duration: '10 min', category: 'Anxiety', videoId: '4pLUleLdw20', imageId: 'meditation-anxiety-1', description: 'A guided session to release anxious thoughts and find a sense of peace.' },
+  { id: 'med-anxiety-2', title: 'Calm in the Storm', duration: '15 min', category: 'Anxiety', videoId: 'O-6f5wQXSu8', imageId: 'meditation-anxiety-2', description: 'Navigate difficult emotions with this grounding meditation for stressful moments.' },
+  { id: 'med-sleep-1', title: 'Deep Sleep Relaxation', duration: '20 min', category: 'Sleep', videoId: 'i_t_g2K23aI', imageId: 'meditation-sleep-1', description: 'A soothing meditation to help you relax your body and mind for a restful night.' },
+  { id: 'med-sleep-2', title: 'Wind Down for Sleep', duration: '12 min', category: 'Sleep', videoId: '2K4T9222y3E', imageId: 'meditation-sleep-2', description: 'Prepare for sleep by letting go of the day with this gentle guided practice.' },
+  { id: 'med-focus-1', title: 'Mindful Focus', duration: '5 min', category: 'Focus', videoId: 'z6X5oEig1wA', imageId: 'meditation-focus-1', description: 'Sharpen your concentration and bring clarity to your mind with this short focus meditation.' },
+  { id: 'med-focus-2', title: 'Clarity and Intention', duration: '15 min', category: 'Focus', videoId: 'ZToicYcHIOU', imageId: 'meditation-focus-2', description: 'Set a clear intention for your day and cultivate a focused mindset.' },
+];
+
+export const musicTracks: MusicTrack[] = [
+    { id: 'music-1', title: 'Peaceful Piano', artist: 'SentiHeal Studios', imageId: 'music-piano', videoId: 'XULUBg_ZCkM' },
+    { id: 'music-2', title: 'Ambient Flow', artist: 'SentiHeal Studios', imageId: 'music-ambient', videoId: 'cali_Kp4z4U' },
+    { id: 'music-3', title: 'Lo-fi Focus Beats', artist: 'SentiHeal Studios', imageId: 'music-lofi', videoId: '5qap5aO4i9A' },
+];
+
+export const sleepStories: SleepStory[] = [
+    { id: 'sleep-1', title: 'The Whispering Woods', narrator: 'Eva Green', duration: '25 min', imageId: 'sleep-story-woods' },
+    { id: 'sleep-2', title: 'Starlight Voyage', narrator: 'Alan Watts', duration: '30 min', imageId: 'sleep-story-stars' },
+];
+
+export const soundscapes: Soundscape[] = [
+    { id: 'scape-1', title: 'Gentle Rain', imageId: 'soundscape-rain', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/rain.mp3' },
+    { id: 'scape-2', title: 'Forest Night', imageId: 'soundscape-forest', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3' },
+    { id: 'scape-3', title: 'Ocean Waves', imageId: 'soundscape-ocean', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/ocean.mp3' },
+    { id: 'scape-4', title: 'Cozy Fireplace', imageId: 'soundscape-fire', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/fireplace.mp3' },
 ];
 
 export const mockWeeklySentiment = [
