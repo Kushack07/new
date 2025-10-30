@@ -170,11 +170,7 @@ export default function WelcomePage() {
     
     // Use the non-blocking write but wait for it to logically complete before navigating
     setDocumentNonBlocking(preferencesRef, finalAnswers, { merge: true });
-    
-    // Give a small delay for the non-blocking write to be processed before redirecting
-    setTimeout(() => {
-      router.push('/welcome/analyzing');
-    }, 100);
+    router.push('/welcome/analyzing');
   }
 
   const handleNext = () => {
