@@ -15,7 +15,7 @@ export default function MyPlanPage() {
   const router = useRouter();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
-  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [isReady, setIsReady] = useState(false);
 
   const preferencesRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -25,21 +25,22 @@ export default function MyPlanPage() {
   const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
   
   useEffect(() => {
-      // If we are still determining the user or preference state, do nothing.
+      // Don't do anything until both user and preferences have finished loading
       if (isUserLoading || isPreferencesLoading) {
           return;
       }
       
-      // After loading, if there's no user or the preferences doc doesn't exist,
-      // or if it exists but has no dailyPlan, redirect to onboarding.
-      if (!preferences || !preferences.dailyPlan || preferences.dailyPlan.length === 0) {
-          setIsRedirecting(true);
+      // If, after loading, we find that the user has no plan, they need to onboard.
+      if (!preferences?.dailyPlan || preferences.dailyPlan.length === 0) {
           router.replace('/welcome');
+      } else {
+        // Otherwise, the page is ready to be displayed.
+        setIsReady(true);
       }
   }, [isUserLoading, isPreferencesLoading, preferences, router]);
 
 
-  if (isUserLoading || isPreferencesLoading || !preferences?.dailyPlan || preferences.dailyPlan.length === 0 || isRedirecting) {
+  if (!isReady) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />

@@ -25,28 +25,29 @@ export default function AnalyzingPage() {
       return;
     }
 
-    // If a plan already exists, don't regenerate it.
-    if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
+    const createPlan = async () => {
+      // If a plan already exists, don't regenerate it. Redirect immediately.
+      if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
         router.replace('/my-plan');
         return;
-    }
+      }
 
-    const createPlan = async () => {
       try {
+        // 1. Generate the plan using the AI flow.
         const plan = await generateDailyPlan(preferences);
         
         if (preferencesRef) {
-          // Use a blocking write here to ensure the plan is saved before redirecting
+          // 2. CRITICAL: Use a blocking write to ensure the plan is saved before redirecting.
           await setDoc(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
         }
 
-        // Redirect to the plan page only after the plan is saved
+        // 3. Redirect to the plan page only AFTER the plan is successfully saved.
         router.replace('/my-plan');
       } catch (error) {
         console.error("Failed to generate or save the daily plan:", error);
         setError("Sorry, we couldn't create your plan right now. Please try again later.");
-        // Redirect the user back to the main page so they aren't stuck.
-        setTimeout(() => router.replace('/'), 3000);
+        // Optional: Redirect the user back to a safe page after showing the error.
+        setTimeout(() => router.replace('/'), 5000);
       }
     };
 

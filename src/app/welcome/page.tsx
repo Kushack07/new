@@ -114,57 +114,53 @@ export default function WelcomePage() {
     setAnswers(prev => {
       const currentSelection = prev[key] || [];
       if (currentSelection.includes(option)) {
-        // Deselect if already selected
         return { ...prev, [key]: currentSelection.filter(item => item !== option) };
       } else {
-        // Select if not already selected
         return { ...prev, [key]: [...currentSelection, option] };
       }
     });
   };
 
-  const handleNext = () => {
-    if (isLoading) return;
-    if (currentStep < questions.length - 1) {
-      setCurrentStep(prev => prev + 1);
-    } else {
-      handleFinish();
-    }
-  };
-
-  const handleSkip = () => {
-    const defaultPreferences = questions.reduce((acc, q) => {
-        acc[q.key] = [];
-        return acc;
-    }, {} as Record<string, any>);
-    defaultPreferences.completedOnboarding = true;
-    savePreferences(defaultPreferences, true);
-  }
-
-  const handleFinish = () => {
-    const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
-    questions.forEach(q => {
-        if (!finalAnswers[q.key]) {
-            finalAnswers[q.key] = [];
-        }
-    });
-    savePreferences(finalAnswers, false);
-  };
-  
-  const savePreferences = (preferencesToSave: any, skipAnalysis: boolean) => {
+  const savePreferences = (preferencesToSave: any) => {
     if (!user || !firestore) return;
     setIsLoading(true);
 
     const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
     
-    // Non-blocking write
     setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
+  };
+  
+  const handleNext = () => {
+    if (isLoading) return;
+    
+    // Save current step answers before moving to the next
+    const currentQuestionKey = questions[currentStep].key;
+    savePreferences({ [currentQuestionKey]: answers[currentQuestionKey] || [] });
 
-    if (skipAnalysis) {
-        router.push('/');
+    if (currentStep < questions.length - 1) {
+      setCurrentStep(prev => prev + 1);
     } else {
-        router.push('/welcome/analyzing');
+      // This is the finish action
+      const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
+       questions.forEach(q => {
+        if (!finalAnswers[q.key]) {
+            finalAnswers[q.key] = [];
+        }
+      });
+      savePreferences(finalAnswers);
+      router.push('/welcome/analyzing');
     }
+  };
+  
+  const handleSkip = () => {
+    if (isLoading) return;
+    const defaultPreferences = questions.reduce((acc, q) => {
+        acc[q.key] = [];
+        return acc;
+    }, {} as Record<string, any>);
+    defaultPreferences.completedOnboarding = true;
+    savePreferences(defaultPreferences);
+    router.push('/');
   }
 
   return (
@@ -210,7 +206,7 @@ export default function WelcomePage() {
         <Button
           onClick={handleNext}
           className="w-1/2 h-14 rounded-full bg-white text-[#1a1a2e] text-xl font-bold hover:bg-white/90"
-          disabled={!answers[questions[currentStep].key] || answers[questions[currentStep].key]?.length === 0 || isLoading}
+          disabled={(!answers[questions[currentStep].key] || answers[questions[currentStep].key]?.length === 0) || isLoading}
         >
           {isLoading ? <Loader2 className="animate-spin" /> : (currentStep === questions.length - 1 ? 'Finish' : 'Next')}
         </Button>
