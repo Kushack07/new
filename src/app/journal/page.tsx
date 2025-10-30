@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { ConversationalAgent } from "@/components/features/conversational-agent";
 import { CrisisSupport } from "@/components/features/crisis-support";
 import { LiveRaccoon } from "@/components/features/live-raccoon";
 import { GuidedExercises } from "@/components/features/guided-exercises";
@@ -25,7 +24,6 @@ export default function JournalPage() {
           <div className="grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
             <div className="lg:col-span-2 xl:col-span-2 space-y-8">
               <JournalSection onAnalysisComplete={handleAnalysisComplete} />
-              <ConversationalAgent />
               <ProgressOverview />
             </div>
             <div className="space-y-8">

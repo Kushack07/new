@@ -8,6 +8,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { FirebaseClientProvider, useAuth, useUser } from '@/firebase';
 import { useEffect } from 'react';
 import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
+import { FloatingRaccu } from '@/components/features/floating-raccu';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -46,6 +47,7 @@ export default function RootLayout({
         <FirebaseClientProvider>
           <AuthWrapper>
             {children}
+            <FloatingRaccu />
           </AuthWrapper>
         </FirebaseClientProvider>
         <Toaster />
