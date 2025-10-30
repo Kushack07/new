@@ -13,11 +13,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { type AuthFormState } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from 'firebase/auth';
+import {
+  initiateEmailSignIn,
+  initiateEmailSignUp,
+} from '@/firebase/non-blocking-login';
+import { onAuthStateChanged } from 'firebase/auth';
+
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,30 +34,44 @@ export default function LoginPage() {
   const [isSigningUp, setIsSigningUp] = useState(false);
 
   useEffect(() => {
+    // If a non-anonymous user is found, redirect them.
     if (user && !user.isAnonymous) {
       router.push('/');
     }
   }, [user, router]);
+  
+  useEffect(() => {
+    if (!auth) return;
+    // Listen for auth state changes to handle errors
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+        // Reset loading states on auth change
+        setIsSigningIn(false);
+        setIsSigningUp(false);
+    }, (error) => {
+        // This callback handles async errors from sign-in/sign-up attempts
+        setSignInError(error.message);
+        setSignUpError(error.message);
+        setIsSigningIn(false);
+        setIsSigningUp(false);
+    });
 
-  const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
+    return () => unsubscribe();
+}, [auth]);
+
+
+  const handleSignIn = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSigningIn(true);
     setSignInError(null);
     const formData = new FormData(event.currentTarget);
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // Redirect is handled by the useEffect above
-    } catch (e: any) {
-      setSignInError(e.message);
-    } finally {
-      setIsSigningIn(false);
-    }
+    
+    // Use the non-blocking sign-in function
+    initiateEmailSignIn(auth, email, password);
   };
 
-  const handleSignUp = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSignUp = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSigningUp(true);
     setSignUpError(null);
@@ -61,16 +79,11 @@ export default function LoginPage() {
     const email = formData.get('email') as string;
     const password = formData.get('password') as string;
     
-    try {
-      await createUserWithEmailAndPassword(auth, email, password);
-      // Redirect is handled by the useEffect above
-    } catch (e: any) {
-      setSignUpError(e.message);
-    } finally {
-      setIsSigningUp(false);
-    }
+    // Use the non-blocking sign-up function
+    initiateEmailSignUp(auth, email, password);
   };
   
+  // Show a loader while checking auth state or if we are about to redirect.
   if (isUserLoading || (user && !user.isAnonymous)) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">

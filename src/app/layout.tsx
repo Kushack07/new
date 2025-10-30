@@ -15,31 +15,23 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    if (!isUserLoading && auth) {
-      // If the user state has been loaded, handle auth state
-      if (user) {
-        // User is signed in (anonymous or full account)
-        // Refresh the session cookie
-        user.getIdToken(true).then(idToken => {
-          fetch('/api/login', {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${idToken}`,
-            },
-          });
-        });
-      } else {
-         // No user, sign them in anonymously
-        initiateAnonymousSignIn(auth);
-      }
+    // This effect ensures a user is always signed in, creating an anonymous
+    // user if no one is logged in.
+    if (!isUserLoading && !user && auth) {
+      // No user is signed in, and we are done checking.
+      // Let's create an anonymous user in the background.
+      initiateAnonymousSignIn(auth);
     }
   }, [user, isUserLoading, auth]);
 
   useEffect(() => {
+    // This effect manages the session cookie for server-side authentication.
     if (auth) {
-      const unsubscribe = auth.onIdTokenChanged(async (user) => {
-        if (user) {
-          const idToken = await user.getIdToken();
+      const unsubscribe = auth.onIdTokenChanged(async (currentUser) => {
+        if (currentUser) {
+          // User is signed in (anonymous or full account), get their token.
+          const idToken = await currentUser.getIdToken();
+          // Send the token to a server-side endpoint to set a secure, httpOnly cookie.
           fetch('/api/login', {
             method: 'POST',
             headers: {
@@ -47,9 +39,12 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
             },
           });
         } else {
+          // User signed out, clear the session cookie.
           fetch('/api/logout', { method: 'POST' });
         }
       });
+
+      // Cleanup subscription on unmount
       return () => unsubscribe();
     }
   }, [auth]);

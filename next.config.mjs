@@ -1,7 +1,5 @@
-import type {NextConfig} from 'next';
-
-const nextConfig: NextConfig = {
-  /* config options here */
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -40,11 +38,6 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       }
-    ],
-  },
-  devIndicators: {
-    allowedDevOrigins: [
-      'https://6000-firebase-studio-1761574619066.cluster-ikxjzjhlifcwuroomfkjrx437g.cloudworkstations.dev',
     ],
   },
 };

@@ -1,53 +1,60 @@
-'use server';
+'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { AppHeader } from "@/components/layout/app-header";
 import { Footer } from "@/components/layout/footer";
-import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { getFirebaseAdmin } from '@/firebase/firebase-admin';
 import { HomePageClient } from "@/components/features/home-page-client";
+import { Loader2 } from 'lucide-react';
+import { doc } from 'firebase/firestore';
+import type { UserPreferences } from '@/lib/definitions';
 
-// This is a server-side only check for the user's plan.
-async function getUserPreferences(uid: string) {
-  try {
-    const { firestore } = getFirebaseAdmin();
-    const prefRef = firestore.collection('users').doc(uid).collection('preferences').doc('main');
-    const doc = await prefRef.get();
-    if (!doc.exists) {
-      return null;
+// This is now a client component to handle the complex auth/redirect logic.
+export default function Home() {
+  const router = useRouter();
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const preferencesRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid, 'preferences', 'main');
+  }, [firestore, user]);
+
+  const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
+
+  useEffect(() => {
+    // Only perform redirects once all user and preference data has finished loading.
+    if (isUserLoading || isPreferencesLoading) {
+      return;
     }
-    return doc.data();
-  } catch (error) {
-    console.error("Error fetching user preferences on server:", error);
-    return null;
-  }
-}
-
-export default async function Home() {
-  const cookieStore = cookies();
-  const sessionCookie = cookieStore.get('session')?.value;
-
-  if (sessionCookie) {
-    try {
-      const { auth } = getFirebaseAdmin();
-      const decodedToken = await auth.verifySessionCookie(sessionCookie, true);
-      
-      const preferences = await getUserPreferences(decodedToken.uid);
-
+    
+    // If we have a user (even an anonymous one)
+    if (user) {
+       // Check if they have completed onboarding and have a plan.
       if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
-        // User has completed onboarding and has a plan.
-        redirect('/my-plan');
+        router.replace('/my-plan');
       } else {
-        // User exists but has not completed onboarding.
-        redirect('/welcome');
+        // If they have completed onboarding but something went wrong with plan generation, or if they haven't started.
+        router.replace('/welcome');
       }
-    } catch (error) {
-      // Cookie is invalid or expired. User is effectively logged out.
-      // Fall through to render the public homepage.
-    }
+    } 
+    // If there's no user and loading is finished, they are a public visitor.
+    // In this case, we do nothing and let the public homepage render.
+
+  }, [user, isUserLoading, preferences, isPreferencesLoading, router]);
+  
+  // While we determine the user's status, show a full-page loader.
+  // This prevents the public homepage from flashing before a redirect.
+  if (isUserLoading || (user && isPreferencesLoading)) {
+     return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="h-10 w-10 animate-spin" />
+      </div>
+    );
   }
 
-  // This public homepage is only shown when there is no valid session cookie.
+  // This public homepage is only shown when there is no user after loading is complete.
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
