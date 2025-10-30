@@ -113,18 +113,14 @@ export default function WelcomePage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // Find the forest soundscape for background music
     const forestSound = soundscapes.find(s => s.id === 'scape-2');
     if (forestSound && !audioRef.current) {
-        // Create and configure the audio element
         const audio = new Audio(forestSound.audioUrl);
         audio.loop = true;
-        audio.volume = 0.2; // Start with a gentle volume
+        audio.volume = 0.2;
         audio.play().catch(error => console.error("Audio autoplay was prevented:", error));
         audioRef.current = audio;
     }
-
-    // Cleanup function to stop and nullify the audio element on component unmount
     return () => {
         if (audioRef.current) {
             audioRef.current.pause();
@@ -144,16 +140,15 @@ export default function WelcomePage() {
     });
   };
 
-  const savePreferences = (preferencesToSave: any) => {
-    if (!user || !firestore) return;
-    
+  const savePreferences = async (preferencesToSave: any) => {
+    if (!user || !firestore) return Promise.resolve();
     const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
-    setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
+    // We return the promise here to await it in handleFinish
+    return setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
   };
   
-  const handleFinish = () => {
+  const handleFinish = async () => {
     setIsLoading(true);
-    // Save the final batch of answers
     const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
     questions.forEach(q => {
       if (!finalAnswers[q.key]) {
@@ -162,22 +157,20 @@ export default function WelcomePage() {
     });
     
     if (!user || !firestore) {
-      router.push('/');
+      router.replace('/');
       return;
     };
     
-    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
-    
-    // Use the non-blocking write but wait for it to logically complete before navigating
-    setDocumentNonBlocking(preferencesRef, finalAnswers, { merge: true });
-    router.push('/welcome/analyzing');
+    // Await the final save before redirecting.
+    await savePreferences(finalAnswers);
+    router.replace('/welcome/analyzing');
   }
 
   const handleNext = () => {
     if (isLoading) return;
 
     if (currentStep < questions.length - 1) {
-       // Save current step answers before moving to the next
+      // Non-blocking save for intermediate steps
       const currentQuestionKey = questions[currentStep].key;
       savePreferences({ [currentQuestionKey]: answers[currentQuestionKey] || [] });
       setCurrentStep(prev => prev + 1);
@@ -186,15 +179,16 @@ export default function WelcomePage() {
     }
   };
   
-  const handleSkip = () => {
+  const handleSkip = async () => {
     if (isLoading) return;
+    setIsLoading(true);
     const defaultPreferences = questions.reduce((acc, q) => {
         acc[q.key] = [];
         return acc;
     }, {} as Record<string, any>);
     defaultPreferences.completedOnboarding = true;
-    savePreferences(defaultPreferences);
-    router.push('/welcome/analyzing');
+    await savePreferences(defaultPreferences);
+    router.replace('/welcome/analyzing');
   }
 
   return (
