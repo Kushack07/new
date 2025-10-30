@@ -32,16 +32,25 @@
           "description": "Whether the user has completed the onboarding flow."
         },
         "goals": {
-          "type": "string",
-          "description": "The user's primary goal (e.g., 'Improve sleep', 'Reduce stress')."
+          "type": "array",
+          "description": "The user's primary goals (e.g., 'Improve sleep', 'Reduce stress').",
+          "items": {
+            "type": "string"
+          }
         },
         "meditationExperience": {
-          "type": "string",
-          "description": "The user's level of experience with meditation."
+          "type": "array",
+          "description": "The user's level of experience with meditation.",
+          "items": {
+            "type": "string"
+          }
         },
         "contentPreference": {
-          "type": "string",
-          "description": "The type of content the user wants to see more of."
+          "type": "array",
+          "description": "The type of content the user wants to see more of.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
