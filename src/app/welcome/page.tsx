@@ -12,17 +12,22 @@ const questions = [
   {
     key: 'goals',
     question: 'What are your main goals?',
-    options: ['Improve sleep', 'Reduce stress', 'Focus better', 'Feel happier'],
+    options: ['😊 Feel happier', '😥 Reduce stress', '🧘‍♀️ Improve sleep', '🎯 Focus better'],
   },
   {
-    key: 'meditationExperience',
-    question: 'Have you ever tried meditation?',
-    options: ['Yes, I have experience', 'Yes, but I want to learn more', 'No, I have never tried'],
+    key: 'currentFeeling',
+    question: 'How are you feeling right now?',
+    options: ['😊 Calm and content', '😥 A little stressed', '🤯 Overwhelmed and anxious', '😴 Tired and low-energy', '😔 Sad or empty', '🧐 Just browsing'],
+  },
+  {
+    key: 'stressTriggers',
+    question: 'What often triggers your stress?',
+    options: ['⏳ Tight deadlines', '🗣 Difficult people', '🔮 Future uncertainty', '🏟 Public speaking', '📚 Feeling unprepared'],
   },
   {
     key: 'contentPreference',
     question: 'Which content would you like to see more of?',
-    options: ['Meditation courses', 'Relaxing sounds', 'Breathing exercises', 'Sleep practices'],
+    options: ['🧘 Meditation courses', '🎵 Relaxing sounds', '🌬️ Breathing exercises', '🛌 Sleep practices'],
   },
 ];
 
@@ -62,6 +67,8 @@ export default function WelcomePage() {
         goals: [],
         meditationExperience: [],
         contentPreference: [],
+        currentFeeling: [],
+        stressTriggers: [],
     };
     savePreferences(defaultPreferences);
   }
@@ -74,6 +81,9 @@ export default function WelcomePage() {
             finalAnswers[q.key] = [];
         }
     });
+    // Add empty array for the removed question to not break firestore schema
+    finalAnswers['meditationExperience'] = [];
+
     savePreferences(finalAnswers);
   };
   

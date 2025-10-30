@@ -51,13 +51,29 @@
           "items": {
             "type": "string"
           }
+        },
+        "currentFeeling": {
+          "type": "array",
+          "description": "How the user is feeling right now.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stressTriggers": {
+          "type": "array",
+          "description": "What often triggers the user's stress.",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [
         "completedOnboarding",
         "goals",
         "meditationExperience",
-        "contentPreference"
+        "contentPreference",
+        "currentFeeling",
+        "stressTriggers"
       ]
     },
     "ConversationMessage": {
