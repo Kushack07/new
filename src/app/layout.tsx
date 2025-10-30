@@ -1,6 +1,5 @@
 'use client';
 
-import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
@@ -16,11 +15,45 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser();
 
   useEffect(() => {
-    // If the user state has been loaded and there is no user, sign them in anonymously.
-    if (!isUserLoading && !user) {
-      initiateAnonymousSignIn(auth);
+    if (!isUserLoading && auth) {
+      // If the user state has been loaded, handle auth state
+      if (user) {
+        // User is signed in (anonymous or full account)
+        // Refresh the session cookie
+        user.getIdToken(true).then(idToken => {
+          fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${idToken}`,
+            },
+          });
+        });
+      } else {
+         // No user, sign them in anonymously
+        initiateAnonymousSignIn(auth);
+      }
     }
   }, [user, isUserLoading, auth]);
+
+  useEffect(() => {
+    if (auth) {
+      const unsubscribe = auth.onIdTokenChanged(async (user) => {
+        if (user) {
+          const idToken = await user.getIdToken();
+          fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${idToken}`,
+            },
+          });
+        } else {
+          fetch('/api/logout', { method: 'POST' });
+        }
+      });
+      return () => unsubscribe();
+    }
+  }, [auth]);
+
 
   return <>{children}</>;
 }

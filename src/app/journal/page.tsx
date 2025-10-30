@@ -1,38 +1,13 @@
-'use client';
+'use server';
 
-import { useState } from 'react';
-import { CrisisSupport } from "@/components/features/crisis-support";
-import { LiveRaccoon } from "@/components/features/live-raccoon";
-import { GuidedExercises } from "@/components/features/guided-exercises";
-import { JournalSection } from "@/components/features/journal-section";
-import { PersonalizedRecommendations } from "@/components/features/personalized-recommendations";
-import { ProgressOverview } from "@/components/features/progress-overview";
-import { type JournalFormState } from '@/app/actions';
-import type { VideoRecommendation } from '@/lib/definitions';
+import { JournalPageClient } from "@/components/features/journal-page-client";
+import { AppHeader } from "@/components/layout/app-header";
 
-export default function JournalPage() {
-    const [recommendations, setRecommendations] = useState<VideoRecommendation[] | null>(null);
-
-    const handleAnalysisComplete = (state: JournalFormState) => {
-        if (state.analysis?.recommendations) {
-            setRecommendations(state.analysis.recommendations);
-        }
-    };
-
+export default async function JournalPage() {
     return (
-        <main className="flex-1 p-4 md:p-6 lg:p-8">
-          <div className="grid gap-8 lg:grid-cols-2 xl:grid-cols-3">
-            <div className="lg:col-span-2 xl:col-span-2 space-y-8">
-              <JournalSection onAnalysisComplete={handleAnalysisComplete} />
-              <ProgressOverview />
-            </div>
-            <div className="space-y-8">
-              <CrisisSupport />
-              <GuidedExercises />
-              <PersonalizedRecommendations recommendations={recommendations} />
-              <LiveRaccoon />
-            </div>
-          </div>
-        </main>
+        <div className="flex flex-col min-h-screen bg-background">
+            <AppHeader />
+            <JournalPageClient />
+        </div>
     );
 }
