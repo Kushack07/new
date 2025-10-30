@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { Compass, LogOut, MapPin, Menu } from 'lucide-react';
+import { LogOut, MapPin, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
@@ -60,7 +60,6 @@ const FindDoctorLink = () => {
 
   return (
     <button onClick={handleFindDoctor} className="flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-      <MapPin className="mr-2 h-4 w-4" />
       Find a Doctor
     </button>
   );
@@ -145,7 +144,7 @@ export function AppHeader() {
         <Link href="/" className="flex items-center gap-3">
           <Logo />
           <h1 className="text-2xl font-bold tracking-tighter text-foreground">
-            Sentiheal
+            SentiHeal
           </h1>
         </Link>
         <nav className="hidden md:flex gap-6 items-center">

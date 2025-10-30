@@ -20,7 +20,7 @@ export default function Home() {
         <AboutSection />
         <FeaturesSection />
 
-        <section className="py-20 bg-background text-center">
+        <section className="py-20 bg-secondary/10 text-center">
             <div className="container mx-auto px-6">
                 <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl mb-4">Ready to Explore?</h2>
                 <p className="max-w-2xl mx-auto text-muted-foreground md:text-xl/relaxed mb-8">

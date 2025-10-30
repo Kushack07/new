@@ -1,5 +1,5 @@
 import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion, Meditation, MusicTrack, SleepStory, Soundscape } from '@/lib/definitions';
-import { BrainCircuit, Wind, Fingerprint, Youtube, UserCheck, MapPin, HeartPulse, Sparkles, Star, Headphones } from 'lucide-react';
+import { BrainCircuit, Wind, Fingerprint } from 'lucide-react';
 import { PlaceHolderImages } from './placeholder-images';
 
 export const guidedExercises: GuidedExercise[] = [

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Video, VideoOff, Loader2 } from 'lucide-react';
+import { Video, VideoOff, Loader2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { RaccoonEmotion, raccoonEmotions } from '@/lib/data';
 import Image from 'next/image';
@@ -56,6 +56,8 @@ export function LiveRaccoon() {
 
     // Simulate real-time detection with an interval
     detectionIntervalRef.current = setInterval(() => {
+      // In a real app, this is where you'd process the video frame
+      // and get the emotion from your Vision model.
       const randomEmotion = raccoonEmotions[Math.floor(Math.random() * raccoonEmotions.length)];
       setDetectedEmotion(randomEmotion);
     }, 2500); // Update every 2.5 seconds
@@ -95,7 +97,7 @@ export function LiveRaccoon() {
           {/* Raccu's animation is primary */}
           {isDetecting ? (
             detectedEmotion ? (
-               <div className="w-full h-full flex flex-col items-center justify-center p-4" style={{ backgroundColor: detectedEmotion.backgroundColor }}>
+               <div className="w-full h-full flex flex-col items-center justify-center p-4 transition-colors duration-500" style={{ backgroundColor: detectedEmotion.backgroundColor }}>
                   <Image
                     src={detectedEmotion.imagePath}
                     alt={detectedEmotion.name}

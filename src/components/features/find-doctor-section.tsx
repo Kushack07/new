@@ -46,18 +46,18 @@ export function FindDoctorSection() {
   };
 
   return (
-    <section className="w-full py-12 md:py-24 lg:py-32 bg-background">
+    <section className="w-full py-12 md:py-24 lg:py-32 bg-secondary/10">
       <div className="container px-4 md:px-6">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 items-center">
           <div className="space-y-4">
-            <div className="inline-block rounded-lg bg-secondary px-3 py-1 text-sm">
+            <div className="inline-block rounded-lg bg-primary/10 text-primary px-3 py-1 text-sm font-semibold">
               Professional Support
             </div>
             <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl">
-              Find a Doctor
+              Connect with a Professional
             </h2>
             <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-              Our platform connects you with a network of licensed therapists and psychiatrists. Find the right professional to support your mental health journey.
+              When you're ready, we can help you find a network of licensed therapists and psychiatrists. Find the right professional to support your mental health journey.
             </p>
             <Button size="lg" onClick={handleFindDoctor}>
               <MapPin className="mr-2" />
