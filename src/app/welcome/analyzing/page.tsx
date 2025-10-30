@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
@@ -26,7 +26,7 @@ export default function AnalyzingPage() {
       return;
     }
 
-    const createPlan = async () => {
+    const createPlanAndRedirect = async () => {
       // If a plan already exists, don't regenerate it. Redirect immediately.
       if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
         router.replace('/my-plan');
@@ -35,13 +35,16 @@ export default function AnalyzingPage() {
 
       try {
         // 1. Generate the plan using the AI flow.
-        const plan = await generateDailyPlan(preferences);
+        const planOutput = await generateDailyPlan(preferences);
         
-        if (preferencesRef && plan?.dailyPlan) {
-          // 2. CRITICAL: Use a blocking write to ensure the plan is saved before redirecting.
-          await setDoc(preferencesRef, { dailyPlan: plan.dailyPlan }, { merge: true });
-           // 3. Redirect to the plan page only AFTER the plan is successfully saved.
-          router.replace('/my-plan');
+        if (preferencesRef && planOutput?.dailyPlan) {
+          // 2. Save the plan to Firestore in the background. We don't await this anymore.
+          setDoc(preferencesRef, { dailyPlan: planOutput.dailyPlan }, { merge: true });
+
+          // 3. Pass the plan data directly to the next page via URL query to bypass Firestore latency.
+          const planQueryParam = encodeURIComponent(JSON.stringify(planOutput.dailyPlan));
+          router.replace(`/my-plan?plan=${planQueryParam}`);
+
         } else {
             throw new Error("AI failed to generate a valid plan.");
         }
@@ -54,7 +57,7 @@ export default function AnalyzingPage() {
       }
     };
 
-    createPlan();
+    createPlanAndRedirect();
 
   }, [preferences, isUserLoading, isPreferencesLoading, user, firestore, router, preferencesRef]);
   

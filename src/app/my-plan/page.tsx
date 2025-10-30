@@ -4,43 +4,68 @@ import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { AppHeader } from '@/components/layout/app-header';
-import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import type { UserPreferences, DailyPlanEvent } from '@/lib/definitions';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { PlanDisplay } from '@/components/features/my-plan/plan-display';
 
 export default function MyPlanPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
-  const [isReady, setIsReady] = useState(false);
 
+  const [plan, setPlan] = useState<DailyPlanEvent[] | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Attempt to get plan from URL first. This is the "instant" path.
+  const urlPlanParam = searchParams.get('plan');
+  useEffect(() => {
+    if (urlPlanParam) {
+      try {
+        const decodedPlan = JSON.parse(decodeURIComponent(urlPlanParam));
+        if (Array.isArray(decodedPlan)) {
+          setPlan(decodedPlan);
+          setIsLoading(false);
+          // We have the plan, no need to do anything else.
+          return;
+        }
+      } catch (e) {
+        console.error("Failed to parse plan from URL", e);
+        // Fall through to Firestore fetch if URL parsing fails.
+      }
+    }
+  }, [urlPlanParam]);
+
+  // Fallback to Firestore if no URL plan is found. This is for return visits.
   const preferencesRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (urlPlanParam || !firestore || !user) return null; // Don't fetch if we got it from URL
     return doc(firestore, 'users', user.uid, 'preferences', 'main');
-  }, [firestore, user]);
+  }, [firestore, user, urlPlanParam]);
 
   const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
   
   useEffect(() => {
-      // Don't do anything until both user and preferences have finished loading
-      if (isUserLoading || isPreferencesLoading) {
-          return;
-      }
-      
-      // If, after loading, we find that the user has no plan, they need to onboard.
-      if (!preferences?.dailyPlan || preferences.dailyPlan.length === 0) {
-          router.replace('/welcome');
-      } else {
-        // Otherwise, the page is ready to be displayed.
-        setIsReady(true);
-      }
-  }, [isUserLoading, isPreferencesLoading, preferences, router]);
+    // This effect handles the Firestore logic path.
+    if (urlPlanParam) return; // Already handled by the other effect.
+
+    if (isUserLoading || isPreferencesLoading) {
+      // Still waiting for auth or data.
+      return;
+    }
+
+    if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
+      // We found a plan in Firestore.
+      setPlan(preferences.dailyPlan);
+      setIsLoading(false);
+    } else if (!isUserLoading && !isPreferencesLoading) {
+      // Loading is finished, and there's definitively no plan. Redirect to onboard.
+      router.replace('/welcome');
+    }
+  }, [isUserLoading, isPreferencesLoading, preferences, router, urlPlanParam]);
 
 
-  if (!isReady) {
+  if (isLoading) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
@@ -51,51 +76,22 @@ export default function MyPlanPage() {
     );
   }
 
-  const planByDay = preferences.dailyPlan.reduce((acc, event) => {
-    (acc[event.day] = acc[event.day] || []).push(event);
-    return acc;
-  }, {} as Record<number, DailyPlanEvent[]>);
+  if (!plan || plan.length === 0) {
+    // This state should ideally not be reached due to the redirect, but it's a safe fallback.
+    return (
+       <div className="flex flex-col min-h-screen bg-background">
+        <AppHeader />
+        <main className="flex-1 flex items-center justify-center">
+            <p>No plan found. Redirecting...</p>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <AppHeader />
-      <main className="flex-1 p-4 md:p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
-            <Card className="mb-8">
-                <CardHeader>
-                    <CardTitle>Your Personalized 7-Day Starter Plan</CardTitle>
-                    <CardDescription>
-                        Here is a weekly wellness plan crafted by your AI companion based on your goals.
-                    </CardDescription>
-                </CardHeader>
-            </Card>
-
-          <div className="space-y-8">
-            {Object.entries(planByDay).map(([day, events]) => (
-              <div key={day}>
-                <h2 className="text-2xl font-bold mb-4 ml-2">Day {day}</h2>
-                <div className="space-y-4">
-                  {events.map((event, index) => (
-                    <Card key={index}>
-                      <CardContent className="p-4 flex items-start gap-4">
-                        <div className="flex flex-col items-center justify-center text-center w-20 pt-1">
-                          <p className="text-sm font-semibold text-primary">{event.startTime}</p>
-                          <div className="h-4 border-l-2 border-dotted border-border my-1"></div>
-                          <p className="text-xs text-muted-foreground">{event.endTime}</p>
-                        </div>
-                         <div className="flex-1">
-                            <h3 className="font-semibold">{event.summary}</h3>
-                            <p className="text-muted-foreground text-sm">{event.description}</p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </main>
+      <PlanDisplay plan={plan} />
     </div>
   );
 }
