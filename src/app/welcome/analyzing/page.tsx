@@ -1,28 +1,39 @@
 'use client';
 
-import { useEffect, useState, use } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { useDatabase, useUser } from '@/firebase';
+import { ref, get, set } from 'firebase/database';
 import { generateDailyPlan } from '@/app/actions';
 import type { UserPreferences } from '@/lib/definitions';
 
 export default function AnalyzingPage() {
   const router = useRouter();
-  const firestore = useFirestore();
+  const database = useDatabase();
   const { user, isUserLoading } = useUser();
   const [error, setError] = useState<string | null>(null);
+  const [preferences, setPreferences] = useState<UserPreferences | null>(null);
+  const [isLoadingPrefs, setIsLoadingPrefs] = useState(true);
 
-  const preferencesRef = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    return doc(firestore, 'users', user.uid, 'preferences', 'main');
-  }, [firestore, user]);
+  // Fetch preferences from RTDB
+  useEffect(() => {
+    if (!database || !user) return;
+    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+    get(preferencesRef).then(snapshot => {
+      if (snapshot.exists()) {
+        setPreferences(snapshot.val());
+      }
+      setIsLoadingPrefs(false);
+    }).catch(err => {
+      console.error("Error fetching preferences:", err);
+      setIsLoadingPrefs(false);
+    });
+  }, [database, user]);
 
-  const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
 
   useEffect(() => {
-    // Wait until we have all the necessary data: user, firestore, and their preferences.
-    if (isUserLoading || isPreferencesLoading || !preferences || !user || !firestore) {
+    // Wait until we have all the necessary data: user, database, and their preferences.
+    if (isUserLoading || isLoadingPrefs || !preferences || !user || !database) {
       return;
     }
 
@@ -37,11 +48,13 @@ export default function AnalyzingPage() {
         // 1. Generate the plan using the AI flow.
         const planOutput = await generateDailyPlan(preferences);
         
-        if (preferencesRef && planOutput?.dailyPlan) {
-          // 2. Save the plan to Firestore in the background. We don't await this anymore.
-          setDoc(preferencesRef, { dailyPlan: planOutput.dailyPlan }, { merge: true });
+        const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
 
-          // 3. Pass the plan data directly to the next page via URL query to bypass Firestore latency.
+        if (planOutput?.dailyPlan) {
+          // 2. Save the plan to RTDB. We don't await this for speed.
+          set(preferencesRef, { ...preferences, dailyPlan: planOutput.dailyPlan });
+
+          // 3. Pass the plan data directly to the next page via URL query to bypass database latency.
           const planQueryParam = encodeURIComponent(JSON.stringify(planOutput.dailyPlan));
           router.replace(`/my-plan?plan=${planQueryParam}`);
 
@@ -59,7 +72,7 @@ export default function AnalyzingPage() {
 
     createPlanAndRedirect();
 
-  }, [preferences, isUserLoading, isPreferencesLoading, user, firestore, router, preferencesRef]);
+  }, [preferences, isUserLoading, isLoadingPrefs, user, database, router]);
   
   if (error) {
     return (

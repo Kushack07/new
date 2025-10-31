@@ -8,8 +8,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
-import { useUser, useFirestore, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
+import { useUser, useDatabase } from '@/firebase';
+import { ref, push, serverTimestamp } from 'firebase/database';
 import { RaccuIconAnimated } from '../icons/misc';
 
 interface Message {
@@ -35,7 +35,7 @@ export function ConversationalAgent() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
   const { user } = useUser();
-  const firestore = useFirestore();
+  const database = useDatabase();
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -58,14 +58,17 @@ export function ConversationalAgent() {
   };
 
   const processAndRespond = async (messageText: string) => {
-    if (!messageText.trim() || !firestore || !user) return;
+    if (!messageText.trim() || !database || !user) return;
     
     const userMessage: Message = {
       text: messageText,
       sender: 'user',
-      timestamp: new Date(),
+      timestamp: serverTimestamp(),
     };
     setMessages(prev => [...prev, userMessage]);
+    const conversationRef = ref(database, `users/${user.uid}/conversations`);
+    push(conversationRef, userMessage);
+
 
     setIsBotResponding(true);
 
@@ -80,10 +83,11 @@ export function ConversationalAgent() {
       const botMessage: Message = {
         text: response,
         sender: 'bot',
-        timestamp: new Date(),
+        timestamp: serverTimestamp(),
         ...(suggestedExercise && { suggestedExercise }),
       };
       setMessages(prev => [...prev, botMessage]);
+      push(conversationRef, botMessage);
       
       const { audioDataUri } = await textToSpeech({ text: response });
       playAudio(audioDataUri);
@@ -94,9 +98,10 @@ export function ConversationalAgent() {
       const errorMessage: Message = {
         text: errorMessageText,
         sender: 'bot',
-        timestamp: new Date(),
+        timestamp: serverTimestamp(),
       };
       setMessages(prev => [...prev, errorMessage]);
+      push(conversationRef, errorMessage);
       const { audioDataUri } = await textToSpeech({ text: errorMessageText });
       playAudio(audioDataUri);
 

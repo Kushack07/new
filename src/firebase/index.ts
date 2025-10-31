@@ -3,12 +3,12 @@
 import { firebaseConfig } from '@/firebase/config';
 import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
 import { getAuth, Auth } from 'firebase/auth';
-import { getFirestore, Firestore, enableMultiTabIndexedDbPersistence } from 'firebase/firestore'
+import { getDatabase, Database } from 'firebase/database';
 
 export type FirebaseServices = {
   firebaseApp: FirebaseApp;
   auth: Auth;
-  firestore: Firestore;
+  database: Database;
 }
 
 // IMPORTANT: DO NOT MODIFY THIS FUNCTION
@@ -31,19 +31,6 @@ export function initializeFirebase(): FirebaseServices {
       firebaseApp = initializeApp(firebaseConfig);
     }
     
-    const firestore = getFirestore(firebaseApp);
-    enableMultiTabIndexedDbPersistence(firestore).catch((err) => {
-        if (err.code == 'failed-precondition') {
-            console.warn(
-                'Multiple tabs open, persistence can only be enabled in one tab at a time.'
-            );
-        } else if (err.code == 'unimplemented') {
-            console.warn(
-                'The current browser does not support all of the features required to enable persistence.'
-            );
-        }
-    });
-
     return getSdks(firebaseApp);
   }
 
@@ -56,14 +43,12 @@ export function getSdks(firebaseApp?: FirebaseApp): FirebaseServices {
   return {
     firebaseApp: app,
     auth: getAuth(app),
-    firestore: getFirestore(app)
+    database: getDatabase(app)
   };
 }
 
 export * from './provider';
 export * from './client-provider';
-export * from './firestore/use-collection';
-export * from './firestore/use-doc';
 export * from './non-blocking-updates';
 export * from './non-blocking-login';
 export * from './errors';

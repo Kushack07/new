@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Logo } from '@/components/icons/logo';
-import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useAuth, useUser, useDatabase, useMemoFirebase } from '@/firebase';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
@@ -18,8 +18,9 @@ import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { doc } from 'firebase/firestore';
+import { ref, onValue } from 'firebase/database';
 import type { UserPreferences } from '@/lib/definitions';
+import { useEffect, useState } from 'react';
 
 
 const FindTherapistLink = () => {
@@ -106,15 +107,23 @@ const NavLinks = () => {
 }
 
 function StreakDisplay() {
-    const firestore = useFirestore();
+    const database = useDatabase();
     const { user } = useUser();
+    const [preferences, setPreferences] = useState<UserPreferences | null>(null);
 
-    const preferencesRef = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return doc(firestore, 'users', user.uid, 'preferences', 'main');
-    }, [firestore, user]);
+    useEffect(() => {
+        if (!database || !user) return;
 
-    const { data: preferences } = useDoc<UserPreferences>(preferencesRef);
+        const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+        const unsubscribe = onValue(preferencesRef, (snapshot) => {
+            if (snapshot.exists()) {
+                setPreferences(snapshot.val());
+            }
+        });
+
+        return () => unsubscribe();
+    }, [database, user]);
+
 
     const streak = preferences?.currentStreak ?? 0;
 

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useUser, useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp, doc, getDoc } from 'firebase/firestore';
+import { useUser, useDatabase } from '@/firebase';
+import { ref, serverTimestamp, get, set, push } from 'firebase/database';
 import { AnimatePresence } from 'framer-motion';
 import { Step1_Mood } from './step1-mood';
 import { Step2_Emotions } from './step2-emotions';
@@ -31,7 +31,7 @@ const getYesterdayDateString = () => {
 
 export function JournalFlow({ onClose }: JournalFlowProps) {
   const { user } = useUser();
-  const firestore = useFirestore();
+  const database = useDatabase();
   const [step, setStep] = useState(1);
   const [isSaving, setIsSaving] = useState(false);
   
@@ -48,7 +48,7 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
   const handlePrevStep = () => setStep(prev => Math.max(prev - 1, 1));
   
   const saveFullEntry = async () => {
-    if (isSaving || !firestore || !user) return;
+    if (isSaving || !database || !user) return;
     setIsSaving(true);
     
     const entryData: JournalEntryData = {
@@ -60,13 +60,13 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
       reflectionText,
     };
     
-    const entriesRef = collection(firestore, 'journal_entries');
-    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
+    const entriesRef = ref(database, 'journal_entries');
+    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
 
     try {
       // --- Streak Logic ---
-      const prefsSnap = await getDoc(preferencesRef);
-      const prefsData = prefsSnap.exists() ? prefsSnap.data() as UserPreferences : {};
+      const prefsSnap = await get(preferencesRef);
+      const prefsData = prefsSnap.exists() ? prefsSnap.val() as UserPreferences : {};
       
       const currentStreak = prefsData.currentStreak ?? 0;
       const lastEntryDate = prefsData.lastEntryDate;
@@ -91,8 +91,8 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
 
       // Save journal entry and update streak in parallel
       await Promise.all([
-        addDocumentNonBlocking(entriesRef, entryData),
-        setDocumentNonBlocking(preferencesRef, streakUpdate, { merge: true })
+        push(entriesRef, entryData),
+        set(preferencesRef, { ...prefsData, ...streakUpdate })
       ]);
       
       handleNextStep(); // Move to confirmation step

@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
-import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDatabase, useUser } from '@/firebase';
+import { ref, set } from 'firebase/database';
 
 const questions = [
   {
@@ -122,7 +122,7 @@ const questions = [
 
 export default function WelcomePage() {
   const router = useRouter();
-  const firestore = useFirestore();
+  const database = useDatabase();
   const { user } = useUser();
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
@@ -144,9 +144,9 @@ export default function WelcomePage() {
   };
 
   const savePreferences = async (preferencesToSave: any) => {
-    if (!user || !firestore) return Promise.resolve();
-    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
-    return setDocumentNonBlocking(preferencesRef, preferencesToSave, { merge: true });
+    if (!user || !database) return Promise.resolve();
+    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+    return set(preferencesRef, preferencesToSave);
   };
   
   const handleFinish = async () => {
@@ -158,7 +158,7 @@ export default function WelcomePage() {
       }
     });
     
-    if (!user || !firestore) {
+    if (!user || !database) {
       router.replace('/');
       return;
     };

@@ -1,7 +1,7 @@
 'use client';
 
-import { useFirestore, useUser, useDoc, useMemoFirebase } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useDatabase, useUser } from '@/firebase';
+import { ref, get } from 'firebase/database';
 import { Loader2 } from 'lucide-react';
 import { AppHeader } from '@/components/layout/app-header';
 import type { UserPreferences, DailyPlanEvent } from '@/lib/definitions';
@@ -12,7 +12,7 @@ import { PlanDisplay } from '@/components/features/my-plan/plan-display';
 export default function MyPlanPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const firestore = useFirestore();
+  const database = useDatabase();
   const { user, isUserLoading } = useUser();
 
   const [plan, setPlan] = useState<DailyPlanEvent[] | null>(null);
@@ -32,40 +32,38 @@ export default function MyPlanPage() {
         }
       } catch (e) {
         console.error("Failed to parse plan from URL", e);
-        // Fall through to Firestore fetch if URL parsing fails.
+        // Fall through to database fetch if URL parsing fails.
       }
     }
   }, [urlPlanParam]);
 
-  // Fallback to Firestore if no URL plan is found. This is for return visits.
-  const preferencesRef = useMemoFirebase(() => {
-    if (urlPlanParam || !firestore || !user) return null; // Don't fetch if we got it from URL
-    return doc(firestore, 'users', user.uid, 'preferences', 'main');
-  }, [firestore, user, urlPlanParam]);
-
-  const { data: preferences, isLoading: isPreferencesLoading } = useDoc<UserPreferences>(preferencesRef);
-  
+  // Fallback to RTDB if no URL plan is found. This is for return visits.
   useEffect(() => {
-    // This effect handles the Firestore logic path.
-    if (urlPlanParam) return; // Already handled by the other effect.
+    if (urlPlanParam || !database || !user) return; // Don't fetch if we got it from URL
 
-    if (isUserLoading || isPreferencesLoading) {
-      // Still waiting for auth or data.
-      return;
-    }
+    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+    get(preferencesRef).then(snapshot => {
+        if (snapshot.exists()) {
+            const preferences = snapshot.val() as UserPreferences;
+             if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
+                setPlan(preferences.dailyPlan);
+            } else {
+                router.replace('/welcome');
+            }
+        } else {
+            router.replace('/welcome');
+        }
+        setIsLoading(false);
+    }).catch(err => {
+        console.error("Error fetching plan from RTDB", err);
+        setIsLoading(false);
+        router.replace('/welcome');
+    });
 
-    if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
-      // We found a plan in Firestore.
-      setPlan(preferences.dailyPlan);
-      setIsLoading(false);
-    } else if (!isUserLoading && !isPreferencesLoading) {
-      // Loading is finished, and there's definitively no plan. Redirect to onboard.
-      router.replace('/welcome');
-    }
-  }, [isUserLoading, isPreferencesLoading, preferences, router, urlPlanParam]);
+  }, [database, user, urlPlanParam, router]);
 
 
-  if (isLoading) {
+  if (isLoading || isUserLoading) {
     return (
       <div className="flex flex-col min-h-screen bg-background">
         <AppHeader />
