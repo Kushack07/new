@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -109,20 +109,6 @@ export default function WelcomePage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    if (audioRef.current) {
-        audioRef.current.play().catch(error => console.error("Audio autoplay was prevented:", error));
-    }
-    
-    // Cleanup function to pause audio when the component unmounts
-    return () => {
-        if (audioRef.current) {
-            audioRef.current.pause();
-        }
-    };
-  }, []);
 
   const handleSelect = (key: string, option: string) => {
     setAnswers(prev => {
@@ -186,11 +172,10 @@ export default function WelcomePage() {
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">
         <audio 
-            ref={audioRef} 
             src={'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3'} 
             loop 
             autoPlay 
-            playsInline 
+            playsInline
             className="hidden" 
         />
       <div className="relative z-10 w-full max-w-2xl text-center">
