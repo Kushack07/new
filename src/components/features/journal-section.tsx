@@ -13,9 +13,9 @@ import {
 } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { analyzeJournalEntry, type JournalFormState, transcribeAudio, generateSuggestion } from '@/app/actions';
+import { analyzeJournalEntry, type JournalFormState, transcribeAudio, generateSuggestion, generateMeditation } from '@/app/actions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Bot, Smile, Frown, Meh, Sparkles, Loader2, Mic, Square, Lightbulb } from 'lucide-react';
+import { Bot, Smile, Frown, Meh, Sparkles, Loader2, Mic, Square, Lightbulb, Headphones } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useDebounce } from '@/hooks/use-debounce';
 
@@ -60,6 +60,25 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
   const debouncedTextValue = useDebounce(textValue, 500);
   const [suggestion, setSuggestion] = useState('');
   const [isSuggestionLoading, startSuggestionTransition] = useTransition();
+
+  const [isGeneratingMeditation, setIsGeneratingMeditation] = useState(false);
+  const [meditationAudio, setMeditationAudio] = useState<string | null>(null);
+
+  const handleGenerateMeditation = async () => {
+    if (!displayedState.analysis?.originalEntry) return;
+    setIsGeneratingMeditation(true);
+    setMeditationAudio(null);
+    try {
+      const { audioDataUri } = await generateMeditation({ journalEntry: displayedState.analysis.originalEntry });
+      setMeditationAudio(audioDataUri);
+    } catch (error) {
+      console.error("Failed to generate meditation:", error);
+      // Optionally show a toast or error message to the user
+    } finally {
+      setIsGeneratingMeditation(false);
+    }
+  };
+
 
   useEffect(() => {
     if (debouncedTextValue.trim().length > 10) {
@@ -133,6 +152,7 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
   useEffect(() => {
     if (state.timestamp !== displayedState.timestamp) {
       setDisplayedState(state);
+      setMeditationAudio(null); // Clear previous meditation on new analysis
       onAnalysisComplete(state);
       
       // Dispatch a custom event with the analysis results
@@ -237,6 +257,28 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             <AlertDescription className="mt-2 text-foreground">
               {displayedState.analysis.response}
             </AlertDescription>
+            <div className="mt-4 flex flex-col gap-4">
+              <Button
+                onClick={handleGenerateMeditation}
+                disabled={isGeneratingMeditation}
+                variant="action"
+                size="sm"
+              >
+                {isGeneratingMeditation ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Headphones className="mr-2 h-4 w-4" />
+                )}
+                Create a 3-Min Meditation For This
+              </Button>
+              {meditationAudio && (
+                 <div className="p-2 border rounded-lg bg-background">
+                    <audio src={meditationAudio} controls className="w-full">
+                        Your browser does not support the audio element.
+                    </audio>
+                </div>
+              )}
+            </div>
           </Alert>
         </div>
       )}

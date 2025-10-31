@@ -10,6 +10,15 @@ export type GuidedExercise = {
   videoId: string;
 };
 
+export type BreathingExercise = {
+  title: string;
+  durationLabel: string;
+  durationSeconds: number;
+  category: string;
+  illustrationUrl: string;
+  audioUrl: string;
+}
+
 export type JournalAnalysis = {
   emotion: string;
   sentimentScore: number;
@@ -17,6 +26,7 @@ export type JournalAnalysis = {
   isCrisis?: boolean;
   recommendations?: VideoRecommendation[];
   originalEntry?: string;
+  meditationAudio?: string;
 };
 
 export type VideoRecommendation = {
@@ -37,6 +47,7 @@ export type BlogPost = {
   imageId: string;
   link: string;
 };
+
 
 export type RaccoonEmotion = {
   name: string;

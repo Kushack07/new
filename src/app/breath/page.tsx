@@ -1,12 +1,69 @@
 'use client';
 
-import { Bell, Clock, Forward, Play, Rewind, Shuffle } from "lucide-react";
+import { Bell, Clock, Forward, Play, Rewind, Shuffle, Pause, SkipBack, SkipForward } from "lucide-react";
 import Image from "next/image";
-import { breathingExercises } from "@/lib/breath-data";
+import { breathingExercises, BreathingExercise } from "@/lib/breath-data";
+import { useEffect, useRef, useState } from "react";
+import { Slider } from "@/components/ui/slider";
+import { useInterval } from "@/hooks/use-interval";
 
 export default function BreathPage() {
+  const [selectedExercise, setSelectedExercise] = useState<BreathingExercise | null>(breathingExercises[0]);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  const handlePlayPause = () => {
+    if (isPlaying) {
+      audioRef.current?.pause();
+      setIsPlaying(false);
+    } else {
+      if (selectedExercise && audioRef.current?.src !== selectedExercise.audioUrl) {
+        audioRef.current!.src = selectedExercise.audioUrl;
+      }
+      audioRef.current?.play();
+      setIsPlaying(true);
+    }
+  };
+
+  const handleSelectExercise = (exercise: BreathingExercise) => {
+    setSelectedExercise(exercise);
+    if (audioRef.current) {
+        audioRef.current.src = exercise.audioUrl;
+        audioRef.current.play();
+        setIsPlaying(true);
+    }
+  };
+
+  const handleSkip = (direction: 'forward' | 'backward') => {
+      if (!selectedExercise) return;
+      const currentIndex = breathingExercises.findIndex(ex => ex.title === selectedExercise.title);
+      const nextIndex = (currentIndex + (direction === 'forward' ? 1 : -1) + breathingExercises.length) % breathingExercises.length;
+      handleSelectExercise(breathingExercises[nextIndex]);
+  }
+
+  useInterval(
+    () => {
+      if (audioRef.current) {
+        setCurrentTime(audioRef.current.currentTime);
+      }
+    },
+    isPlaying ? 1000 : null
+  );
+
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${minutes}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  const duration = audioRef.current?.duration || selectedExercise?.durationSeconds || 0;
+
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#0b192f] to-[#121212] text-white">
+      <audio ref={audioRef} onEnded={() => setIsPlaying(false)} onLoadedData={() => setCurrentTime(0)}/>
       {/* Palm Leaf Silhouette */}
       <div
         className="absolute top-0 left-0 w-full h-1/3 bg-no-repeat bg-contain"
@@ -41,7 +98,11 @@ export default function BreathPage() {
         {/* Grid */}
         <div className="grid grid-cols-2 gap-4">
           {breathingExercises.map((exercise) => (
-            <div key={exercise.title} className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 flex flex-col items-start space-y-2">
+            <div 
+                key={exercise.title} 
+                className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 flex flex-col items-start space-y-2 cursor-pointer transition-transform hover:scale-105"
+                onClick={() => handleSelectExercise(exercise)}
+            >
               <div className="w-full aspect-square relative mb-2">
                 <Image
                   src={exercise.illustrationUrl}
@@ -59,24 +120,39 @@ export default function BreathPage() {
 
       {/* Bottom Player */}
       <div className="fixed bottom-16 left-0 right-0 z-20 p-2 md:bottom-0">
-         <div className="bg-slate-800/80 backdrop-blur-md rounded-lg p-3 mx-auto max-w-lg">
+         <div className="bg-slate-800/80 backdrop-blur-md rounded-lg p-3 mx-auto max-w-lg space-y-2">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-md bg-slate-600 relative overflow-hidden">
-                        <Image src="https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/ambient-art.png" alt="Ambient Sound" layout="fill" objectFit="cover" />
+                        {selectedExercise && (
+                            <Image src={selectedExercise.illustrationUrl} alt={selectedExercise.title} layout="fill" objectFit="cover" />
+                        )}
                     </div>
                     <div>
-                        <p className="font-semibold text-sm">Ambient s...</p>
-                        <p className="text-xs text-white/60 flex items-center gap-1"><Clock size={12}/> 3:15</p>
+                        <p className="font-semibold text-sm">{selectedExercise?.title}</p>
+                        <p className="text-xs text-white/60 flex items-center gap-1"><Clock size={12}/> {selectedExercise?.durationLabel}</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
-                    <Rewind className="w-5 h-5 text-white/70" />
-                    <button className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-slate-900">
-                        <Play className="w-5 h-5" />
+                    <button onClick={() => handleSkip('backward')}><SkipBack className="w-5 h-5 text-white/70" /></button>
+                    <button onClick={handlePlayPause} className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center text-slate-900">
+                        {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                     </button>
-                    <Forward className="w-5 h-5 text-white/70" />
+                    <button onClick={() => handleSkip('forward')}><SkipForward className="w-5 h-5 text-white/70" /></button>
                 </div>
+            </div>
+            <div className="flex items-center gap-2">
+                <span className="text-xs font-mono text-white/60">{formatTime(currentTime)}</span>
+                <Slider
+                    value={[currentTime]}
+                    max={duration}
+                    step={1}
+                    onValueChange={(value) => {
+                        if (audioRef.current) audioRef.current.currentTime = value[0];
+                    }}
+                    className="w-full"
+                />
+                <span className="text-xs font-mono text-white/60">{formatTime(duration)}</span>
             </div>
          </div>
       </div>
