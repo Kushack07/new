@@ -232,7 +232,7 @@ export default function WelcomePage() {
         
         <Button
           onClick={handleNext}
-          className="w-1/2 h-14 rounded-full bg-white text-[#1a1a2e] text-xl font-bold hover:bg-white/90"
+          className="w-1/2 h-14 rounded-full bg-white text-primary-action text-xl font-bold hover:bg-white/90"
           disabled={(!answers[questions[currentStep].key] || answers[questions[currentStep].key]?.length === 0) || isLoading}
         >
           {isLoading ? <Loader2 className="animate-spin" /> : (currentStep === questions.length - 1 ? 'Finish' : 'Next')}
