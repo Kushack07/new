@@ -23,7 +23,7 @@ export function Hero() {
       <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-black/20"></div>
       <div className="relative z-10 space-y-6 max-w-3xl px-4">
         <h1 className="text-4xl md:text-6xl font-bold leading-tight drop-shadow-lg">
-          Empower Your Mind with <span className="text-purple-300">SentiHeal</span>
+          Empower Your Mind with <span className="text-green-200">SentiHeal</span>
         </h1>
         <p className="text-lg md:text-xl text-white/90 drop-shadow-md">
           Your AI-powered companion for emotional wellness — track moods, talk with empathy, and find peace through smart mental health insights.

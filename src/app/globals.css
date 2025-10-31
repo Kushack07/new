@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --background: 240 10% 97%; /* #F5F7FA - Very light, cool gray */
+    --background: 240 10% 97%; /* Very light, cool gray */
     --foreground: 240 10% 3.9%;
     --card: 240 10% 100%;
     --card-foreground: 240 10% 3.9%;
     --popover: 240 10% 100%;
     --popover-foreground: 240 10% 3.9%;
-    --primary: 262 84% 59%; /* #6D28D9 - Vibrant purple */
+    --primary: 158 60% 40%; /* Calm Green */
     --primary-foreground: 210 40% 98%;
-    --primary-action: 158 75% 44%; /* #22C55E - Bright Green */
+    --primary-action: 158 75% 44%; /* Bright Green for main CTAs */
     --primary-action-foreground: 210 40% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
@@ -24,13 +24,13 @@
     --destructive-foreground: 210 40% 98%;
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
-    --ring: 262 84% 59%;
+    --ring: 158 60% 40%;
     --radius: 0.8rem;
-    --chart-1: 220 70% 50%;
+    --chart-1: 158 70% 50%;
     --chart-2: 170 70% 40%;
-    --chart-3: 200 70% 45%;
-    --chart-4: 260 70% 55%;
-    --chart-5: 320 70% 50%;
+    --chart-3: 160 70% 45%;
+    --chart-4: 155 70% 55%;
+    --chart-5: 165 70% 50%;
   }
 
   .dark {
@@ -40,7 +40,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 262 84% 69%;
+    --primary: 158 50% 50%;
     --primary-foreground: 210 40% 98%;
     --primary-action: 158 65% 54%;
     --primary-action-foreground: 210 40% 98%;
@@ -54,12 +54,12 @@
     --destructive-foreground: 210 40% 98%;
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
-    --ring: 262 84% 69%;
-    --chart-1: 220 70% 50%;
+    --ring: 158 50% 60%;
+    --chart-1: 158 70% 50%;
     --chart-2: 170 70% 40%;
-    --chart-3: 200 70% 45%;
-    --chart-4: 260 70% 55%;
-    --chart-5: 320 70% 50%;
+    --chart-3: 160 70% 45%;
+    --chart-4: 155 70% 55%;
+    --chart-5: 165 70% 50%;
   }
 }
 
@@ -77,7 +77,7 @@
 }
 
 .gradient-background {
-  background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), hsl(220 70% 60% / 0.8));
+  background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), hsl(170 70% 50% / 0.8));
   background-size: 400% 400%;
   animation: gradient 15s ease infinite;
 }

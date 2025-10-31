@@ -30,14 +30,11 @@ export function AboutSection() {
           <h2 className="text-4xl font-bold text-foreground">
             About <span className="text-primary">SentiHeal</span>
           </h2>
-          <p className="text-muted-foreground leading-relaxed">
-            SentiHeal is an AI-driven mental health companion that blends empathy and technology.
-            It listens, understands, and responds — offering personalized insights, emotional tracking,
-            and support to help you stay mentally balanced and resilient.
+           <p className="text-muted-foreground leading-relaxed font-semibold">
+            Our cause is to improve mental wellness, stress management, and work-life balance for everyone.
           </p>
           <p className="text-muted-foreground leading-relaxed">
-            Our mission is to make mental wellness accessible, stigma-free, and guided by the latest in
-            artificial intelligence and human psychology.
+            SentiHeal is your AI-powered companion for emotional wellness. It listens to your thoughts, understands your feelings, and offers personalized insights and exercises to help you stay mentally balanced. Every feature is designed to provide accessible, intelligent, and empathetic support on your wellness journey.
           </p>
           <Button asChild size="lg">
             <Link href="#">Discover Our Vision</Link>
