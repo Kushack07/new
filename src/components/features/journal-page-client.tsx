@@ -30,7 +30,7 @@ export function JournalPageClient() {
               <CrisisSupport />
               <GuidedExercises />
               <PersonalizedRecommendations recommendations={recommendations} />
-              <LiveRaccoon />
+              {/* <LiveRaccoon /> */}
             </div>
           </div>
         </main>
