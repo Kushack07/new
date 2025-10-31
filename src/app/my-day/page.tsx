@@ -1,16 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { AppHeader } from "@/components/layout/app-header";
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { JournalFlow } from '@/components/features/journal/journal-flow';
+import { Loader2 } from 'lucide-react';
+
+const JournalFlow = lazy(() => import('@/components/features/journal/journal-flow').then(module => ({ default: module.JournalFlow })));
+
+function JournalFlowLoader() {
+    return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+            <Loader2 className="h-10 w-10 animate-spin" />
+        </div>
+    );
+}
 
 export default function MyDayPage() {
     const [isJournalFlowOpen, setIsJournalFlowOpen] = useState(false);
 
     if (isJournalFlowOpen) {
-        return <JournalFlow onClose={() => setIsJournalFlowOpen(false)} />;
+        return (
+            <Suspense fallback={<JournalFlowLoader />}>
+                <JournalFlow onClose={() => setIsJournalFlowOpen(false)} />
+            </Suspense>
+        );
     }
 
     return (

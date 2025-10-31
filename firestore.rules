@@ -1,161 +1,202 @@
 /**
- * @file Firestore Security Rules for SentiHeal Application
- * @core_philosophy This ruleset enforces a strict user-ownership model for personal data
- *  and allows public read access to certain collections while restricting write access to authorized users.
- * @data_structure All user-specific data is nested under /users/{userId}.
- *  Journal entries are stored in a top-level collection, with the userId denormalized on each entry for ownership checks.
- *  Guided exercises and crisis contacts are stored in top-level collections with public read access.
- * @key_security_decisions User listing is disallowed.  Journal entries are secured using denormalized `userId` field on each document.
- *  Public read access is granted for guided exercises and crisis contacts.
+ * @file Overview
+ * This ruleset enforces a user-ownership model for personal data while allowing public read access to shared resources like guided exercises and crisis contacts.
+ *
+ * @dataStructure
+ * - /users/{userId}: Stores user profile information.
+ * - /users/{userId}/preferences/{prefId}: Stores user preferences.
+ * - /journal_entries/{entryId}: Stores journal entries, with the userId as a field.
+ * - /conversations/{messageId}: Stores conversation messages, with the userId as a field.
+ * - /emotionData/{emotionDataId}: Stores emotion data, with the userId as a field.
+ * - /guidedExercises/{guidedExerciseId}: Stores guided exercises (publicly readable).
+ * - /crisisContacts/{crisisContactId}: Stores crisis contacts (publicly readable).
+ *
+ * @keySecurityDecisions
+ * - Users can only create, read, update, and delete their own user and preference documents.
+ * - Journal entries, conversation messages, and emotion data are user-owned via the userId field in the document.
+ * - Listing of user documents is disallowed.
+ * - Guided exercises and crisis contacts are publicly readable but writes are disallowed in this prototype.
+ *
+ * @denormalizationForAuthorization
+ * - The `JournalEntry`, `ConversationMessage` and `EmotionData` documents each contain a `userId` field. This denormalization is **critical** for authorization because it allows the rules to quickly verify ownership without needing to perform additional `get()` operations.
+ *   For example, the rule for `/journal_entries/{entryId}` can directly check `resource.data.userId == request.auth.uid` instead of having to query a separate `/users/{userId}` document.
+ * - Enforces that user-specific data includes the userId in the document so the rules can avoid get() operations.
+ *
+ * @structuralSegregation
+ * - Private user data (preferences, journal entries, emotion data) is stored in collections separate from public data (guided exercises, crisis contacts).
+ *   This allows for different access controls: user data is strictly owner-controlled, while public data can be globally readable.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Checks if the request is authenticated.
-     * @return {boolean} True if the request is authenticated, false otherwise.
+     * @description Enforces user-ownership for user profiles. Users can only read and write their own profile data.
+     * @path /users/{userId}
+     * @allow (create) - User with ID 'user_abc' can create their profile. request.auth.uid == 'user_abc'
+     * @allow (get) - User with ID 'user_abc' can read their profile. request.auth.uid == 'user_abc'
+     * @allow (update) - User with ID 'user_abc' can update their profile. request.auth.uid == 'user_abc'
+     * @allow (delete) - User with ID 'user_abc' can delete their profile. request.auth.uid == 'user_abc'
+     * @deny (create) - User with ID 'user_xyz' cannot create a profile for 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (get) - User with ID 'user_xyz' cannot read the profile of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (update) - User with ID 'user_xyz' cannot update the profile of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (delete) - User with ID 'user_xyz' cannot delete the profile of 'user_abc'. request.auth.uid != 'user_abc'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces user-ownership for user preferences. Users can only manage their own preferences.
+     * @path /users/{userId}/preferences/{prefId}
+     * @allow (create) - User with ID 'user_abc' can create their preferences document. request.auth.uid == 'user_abc'
+     * @allow (get) - User with ID 'user_abc' can read their preferences document. request.auth.uid == 'user_abc'
+     * @allow (update) - User with ID 'user_abc' can update their preferences document. request.auth.uid == 'user_abc'
+     * @allow (delete) - User with ID 'user_abc' can delete their preferences document. request.auth.uid == 'user_abc'
+     * @deny (create) - User with ID 'user_xyz' cannot create preferences for 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (get) - User with ID 'user_xyz' cannot read the preferences of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (update) - User with ID 'user_xyz' cannot update the preferences of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (delete) - User with ID 'user_xyz' cannot delete the preferences of 'user_abc'. request.auth.uid != 'user_abc'
+     * @principle Enforces document ownership for writes and restricts access to a user's own data tree.
+     */
+    match /users/{userId}/preferences/{prefId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces user-ownership for journal entries. Users can only manage their own entries.
+     * @path /journal_entries/{entryId}
+     * @allow (create) - User with ID 'user_abc' can create a journal entry with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (get) - User with ID 'user_abc' can read a journal entry with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (update) - User with ID 'user_abc' can update a journal entry with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (delete) - User with ID 'user_abc' can delete a journal entry with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @deny (create) - User with ID 'user_xyz' cannot create a journal entry for 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (get) - User with ID 'user_xyz' cannot read a journal entry of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (update) - User with ID 'user_xyz' cannot update a journal entry of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (delete) - User with ID 'user_xyz' cannot delete a journal entry of 'user_abc'. request.auth.uid != 'user_abc'
+     * @principle Enforces document ownership based on the userId field within the document.
+     */
+    match /journal_entries/{entryId} {
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Enforces user-ownership for conversation messages. Users can only read messages associated with their ID.
+     * @path /conversations/{messageId}
+     * @allow (create) - User with ID 'user_abc' can create a conversation message with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (get) - User with ID 'user_abc' can read a conversation message with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (update) - User with ID 'user_abc' can update a conversation message with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (delete) - User with ID 'user_abc' can delete a conversation message with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @deny (create) - User with ID 'user_xyz' cannot create a conversation message for 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (get) - User with ID 'user_xyz' cannot read a conversation message of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (update) - User with ID 'user_xyz' cannot update a conversation message of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (delete) - User with ID 'user_xyz' cannot delete a conversation message of 'user_abc'. request.auth.uid != 'user_abc'
+     * @principle Enforces document ownership based on the userId field within the document.
+     */
+    match /conversations/{messageId} {
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Enforces user-ownership for emotion data. Users can only manage their own emotion data.
+     * @path /emotionData/{emotionDataId}
+     * @allow (create) - User with ID 'user_abc' can create emotion data with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (get) - User with ID 'user_abc' can read emotion data with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (update) - User with ID 'user_abc' can update emotion data with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @allow (delete) - User with ID 'user_abc' can delete emotion data with userId 'user_abc'. request.auth.uid == 'user_abc'
+     * @deny (create) - User with ID 'user_xyz' cannot create emotion data for 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (get) - User with ID 'user_xyz' cannot read emotion data of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (update) - User with ID 'user_xyz' cannot update emotion data of 'user_abc'. request.auth.uid != 'user_abc'
+     * @deny (delete) - User with ID 'user_xyz' cannot delete emotion data of 'user_abc'. request.auth.uid != 'user_abc'
+     * @principle Enforces document ownership based on the userId field within the document.
+     */
+    match /emotionData/{emotionDataId} {
+      allow get: if isSignedIn() && isOwner(resource.data.userId);
+      allow list: if isSignedIn() && isOwner(resource.data.userId);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isExistingOwner(resource.data.userId);
+    }
+
+    /**
+     * @description Allows public read access to guided exercises. Write access is disallowed in this prototype.
+     * @path /guidedExercises/{guidedExerciseId}
+     * @allow (get) - Any user (or no user) can read a guided exercise.
+     * @allow (list) - Any user (or no user) can list guided exercises.
+     * @deny (create) - No user can create guided exercises through client-side rules (admin only).
+     * @deny (update) - No user can update guided exercises through client-side rules (admin only).
+     * @deny (delete) - No user can delete guided exercises through client-side rules (admin only).
+     * @principle Public read access with restricted writes.
+     */
+    match /guidedExercises/{guidedExerciseId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows public read access to crisis contacts. Write access is disallowed in this prototype.
+     * @path /crisisContacts/{crisisContactId}
+     * @allow (get) - Any user (or no user) can read a crisis contact.
+     * @allow (list) - Any user (or no user) can list crisis contacts.
+     * @deny (create) - No user can create crisis contacts through client-side rules (admin only).
+     * @deny (update) - No user can update crisis contacts through client-side rules (admin only).
+     * @deny (delete) - No user can delete crisis contacts through client-side rules (admin only).
+     * @principle Public read access with restricted writes.
+     */
+    match /crisisContacts/{crisisContactId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ========================= Helper Functions =========================
+
+    /**
+     * @description Checks if the request is authenticated (user is signed in).
+     * @return {boolean} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
     }
 
     /**
-     * @description Checks if the authenticated user's ID matches the provided user ID.
+     * @description Checks if the authenticated user ID matches the provided userId.
      * @param {string} userId The user ID to compare against the authenticated user's ID.
-     * @return {boolean} True if the user IDs match, false otherwise.
+     * @return {boolean} True if the user is signed in and the provided userId matches the authenticated user's ID.
      */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
     /**
-     * @description Checks if the authenticated user is the owner of the resource and the resource exists.
+     * @description Checks if the authenticated user is the owner of an existing document.
      * @param {string} userId The user ID to compare against the authenticated user's ID.
-     * @return {boolean} True if the user IDs match and the resource exists, false otherwise.
+     * @return {boolean} True if the document exists, the user is signed in, and the provided userId matches the authenticated user's ID.
      */
     function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-    /**
-     * @description Rules for the /users/{userId} collection.
-     * @path /users/{userId}
-     * @allow (create) User with ID 'user123' can create their own user document.
-     *   request.auth.uid: 'user123'
-     *   resource.data.id: 'user123'
-     * @deny (create) User with ID 'user123' cannot create a user document with a mismatched ID.
-     *   request.auth.uid: 'user123'
-     *   resource.data.id: 'user456'
-     * @principle Enforces document ownership for writes.
-     */
-    match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow list: if false; // Listing users is not permitted.
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for the /users/{userId}/preferences/{prefId} collection.
-     * @path /users/{userId}/preferences/{prefId}
-     * @allow (create) User with ID 'user123' can create their own preferences document.
-     *   request.auth.uid: 'user123'
-     * @deny (update) User with ID 'user456' cannot update preferences for user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Restricts access to a user's own data tree.
-     */
-    match /users/{userId}/preferences/{prefId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for the /users/{userId}/conversations/{messageId} collection.
-     * @path /users/{userId}/conversations/{messageId}
-     * @allow (create) User with ID 'user123' can create their own conversation messages.
-     *   request.auth.uid: 'user123'
-     * @deny (delete) User with ID 'user456' cannot delete conversation messages for user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Restricts access to a user's own data tree.
-     */
-    match /users/{userId}/conversations/{messageId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId);
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for the /users/{userId}/emotionData/{emotionDataId} collection.
-     * @path /users/{userId}/emotionData/{emotionDataId}
-     * @allow (create) User with ID 'user123' can create their own emotion data.
-     *   request.auth.uid: 'user123'
-     * @deny (update) User with ID 'user456' cannot update emotion data for user 'user123'.
-     *   request.auth.uid: 'user456'
-     * @principle Restricts access to a user's own data tree.
-     */
-    match /users/{userId}/emotionData/{emotionDataId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Rules for the /journal_entries/{entryId} collection.
-     * @path /journal_entries/{entryId}
-     * @allow (create) User with ID 'user123' can create a journal entry with their user ID.
-     *   request.auth.uid: 'user123'
-     *   request.resource.data.userId: 'user123'
-     * @allow (get) Any user can read any journal entry
-     * @deny (update) User with ID 'user456' cannot update a journal entry owned by user 'user123'.
-     *   request.auth.uid: 'user456'
-     *   resource.data.userId: 'user123'
-     * @principle Enforces document ownership for writes, allows public reads.
-     */
-    match /journal_entries/{entryId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(resource.data.userId);
-      allow delete: if isExistingOwner(resource.data.userId);
-    }
-
-    /**
-     * @description Rules for the /guidedExercises/{guidedExerciseId} collection.
-     * @path /guidedExercises/{guidedExerciseId}
-     * @allow (get) Any user can read guided exercises.
-     * @deny (create) No one can create, update, or delete guided exercises (requires admin role, not implemented).
-     * @principle Allows public read access, restricts write access.
-     */
-    match /guidedExercises/{guidedExerciseId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false; // TODO: Add admin role check for write access.
-      allow update: if false; // TODO: Add admin role check for write access.
-      allow delete: if false; // TODO: Add admin role check for write access.
-    }
-
-    /**
-     * @description Rules for the /crisisContacts/{crisisContactId} collection.
-     * @path /crisisContacts/{crisisContactId}
-     * @allow (get) Any user can read crisis contacts.
-     * @deny (create) No one can create, update, or delete crisis contacts (requires admin role, not implemented).
-     * @principle Allows public read access, restricts write access.
-     */
-    match /crisisContacts/{crisisContactId} {
-      allow get: if true;
-      allow list: if true;
-      allow create: if false; // TODO: Add admin role check for write access.
-      allow update: if false; // TODO: Add admin role check for write access.
-      allow delete: if false; // TODO: Add admin role check for write access.
+      return resource != null && isSignedIn() && request.auth.uid == userId;
     }
   }
 }
