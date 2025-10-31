@@ -132,3 +132,13 @@ export type JournalActivity = {
     name: string;
     icon: LucideIcon;
 }
+
+export type BreathingExercise = {
+  title: string;
+  durationLabel: string;
+  durationSeconds: number;
+  description: string;
+  category: string;
+  illustrationUrl: string;
+  audioUrl: string;
+};
