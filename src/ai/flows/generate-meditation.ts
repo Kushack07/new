@@ -9,22 +9,22 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import { textToSpeech, TextToSpeechOutput } from './text-to-speech';
+import { textToSpeech } from './text-to-speech';
 
 const GenerateMeditationInputSchema = z.object({
   journalEntry: z.string().describe("The user's journal entry text."),
 });
 export type GenerateMeditationInput = z.infer<typeof GenerateMeditationInputSchema>;
 
-// The schema is defined here directly to avoid invalid "use server" exports.
-const MeditationOutputSchema = z.object({
+// The output schema for the meditation audio data.
+const GenerateMeditationOutputSchema = z.object({
   audioDataUri: z
     .string()
     .describe(
       "The generated speech as a data URI. Format: 'data:audio/wav;base64,<encoded_data>'."
     ),
 });
-export type GenerateMeditationOutput = TextToSpeechOutput;
+export type GenerateMeditationOutput = z.infer<typeof GenerateMeditationOutputSchema>;
 
 export async function generateMeditation(
   input: GenerateMeditationInput
@@ -56,7 +56,7 @@ const generateMeditationFlow = ai.defineFlow(
   {
     name: 'generateMeditationFlow',
     inputSchema: GenerateMeditationInputSchema,
-    outputSchema: MeditationOutputSchema,
+    outputSchema: GenerateMeditationOutputSchema,
   },
   async (input) => {
     // 1. Generate the personalized meditation script
