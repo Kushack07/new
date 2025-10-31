@@ -145,23 +145,12 @@ export default function WelcomePage() {
     router.replace('/welcome/analyzing');
   }
 
-  const handleNext = () => {
-    if (isLoading) return;
-
-    if (currentStep < questions.length - 1) {
-      const currentQuestionKey = questions[currentStep].key;
-      savePreferences({ [currentQuestionKey]: answers[currentQuestionKey] || [] });
-      setCurrentStep(prev => prev + 1);
-    } else {
-      handleFinish();
-    }
-  };
-  
   const handleSkip = async () => {
     if (isLoading) return;
     setIsLoading(true);
     await savePreferences({ completedOnboarding: true });
-    router.replace('/');
+    // Redirect to the main dashboard, bypassing the complex logic on the homepage.
+    router.replace('/my-day');
   }
 
   return (
