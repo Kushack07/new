@@ -39,7 +39,6 @@ export function ConversationalAgent() {
 
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    // Query the top-level 'conversations' collection for messages matching the current user's ID
     return query(
       collection(firestore, 'conversations'),
       where('userId', '==', user.uid),
