@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Clock, Forward, Play, Rewind, Shuffle, Pause, SkipBack, SkipForward } from "lucide-react";
+import { Bell, Clock, Play, Pause, SkipBack, SkipForward } from "lucide-react";
 import Image from "next/image";
 import { breathingExercises, BreathingExercise } from "@/lib/breath-data";
 import { useEffect, useRef, useState } from "react";
@@ -62,7 +62,7 @@ export default function BreathPage() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#0b192f] to-[#121212] text-white">
+    <div className="min-h-screen bg-gradient-to-b from-[#1a1a2e] to-[#121212] text-white">
       <audio ref={audioRef} onEnded={() => setIsPlaying(false)} onLoadedData={() => setCurrentTime(0)}/>
       {/* Palm Leaf Silhouette */}
       <div
@@ -125,7 +125,7 @@ export default function BreathPage() {
                 <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-md bg-slate-600 relative overflow-hidden">
                         {selectedExercise && (
-                            <Image src={selectedExercise.illustrationUrl} alt={selectedExercise.title} layout="fill" objectFit="cover" />
+                            <Image src={selectedExercise.illustrationUrl} alt={selectedExercise.title} fill objectFit="cover" />
                         )}
                     </div>
                     <div>

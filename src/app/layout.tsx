@@ -77,7 +77,7 @@ export default function RootLayout({
       <body
         className={cn(
           'font-body antialiased min-h-screen',
-           isBreathPage ? 'bg-[#0b192f]' : 'bg-background'
+           isBreathPage ? 'bg-[#1a1a2e]' : 'bg-background'
         )}
       >
         <FirebaseClientProvider>
