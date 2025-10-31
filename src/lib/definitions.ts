@@ -16,6 +16,7 @@ export type JournalAnalysis = {
   response: string;
   isCrisis?: boolean;
   recommendations?: VideoRecommendation[];
+  originalEntry?: string;
 };
 
 export type VideoRecommendation = {

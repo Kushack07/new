@@ -17,7 +17,7 @@ const TextToSpeechInputSchema = z.object({
 });
 export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
 
-const TextToSpeechOutputSchema = z.object({
+export const TextToSpeechOutputSchema = z.object({
   audioDataUri: z
     .string()
     .describe(

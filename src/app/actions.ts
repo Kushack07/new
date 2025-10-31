@@ -10,6 +10,7 @@ import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput, TextToSpeechOutput } from '@/ai/flows/text-to-speech';
 import { generateSuggestion as generateSuggestionFlow, GenerateSuggestionInput, GenerateSuggestionOutput } from '@/ai/flows/generate-suggestion';
 import { generateDailyPlan as generateDailyPlanFlow, GenerateDailyPlanInput, GenerateDailyPlanOutput } from '@/ai/flows/generate-daily-plan';
+import { generateMeditation as generateMeditationFlow, GenerateMeditationInput, GenerateMeditationOutput } from '@/ai/flows/generate-meditation';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
@@ -79,6 +80,7 @@ export async function analyzeJournalEntry(
         response,
         isCrisis,
         recommendations,
+        originalEntry: userInput,
       },
       timestamp: Date.now(),
     };
@@ -125,8 +127,7 @@ export async function transcribeAudio(input: TranscribeAudioInput): Promise<Tran
 }
 
 export async function getDialogflowResponse(input: GetDialogflowResponseInput): Promise<GetDialogflowResponseOutput> {
-    const { history } = input;
-    if (history.length === 0) {
+    if (input.history && input.history.length === 0) {
       return { response: "Hey there! I'm Raccu, your emotional support buddy. How are you feeling today?", suggestedExercise: undefined };
     }
     return await getDialogflowResponseFlow(input);
@@ -148,6 +149,9 @@ export async function generateDailyPlan(input: GenerateDailyPlanInput): Promise<
   return await generateDailyPlanFlow(input);
 }
 
+export async function generateMeditation(input: GenerateMeditationInput): Promise<GenerateMeditationOutput> {
+    return await generateMeditationFlow(input);
+}
 
 export interface AuthFormState {
   message: string | null;
