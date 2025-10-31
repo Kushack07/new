@@ -10,16 +10,6 @@ export type GuidedExercise = {
   videoId: string;
 };
 
-export type BreathingExercise = {
-  title: string;
-  durationLabel: string;
-  durationSeconds: number;
-  description: string;
-  category: string;
-  illustrationUrl: string;
-  audioUrl: string;
-}
-
 export type JournalAnalysis = {
   emotion: string;
   sentimentScore: number;
