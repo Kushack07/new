@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { CrisisSupport } from "@/components/features/crisis-support";
-import { LiveRaccoon } from "@/components/features/live-raccoon";
 import { GuidedExercises } from "@/components/features/guided-exercises";
 import { JournalSection } from "@/components/features/journal-section";
 import { PersonalizedRecommendations } from "@/components/features/personalized-recommendations";
@@ -30,7 +29,6 @@ export function JournalPageClient() {
               <CrisisSupport />
               <GuidedExercises />
               <PersonalizedRecommendations recommendations={recommendations} />
-              {/* <LiveRaccoon /> */}
             </div>
           </div>
         </main>

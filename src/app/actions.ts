@@ -125,6 +125,10 @@ export async function transcribeAudio(input: TranscribeAudioInput): Promise<Tran
 }
 
 export async function getDialogflowResponse(input: GetDialogflowResponseInput): Promise<GetDialogflowResponseOutput> {
+    const { history } = input;
+    if (history.length === 0) {
+      return { response: "Hey there! I'm Raccu, your emotional support buddy. How are you feeling today?", suggestedExercise: undefined };
+    }
     return await getDialogflowResponseFlow(input);
 }
 
