@@ -1,11 +1,15 @@
 'use client';
 
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, lazy, Suspense, useEffect } from 'react';
 import { AppHeader } from "@/components/layout/app-header";
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Loader2, Sparkles, Wind } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useDatabase, useUser } from '@/firebase';
+import { ref, get } from 'firebase/database';
+import type { UserPreferences } from '@/lib/definitions';
 import { LiveRaccoon } from '@/components/features/live-raccoon';
 
 const JournalFlow = lazy(() => import('@/components/features/journal/journal-flow').then(module => ({ default: module.JournalFlow })));
@@ -20,6 +24,46 @@ function JournalFlowLoader() {
 
 export default function MyDayPage() {
     const [isJournalFlowOpen, setIsJournalFlowOpen] = useState(false);
+    const router = useRouter();
+    const { user, isUserLoading } = useUser();
+    const database = useDatabase();
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        if (isUserLoading || !user || !database) return;
+
+        const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+        get(preferencesRef).then(snapshot => {
+            if (snapshot.exists()) {
+                const preferences = snapshot.val() as UserPreferences;
+                if (!preferences.completedOnboarding) {
+                    router.replace('/welcome');
+                } else if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
+                    // User has a plan, they should probably be on the plan page.
+                    router.replace('/my-plan');
+                } else {
+                    // Onboarding complete, no plan, stay here.
+                    setIsLoading(false);
+                }
+            } else {
+                // No preferences found, user needs to onboard.
+                router.replace('/welcome');
+            }
+        }).catch(error => {
+            console.error("Failed to fetch user preferences:", error);
+            // Fallback: stay on this page but stop loading.
+             setIsLoading(false);
+        });
+
+    }, [user, isUserLoading, database, router]);
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-screen bg-background">
+                <Loader2 className="h-10 w-10 animate-spin" />
+            </div>
+        );
+    }
 
     if (isJournalFlowOpen) {
         return (

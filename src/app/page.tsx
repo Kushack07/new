@@ -2,58 +2,33 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useUser, useDatabase } from '@/firebase';
+import { useUser } from '@/firebase';
 import { AppHeader } from "@/components/layout/app-header";
 import { Footer } from "@/components/layout/footer";
 import { HomePageClient } from "@/components/features/home-page-client";
 import { Loader2 } from 'lucide-react';
-import { ref, get } from 'firebase/database';
-import type { UserPreferences } from '@/lib/definitions';
 
-// This is now a client component to handle the complex auth/redirect logic.
+// This is now a client component to handle the auth/redirect logic.
 export default function Home() {
   const router = useRouter();
   const { user, isUserLoading } = useUser();
-  const database = useDatabase();
-  const [isPreferencesLoading, setIsPreferencesLoading] = useState(true);
 
   useEffect(() => {
-    // Only perform redirects once all user and preference data has finished loading.
-    if (isUserLoading) {
-      return;
+    // Once we know the user's auth status
+    if (!isUserLoading) {
+      // If there is a logged-in (non-anonymous) user, they shouldn't see the public homepage.
+      // Redirect them to their main dashboard. The logic to check for onboarding
+      // is now handled on the /my-day page itself.
+      if (user && !user.isAnonymous) {
+        router.replace('/my-day');
+      }
+      // If there's no user, or they are anonymous, do nothing and let the public homepage render.
     }
-    
-    if (user) {
-      const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
-      get(preferencesRef).then(snapshot => {
-        const preferences = snapshot.exists() ? snapshot.val() as UserPreferences : null;
-        setIsPreferencesLoading(false);
-        
-        // Check if they have completed onboarding.
-        if (preferences?.completedOnboarding) {
-          // If they have a plan, go to the plan page.
-          if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
-            router.replace('/my-plan');
-          } else {
-            // If they completed onboarding but have no plan (e.g., they skipped), go to the main dashboard.
-            router.replace('/my-day');
-          }
-        } else {
-          // If they have not completed onboarding, send them to the start.
-          router.replace('/welcome');
-        }
-      });
-    } else {
-        setIsPreferencesLoading(false);
-    }
-    // If there's no user and loading is finished, they are a public visitor.
-    // In this case, we do nothing and let the public homepage render.
-
-  }, [user, isUserLoading, database, router]);
+  }, [user, isUserLoading, router]);
   
-  // While we determine the user's status, show a full-page loader.
-  // This prevents the public homepage from flashing before a redirect.
-  if (isUserLoading || (user && isPreferencesLoading)) {
+  // While we determine the user's auth status, show a full-page loader.
+  // This prevents the public homepage from flashing before a potential redirect for a logged-in user.
+  if (isUserLoading || (user && !user.isAnonymous)) {
      return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <Loader2 className="h-10 w-10 animate-spin" />
