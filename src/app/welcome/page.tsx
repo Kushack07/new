@@ -160,13 +160,8 @@ export default function WelcomePage() {
   const handleSkip = async () => {
     if (isLoading) return;
     setIsLoading(true);
-    const defaultPreferences = questions.reduce((acc, q) => {
-        acc[q.key] = [];
-        return acc;
-    }, {} as Record<string, any>);
-    defaultPreferences.completedOnboarding = true;
-    await savePreferences(defaultPreferences);
-    router.replace('/welcome/analyzing');
+    await savePreferences({ completedOnboarding: true });
+    router.replace('/');
   }
 
   return (

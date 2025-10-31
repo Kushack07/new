@@ -31,11 +31,17 @@ export default function Home() {
     
     // If we have a user (even an anonymous one)
     if (user) {
-       // Check if they have completed onboarding and have a plan.
-      if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
-        router.replace('/my-plan');
+       // Check if they have completed onboarding.
+      if (preferences?.completedOnboarding) {
+        // If they have a plan, go to the plan page.
+        if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
+          router.replace('/my-plan');
+        } else {
+          // If they completed onboarding but have no plan (e.g., they skipped), go to the main dashboard.
+          router.replace('/my-day');
+        }
       } else {
-        // If they have completed onboarding but something went wrong with plan generation, or if they haven't started.
+        // If they have not completed onboarding, send them to the start.
         router.replace('/welcome');
       }
     } 
