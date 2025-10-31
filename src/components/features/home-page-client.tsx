@@ -22,9 +22,9 @@ const MagicalUxSection = () => {
                 <div className="flex flex-col items-center justify-center space-y-4 text-center mb-12">
                     <div className="space-y-2">
                         <div className="inline-block rounded-lg bg-primary/10 text-primary px-3 py-1 text-sm font-semibold">
-                            Magical User Experience
+                            A Personal Touch
                         </div>
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">An App That Truly Understands</h2>
+                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">An App That Understands</h2>
                         <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
                             SentiHeal goes beyond simple tracking. It listens, adapts, and integrates into your life.
                         </p>
@@ -35,8 +35,8 @@ const MagicalUxSection = () => {
                     <div className="flex flex-col space-y-4">
                         <Card className="h-full">
                             <CardHeader>
-                                <CardTitle className="flex items-center gap-2"><Bot /> Proactive AI Insights</CardTitle>
-                                <CardDescription>The app feels like it's listening. After a journal entry, SentiHeal understands the nuance of your feelings and suggests the exact wellness tool you need in that moment—whether it's a breathing exercise for anxiety or an article on handling professional conflict.</CardDescription>
+                                <CardTitle className="flex items-center gap-2"><Bot /> Proactive Insights</CardTitle>
+                                <CardDescription>The app feels like it's listening. After a journal entry, SentiHeal understands the nuance of your feelings and suggests a wellness tool you might need in that moment—whether it's a breathing exercise for anxiety or an article on handling professional conflict.</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 {insightsImage && <Image src={insightsImage.imageUrl} alt={insightsImage.description} width={600} height={400} data-ai-hint={insightsImage.imageHint} className="rounded-lg border shadow-sm"/>}

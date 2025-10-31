@@ -7,19 +7,19 @@ import { BandageIcon, MoonZzzIcon, RaccoonIcon } from "../icons/misc";
 
 const features = [
     {
-        icon: <Zap className="w-8 h-8 mb-4 text-primary" />,
-        title: 'Proactive AI Insights',
-        description: 'SentiHeal listens and suggests meditations or articles based on your journal entries.',
+        icon: <BandageIcon className="w-8 h-8 mb-4 text-primary" />,
+        title: 'Crisis Support',
+        description: 'In moments of crisis, SentiHeal provides immediate access to support resources.',
     },
     {
-        icon: <Heart className="w-8 h-8 mb-4 text-primary" />,
-        title: 'Personalized Plans',
-        description: 'Receive a 7-day wellness plan tailored to your goals, with Google Calendar integration.',
+        icon: <RaccoonIcon className="w-8 h-8 mb-4 text-primary" />,
+        title: 'Guided Exercises',
+        description: 'Access a library of guided exercises for breathing, mindfulness, and grounding.',
     },
     {
-        icon: <Server className="w-8 h-8 mb-4 text-primary" />,
-        title: 'Built on a Scalable Stack',
-        description: 'Powered by Firebase and Gemini, our infrastructure costs are near-zero to start and scale perfectly.',
+        icon: <MoonZzzIcon className="w-8 h-8 mb-4 text-primary" />,
+        title: 'Sleep & Relaxation',
+        description: 'Explore sleep stories, calming music, and ambient soundscapes to help you unwind.',
     },
 ];
 
@@ -29,9 +29,9 @@ export function FeaturesSection() {
             <div className="container px-4 md:px-6">
                 <div className="flex flex-col items-center justify-center space-y-4 text-center">
                     <div className="space-y-2">
-                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">A Unique Edge in a Massive Market</h2>
+                        <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl">Your Personal Wellness Toolkit</h2>
                         <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                            The wellness app market is growing, and our innovative features give us a distinct advantage.
+                            Everything you need to navigate your emotional landscape and find your calm.
                         </p>
                     </div>
                 </div>
