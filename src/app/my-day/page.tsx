@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Loader2, Sparkles, Wind } from 'lucide-react';
 import Link from 'next/link';
+import { LiveRaccoon } from '@/components/features/live-raccoon';
 
 const JournalFlow = lazy(() => import('@/components/features/journal/journal-flow').then(module => ({ default: module.JournalFlow })));
 
@@ -33,11 +34,11 @@ export default function MyDayPage() {
             <AppHeader />
             <main className="flex-1 p-4 md:p-6 lg:p-8">
                 <div className="max-w-4xl mx-auto space-y-8">
-                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-purple-400 text-white p-8 text-center shadow-lg">
-                        <div className="absolute top-0 left-0 w-full h-full bg-black/20"></div>
+                    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/80 to-green-300/80 text-white p-8 text-center shadow-lg">
+                        <div className="absolute top-0 left-0 w-full h-full bg-black/10"></div>
                         <div className="relative z-10">
-                            <h1 className="text-3xl font-bold">Hello there!</h1>
-                            <p className="text-primary-foreground/80 mt-2 mb-6">Ready to check in with yourself?</p>
+                            <h1 className="text-3xl font-bold text-foreground">Hello there!</h1>
+                            <p className="text-foreground/80 mt-2 mb-6">Ready to check in with yourself?</p>
                             <Button
                                 onClick={() => setIsJournalFlowOpen(true)}
                                 className="w-full md:w-auto text-lg bg-white text-primary hover:bg-gray-100"
@@ -51,6 +52,8 @@ export default function MyDayPage() {
                             </Button>
                         </div>
                     </div>
+
+                    <LiveRaccoon />
 
                     <Card className="shadow-md">
                         <CardHeader>
@@ -70,19 +73,6 @@ export default function MyDayPage() {
                         </CardContent>
                     </Card>
 
-                    <Card className="shadow-md">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Wind className="text-primary" />
-                                Quick Exercise
-                            </CardTitle>
-                            <CardDescription>Take a quick break to recenter yourself.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="text-center">
-                            <p className="text-muted-foreground">Try a 2-minute breathing exercise to find your calm.</p>
-                            <Button variant="secondary" className="mt-4">Start Breathing</Button>
-                        </CardContent>
-                    </Card>
                 </div>
             </main>
         </div>

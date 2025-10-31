@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { LogOut, MapPin, Menu, GanttChart, Flame } from 'lucide-react';
+import { LogOut, MapPin, Menu, GanttChart, Flame, Compass, Home, BookOpen, PenSquare } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
@@ -70,12 +70,22 @@ const FindTherapistLink = () => {
 
 const NavLinks = () => {
     const pathname = usePathname();
-    const links = [
+    const { user } = useUser();
+    
+    let links = [
         { href: '/', label: 'Home' },
-        { href: '/my-plan', label: 'My Plan' },
-        { href: '/journal', label: 'Journal' },
-        { href: '/explore', label: 'Explore' },
+        { href: '/#about', label: 'About' },
     ];
+
+    if (user) {
+        links = [
+            { href: '/my-day', label: 'My Day' },
+            { href: '/my-plan', label: 'My Plan' },
+            { href: '/journal', label: 'Journal' },
+            { href: '/explore', label: 'Explore' },
+        ];
+    }
+    
     return (
         <>
             {links.map(link => (
@@ -83,8 +93,8 @@ const NavLinks = () => {
                     key={link.href}
                     href={link.href} 
                     className={cn(
-                        "text-sm font-medium transition-colors hover:text-foreground",
-                        pathname === link.href ? "text-foreground" : "text-muted-foreground"
+                        "text-sm font-medium transition-colors hover:text-primary",
+                        pathname === link.href ? "text-primary" : "text-muted-foreground"
                     )}
                  >
                     {link.label}
@@ -166,15 +176,15 @@ function UserNav() {
   }
 
   return (
-    <Button asChild variant="outline">
-      <Link href="/login">Login</Link>
+    <Button asChild>
+      <Link href="/login">Get Started</Link>
     </Button>
   );
 }
 
 export function AppHeader() {
   return (
-    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b sticky top-0 bg-background/80 backdrop-blur-sm z-40">
+    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b sticky top-0 bg-background/95 backdrop-blur-sm z-40">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           <Logo />
@@ -196,7 +206,13 @@ export function AppHeader() {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left">
-                <nav className="grid gap-6 text-lg font-medium mt-10">
+                 <Link href="/" className="flex items-center gap-3 mb-8">
+                    <Logo />
+                    <h1 className="text-2xl font-bold tracking-tighter text-foreground">
+                        SentiHeal
+                    </h1>
+                </Link>
+                <nav className="grid gap-6 text-lg font-medium">
                     <NavLinks />
                 </nav>
               </SheetContent>

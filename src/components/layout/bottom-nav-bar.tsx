@@ -21,7 +21,7 @@ export function BottomNavBar() {
   }
 
   // Hide on onboarding pages
-  if (pathname.startsWith('/welcome')) {
+  if (pathname.startsWith('/welcome') || pathname === '/') {
     return null;
   }
 
