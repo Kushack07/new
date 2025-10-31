@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Logo } from '@/components/icons/logo';
-import { useAuth, useUser } from '@/firebase';
+import { useAuth, useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
@@ -13,11 +13,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '../ui/avatar';
-import { LogOut, MapPin, Menu, GanttChart } from 'lucide-react';
+import { LogOut, MapPin, Menu, GanttChart, Flame } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { doc } from 'firebase/firestore';
+import type { UserPreferences } from '@/lib/definitions';
 
 
 const FindTherapistLink = () => {
@@ -93,6 +95,31 @@ const NavLinks = () => {
     )
 }
 
+function StreakDisplay() {
+    const firestore = useFirestore();
+    const { user } = useUser();
+
+    const preferencesRef = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return doc(firestore, 'users', user.uid, 'preferences', 'main');
+    }, [firestore, user]);
+
+    const { data: preferences } = useDoc<UserPreferences>(preferencesRef);
+
+    const streak = preferences?.currentStreak ?? 0;
+
+    if (streak === 0) {
+        return null;
+    }
+
+    return (
+        <div className="flex items-center gap-1 text-sm font-medium text-amber-500">
+            <Flame className="w-4 h-4" />
+            <span>{streak}</span>
+        </div>
+    );
+}
+
 function UserNav() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
@@ -159,6 +186,7 @@ export function AppHeader() {
             <NavLinks />
         </nav>
         <div className="flex items-center gap-4">
+             <StreakDisplay />
              <UserNav />
              <Sheet>
               <SheetTrigger asChild>

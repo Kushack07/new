@@ -25,7 +25,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserPreferences",
       "type": "object",
-      "description": "Stores the user's onboarding preferences.",
+      "description": "Stores the user's onboarding preferences and app-related data like streaks.",
       "properties": {
         "completedOnboarding": {
           "type": "boolean",
@@ -180,6 +180,14 @@
               }
             }
           }
+        },
+        "currentStreak": {
+          "type": "number",
+          "description": "The user's current daily check-in streak."
+        },
+        "lastEntryDate": {
+          "type": "string",
+          "description": "The date of the user's last journal entry in YYYY-MM-DD format."
         }
       },
       "required": [

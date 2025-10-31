@@ -1,20 +1,33 @@
 'use client';
 
 import { useState } from 'react';
-import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { useUser, useFirestore, addDocumentNonBlocking, setDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 import { AnimatePresence } from 'framer-motion';
 import { Step1_Mood } from './step1-mood';
 import { Step2_Emotions } from './step2-emotions';
 import { Step3_Activities } from './step3-activities';
 import { Step4_Reflection } from './step4-reflection';
 import { Step5_Confirmation } from './step5-confirmation';
-import { JournalEntryData } from '@/lib/definitions';
+import { JournalEntryData, UserPreferences } from '@/lib/definitions';
 import { Progress } from '@/components/ui/progress';
 
 interface JournalFlowProps {
   onClose: () => void;
 }
+
+// Helper to get today's date in YYYY-MM-DD format
+const getTodayDateString = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
+
+// Helper to get yesterday's date in YYYY-MM-DD format
+const getYesterdayDateString = () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    return yesterday.toISOString().split('T')[0];
+};
 
 export function JournalFlow({ onClose }: JournalFlowProps) {
   const { user } = useUser();
@@ -48,11 +61,45 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
     };
     
     const entriesRef = collection(firestore, 'journal_entries');
+    const preferencesRef = doc(firestore, 'users', user.uid, 'preferences', 'main');
+
     try {
-      await addDocumentNonBlocking(entriesRef, entryData);
+      // --- Streak Logic ---
+      const prefsSnap = await getDoc(preferencesRef);
+      const prefsData = prefsSnap.exists() ? prefsSnap.data() as UserPreferences : {};
+      
+      const currentStreak = prefsData.currentStreak ?? 0;
+      const lastEntryDate = prefsData.lastEntryDate;
+      const today = getTodayDateString();
+      const yesterday = getYesterdayDateString();
+
+      let newStreak = 1; // Default to 1 for a new entry
+
+      if (lastEntryDate === yesterday) {
+        // Entry was yesterday, so increment streak
+        newStreak = currentStreak + 1;
+      } else if (lastEntryDate === today) {
+        // Another entry on the same day, streak doesn't change
+        newStreak = currentStreak;
+      }
+      // If lastEntryDate is older than yesterday, the streak resets to 1 (which is the default).
+      
+      const streakUpdate = {
+        currentStreak: newStreak,
+        lastEntryDate: today
+      };
+
+      // Save journal entry and update streak in parallel
+      await Promise.all([
+        addDocumentNonBlocking(entriesRef, entryData),
+        setDocumentNonBlocking(preferencesRef, streakUpdate, { merge: true })
+      ]);
+      
       handleNextStep(); // Move to confirmation step
     } catch (error) {
-      console.error("Error saving journal entry: ", error);
+      console.error("Error saving journal entry or updating streak: ", error);
+      // Still show confirmation to the user, but log the error
+      handleNextStep();
     } finally {
       setIsSaving(false);
     }

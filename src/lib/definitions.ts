@@ -105,6 +105,8 @@ export type UserPreferences = {
     meditationExperience: string[];
     contentPreference: string[];
     dailyPlan?: DailyPlanEvent[];
+    currentStreak?: number;
+    lastEntryDate?: string; // YYYY-MM-DD
 }
 
 // For Journal Flow
