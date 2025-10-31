@@ -10,6 +10,7 @@ import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { FloatingRaccu } from '@/components/features/floating-raccu';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 import { BottomNavBar } from '@/components/layout/bottom-nav-bar';
+import { usePathname } from 'next/navigation';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -60,6 +61,9 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isBreathPage = pathname === '/breath';
+
   return (
     <html lang="en" className="h-full">
       <head>
@@ -72,15 +76,16 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          'font-body antialiased min-h-screen bg-background'
+          'font-body antialiased min-h-screen',
+           isBreathPage ? 'bg-[#0b192f]' : 'bg-background'
         )}
       >
         <FirebaseClientProvider>
           <AuthWrapper>
-            <div className="pb-20">
+            <div className={!isBreathPage ? "pb-20" : ""}>
               {children}
             </div>
-            <FloatingRaccu />
+            {!isBreathPage && <FloatingRaccu />}
             <FirebaseErrorListener />
             <BottomNavBar />
           </AuthWrapper>
