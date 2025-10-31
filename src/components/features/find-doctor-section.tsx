@@ -6,31 +6,31 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { MapPin } from 'lucide-react';
 
-export function FindDoctorSection() {
+export function FindTherapistSection() {
   const { toast } = useToast();
-  const doctorImage = PlaceHolderImages.find(p => p.id === 'doctor-photo');
+  const therapistImage = PlaceHolderImages.find(p => p.id === 'therapist-photo');
 
-  const handleFindDoctor = () => {
+  const handleFindTherapist = () => {
     if (!navigator.geolocation) {
       toast({
         variant: 'destructive',
         title: 'Geolocation Not Supported',
         description: 'Your browser does not support geolocation.',
       });
-      window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+      window.open(`https://www.google.com/maps/search/mental+health+therapist/`, '_blank');
       return;
     }
 
     toast({
       title: 'Finding Your Location',
-      description: 'Please allow location access to find doctors near you.',
+      description: 'Please allow location access to find therapists near you.',
     });
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         window.open(
-          `https://www.google.com/maps/search/mental+health+doctor/@${latitude},${longitude},14z`,
+          `https://www.google.com/maps/search/mental+health+therapist/@${latitude},${longitude},14z`,
           '_blank'
         );
       },
@@ -38,9 +38,9 @@ export function FindDoctorSection() {
         toast({
           variant: 'destructive',
           title: 'Location Access Denied',
-          description: 'Searching for doctors without your precise location.',
+          description: 'Searching for therapists without your precise location.',
         });
-        window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+        window.open(`https://www.google.com/maps/search/mental+health+therapist/`, '_blank');
       }
     );
   };
@@ -59,19 +59,19 @@ export function FindDoctorSection() {
             <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
               When you're ready, we can help you find a network of licensed therapists and psychiatrists. Find the right professional to support your mental health journey.
             </p>
-            <Button size="lg" onClick={handleFindDoctor}>
+            <Button size="lg" onClick={handleFindTherapist}>
               <MapPin className="mr-2" />
-              Find a Doctor Near You
+              Find a Therapist Near You
             </Button>
           </div>
           <div className="flex justify-center">
-            {doctorImage && (
+            {therapistImage && (
               <Image
-                src={doctorImage.imageUrl}
-                alt={doctorImage.description}
+                src={therapistImage.imageUrl}
+                alt={therapistImage.description}
                 width={600}
                 height={400}
-                data-ai-hint={doctorImage.imageHint}
+                data-ai-hint={therapistImage.imageHint}
                 className="overflow-hidden rounded-xl object-cover"
               />
             )}

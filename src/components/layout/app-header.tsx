@@ -20,30 +20,30 @@ import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
 
-const FindDoctorLink = () => {
+const FindTherapistLink = () => {
   const { toast } = useToast();
 
-  const handleFindDoctor = () => {
+  const handleFindTherapist = () => {
     if (!navigator.geolocation) {
       toast({
         variant: 'destructive',
         title: 'Geolocation Not Supported',
         description: 'Your browser does not support geolocation.',
       });
-      window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+      window.open(`https://www.google.com/maps/search/mental+health+therapist/`, '_blank');
       return;
     }
 
     toast({
       title: 'Finding Your Location',
-      description: 'Please allow location access to find doctors near you.',
+      description: 'Please allow location access to find therapists near you.',
     });
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         window.open(
-          `https://www.google.com/maps/search/mental+health+doctor/@${latitude},${longitude},14z`,
+          `https://www.google.com/maps/search/mental+health+therapist/@${latitude},${longitude},14z`,
           '_blank'
         );
       },
@@ -51,16 +51,16 @@ const FindDoctorLink = () => {
         toast({
           variant: 'destructive',
           title: 'Location Access Denied',
-          description: 'Searching for doctors without your precise location.',
+          description: 'Searching for therapists without your precise location.',
         });
-        window.open(`https://www.google.com/maps/search/mental+health+doctor/`, '_blank');
+        window.open(`https://www.google.com/maps/search/mental+health+therapist/`, '_blank');
       }
     );
   };
 
   return (
-    <button onClick={handleFindDoctor} className="flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-      Find a Doctor
+    <button onClick={handleFindTherapist} className="flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+      Find a Therapist
     </button>
   );
 };
@@ -88,7 +88,7 @@ const NavLinks = () => {
                     {link.label}
                  </Link>
             ))}
-            <FindDoctorLink />
+            <FindTherapistLink />
         </>
     )
 }

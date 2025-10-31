@@ -2,7 +2,7 @@
 
 import { FeaturesSection } from "@/components/features/features-section";
 import { Hero } from "@/components/features/hero";
-import { FindDoctorSection } from "@/components/features/find-doctor-section";
+import { FindTherapistSection } from "@/components/features/find-doctor-section";
 import { AboutSection } from "@/components/features/about-section";
 import { BlogSection } from "@/components/features/blog-section";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export function HomePageClient() {
         </section>
 
         <BlogSection />
-        <FindDoctorSection />
+        <FindTherapistSection />
       </main>
     );
 }

@@ -19,10 +19,10 @@
       "imageHint": "zen stones"
     },
     {
-      "id": "doctor-photo",
-      "description": "A friendly and professional-looking doctor.",
+      "id": "therapist-photo",
+      "description": "A friendly and professional-looking therapist.",
       "imageUrl": "https://images.unsplash.com/photo-1612523138351-4643808db8f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkb2N0b3IlMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzYxNDk4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "doctor professional"
+      "imageHint": "therapist professional"
     },
     {
       "id": "about-sentiheal",
@@ -111,7 +111,7 @@
     {
       "id": "meditation-focus-1",
       "description": "A single water droplet creating ripples",
-      "imageUrl": "https://images.unsplash.com/photo-1556197908-96ed0fa30b65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3YXRlciUyMGRyb3BsZXR8ZW58MHx8fHwxNzYxNzUyMDkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1556197908-96ed0fa30b65?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHx3YXRlciUyMGRyb3BsZXR8ZW58MHx8fHwxNzYxNzUyMDkwfDA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "water droplet"
     },
     {
@@ -123,55 +123,55 @@
     {
       "id": "music-piano",
       "description": "Close-up of piano keys",
-      "imageUrl": "https://images.unsplash.com/photo-1512733596533-7b00ccf8ebaf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaWFubyUyMGtleXN8ZW58MHx8fHwxNzYxODM2NDI4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1512733596533-7b00ccf8ebaf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxwaWFubyUyMGtleXN8ZW58MHx8fHwxNzYxODM2NDI4fDA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "piano keys"
     },
     {
       "id": "music-ambient",
       "description": "Abstract colorful light trails",
-      "imageUrl": "https://images.unsplash.com/photo-1550275994-2bc88dc68637?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMGxpZ2h0fGVufDB8fHx8MTc2MTc0MzM2OXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1550275994-2bc88dc68637?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMGxpZ2h0fGVufDB8fHx8MTc2MTc0MzM2OXww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "abstract light"
     },
     {
       "id": "music-lofi",
       "description": "A person studying at a desk at night",
-      "imageUrl": "https://images.unsplash.com/photo-1585832770485-e68a5dbfad52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkeSUyMGRlc2t8ZW58MHx8fHwxNzYxODI5NDE1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1585832770485-e68a5dbfad52?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzdHVkeSUyMGRlc2t8ZW58MHx8fHwxNzYxODI5NDE1fDA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "study desk"
     },
     {
       "id": "sleep-story-woods",
       "description": "A magical, moonlit forest",
-      "imageUrl": "https://images.unsplash.com/photo-1576037790350-89c26155ee0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtb29ubGl0JTIwZm9yZXN0fGVufDB8fHx8MTc2MTgzNjQyOXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1576037790350-89c26155ee0d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtb29ubGl0JTIwZm9yZXN0fGVufDB8fHx8MTc2MTgzNjQyOXww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "moonlit forest"
     },
     {
       "id": "sleep-story-stars",
       "description": "A galaxy full of stars",
-      "imageUrl": "https://images.unsplash.com/photo-1504333638930-c8787321eee0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z2FsYXh5JTIwc3RhcnN8ZW58MHx8fHwxNzYxNzgwMDk5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1504333638930-c8787321eee0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8Z2FsYXh5JTIwc3RhcnN8ZW58MHx8fHwxNzYxNzgwMDk5fDA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "galaxy stars"
     },
     {
       "id": "soundscape-rain",
       "description": "Raindrops on a window pane",
-      "imageUrl": "https://images.unsplash.com/photo-1511634829096-045a111727eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyYWluJTIwd2luZG93fGVufDB8fHx8MTc2MTc2MjIwNnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1511634829096-045a111727eb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxyYWluJTIwd2luZG93fGVufDB8fHx8MTc2MTc2MjIwNnww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "rain window"
     },
     {
       "id": "soundscape-forest",
       "description": "A lush green forest at night",
-      "imageUrl": "https://images.unsplash.com/photo-1534577403868-27b805ca4b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb3Jlc3QlMjBuaWdodHxlbnwwfHx8fDE3NjE4MzY0Mjh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1534577403868-27b805ca4b9c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxmb3Jlc3QlMjBuaWdodHxlbnwwfHx8fDE3NjE4MzY0Mjh8MA&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "forest night"
     },
     {
       "id": "soundscape-ocean",
       "description": "Calm ocean waves on a sandy beach",
-      "imageUrl": "https://images.unsplash.com/photo-1615472768508-9db82090f4c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvY2VhbiUyMGJlYWNofGVufDB8fHx8MTc2MTcyMzk4OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1615472768508-9db82090f4c6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxvY2VhbiUyMGJlYWNofGVufDB8fHx8MTc2MTcyMzk4OHww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "ocean beach"
     },
     {
       "id": "soundscape-fire",
       "description": "A cozy fireplace with crackling flames",
-      "imageUrl": "https://images.unsplash.com/photo-1543393470-b2c833b98dce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb3p5JTIwZmlyZXBsYWNlfGVufDB8fHx8MTc2MTczMzQzMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://images.unsplash.com/photo-1543393470-b2c833b98dce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxjb3p5JTIwZmlyZXBsYWNlfGVufDB8fHx8MTc2MTczMzQzMnww&ixlibrb-4.1.0&q=80&w=1080",
       "imageHint": "cozy fireplace"
     }
   ]
