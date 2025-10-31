@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { useFirestore, useUser, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
-import { soundscapes } from '@/lib/data';
 
 const questions = [
   {
@@ -111,7 +110,6 @@ export default function WelcomePage() {
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const forestSound = soundscapes.find(s => s.id === 'scape-2');
 
   useEffect(() => {
     if (audioRef.current) {
@@ -187,9 +185,14 @@ export default function WelcomePage() {
 
   return (
     <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">
-      {forestSound && (
-        <audio ref={audioRef} src={forestSound.audioUrl} loop autoPlay playsInline className="hidden" />
-      )}
+        <audio 
+            ref={audioRef} 
+            src={'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3'} 
+            loop 
+            autoPlay 
+            playsInline 
+            className="hidden" 
+        />
       <div className="relative z-10 w-full max-w-2xl text-center">
         <Button
             variant="ghost"
