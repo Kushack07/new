@@ -9,14 +9,13 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
 import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, serverTimestamp } from 'firebase/firestore';
+import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { RaccuIconAnimated } from '../icons/misc';
 
 interface Message {
   id?: string;
   text: string;
   sender: 'user' | 'bot';
-  userId?: string;
   timestamp?: any;
   suggestedExercise?: {
     id: string;
@@ -39,9 +38,9 @@ export function ConversationalAgent() {
 
   const messagesQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
+    // Query the sub-collection under the specific user
     return query(
-      collection(firestore, 'conversations'),
-      where('userId', '==', user.uid),
+      collection(firestore, 'users', user.uid, 'conversations'),
       orderBy('timestamp', 'asc')
     );
   }, [firestore, user]);
@@ -71,13 +70,13 @@ export function ConversationalAgent() {
   const processAndRespond = async (messageText: string) => {
     if (!messageText.trim() || !firestore || !user) return;
     
-    const messagesRef = collection(firestore, 'conversations');
+    // Reference the sub-collection
+    const messagesRef = collection(firestore, 'users', user.uid, 'conversations');
 
-    // Save user message to Firestore with their userId
+    // Save user message to Firestore
     addDocumentNonBlocking(messagesRef, {
       text: messageText,
       sender: 'user',
-      userId: user.uid,
       timestamp: serverTimestamp(),
     });
 
@@ -94,11 +93,10 @@ export function ConversationalAgent() {
         history: history,
       });
       
-      // Save bot response to Firestore with the user's ID
+      // Save bot response to the sub-collection
       addDocumentNonBlocking(messagesRef, {
         text: response,
         sender: 'bot',
-        userId: user.uid,
         timestamp: serverTimestamp(),
         ...(suggestedExercise && { suggestedExercise }),
       });
@@ -110,11 +108,10 @@ export function ConversationalAgent() {
     } catch (error) {
       console.error('Dialogflow or TTS error:', error);
       const errorMessage = "I'm having a little trouble connecting right now. Please try again in a moment.";
-      // Save error message to Firestore
+      // Save error message
       addDocumentNonBlocking(messagesRef, {
         text: errorMessage,
         sender: 'bot',
-        userId: user.uid,
         timestamp: serverTimestamp(),
       });
       const { audioDataUri } = await textToSpeech({ text: errorMessage });
@@ -273,3 +270,5 @@ export function ConversationalAgent() {
     </Card>
   );
 }
+
+    
