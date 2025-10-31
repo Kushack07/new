@@ -143,7 +143,15 @@ export default function WelcomePage() {
     
     await savePreferences(finalAnswers);
     router.replace('/welcome/analyzing');
-  }
+  };
+
+  const handleNext = () => {
+    if (currentStep < questions.length - 1) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleFinish();
+    }
+  };
 
   const handleSkip = async () => {
     if (isLoading) return;
