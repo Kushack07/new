@@ -8,7 +8,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
-import { useUser, useFirestore, useCollection, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, addDocumentNonBlocking, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, serverTimestamp } from 'firebase/firestore';
 import { RaccuIconAnimated } from '../icons/misc';
 
@@ -29,6 +29,7 @@ export function ConversationalAgent() {
   const [isBotResponding, setIsBotResponding] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -36,17 +37,6 @@ export function ConversationalAgent() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const messagesQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
-    // Query the sub-collection under the specific user
-    return query(
-      collection(firestore, 'users', user.uid, 'conversations'),
-      orderBy('timestamp', 'asc')
-    );
-  }, [firestore, user]);
-
-  const { data: messages, isLoading: areMessagesLoading } = useCollection<Message>(messagesQuery);
-  
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
       scrollAreaRef.current.scrollTo({
@@ -70,51 +60,44 @@ export function ConversationalAgent() {
   const processAndRespond = async (messageText: string) => {
     if (!messageText.trim() || !firestore || !user) return;
     
-    // Reference the sub-collection
-    const messagesRef = collection(firestore, 'users', user.uid, 'conversations');
-
-    // Save user message to Firestore
-    addDocumentNonBlocking(messagesRef, {
+    const userMessage: Message = {
       text: messageText,
       sender: 'user',
-      timestamp: serverTimestamp(),
-    });
+      timestamp: new Date(),
+    };
+    setMessages(prev => [...prev, userMessage]);
 
     setIsBotResponding(true);
 
     try {
-      // Get the last 10 messages for context
-      const history = messages
-        ? messages.slice(-10).map(m => ({ text: m.text, sender: m.sender as 'user' | 'bot' }))
-        : [];
+      const history = messages.slice(-10);
 
       const { response, suggestedExercise } = await getDialogflowResponse({
         message: messageText,
         history: history,
       });
       
-      // Save bot response to the sub-collection
-      addDocumentNonBlocking(messagesRef, {
+      const botMessage: Message = {
         text: response,
         sender: 'bot',
-        timestamp: serverTimestamp(),
+        timestamp: new Date(),
         ...(suggestedExercise && { suggestedExercise }),
-      });
+      };
+      setMessages(prev => [...prev, botMessage]);
       
-      // Generate and play audio for the bot's response
       const { audioDataUri } = await textToSpeech({ text: response });
       playAudio(audioDataUri);
 
     } catch (error) {
       console.error('Dialogflow or TTS error:', error);
-      const errorMessage = "I'm having a little trouble connecting right now. Please try again in a moment.";
-      // Save error message
-      addDocumentNonBlocking(messagesRef, {
-        text: errorMessage,
+      const errorMessageText = "I'm having a little trouble connecting right now. Please try again in a moment.";
+      const errorMessage: Message = {
+        text: errorMessageText,
         sender: 'bot',
-        timestamp: serverTimestamp(),
-      });
-      const { audioDataUri } = await textToSpeech({ text: errorMessage });
+        timestamp: new Date(),
+      };
+      setMessages(prev => [...prev, errorMessage]);
+      const { audioDataUri } = await textToSpeech({ text: errorMessageText });
       playAudio(audioDataUri);
 
     } finally {
@@ -171,7 +154,7 @@ export function ConversationalAgent() {
   };
 
 
-  const isLoading = areMessagesLoading || isBotResponding || isTranscribing;
+  const isLoading = isBotResponding || isTranscribing;
 
   return (
     <Card>
@@ -187,13 +170,8 @@ export function ConversationalAgent() {
       <CardContent>
         <ScrollArea className="h-72 w-full pr-4" ref={scrollAreaRef}>
           <div className="space-y-4">
-            {areMessagesLoading && (
-              <div className="flex justify-center items-center h-full">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            )}
-            {messages && messages.map(message => (
-              <div key={message.id} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
+            {messages.map((message, index) => (
+              <div key={index} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender === 'bot' && (
                   <Avatar className="w-8 h-8 border">
                     <AvatarFallback className="bg-primary/10"><RaccuIconAnimated className="w-6 h-6 text-primary" /></AvatarFallback>
@@ -270,5 +248,3 @@ export function ConversationalAgent() {
     </Card>
   );
 }
-
-    
