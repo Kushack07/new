@@ -4,27 +4,27 @@
 
 @layer base {
   :root {
-    --background: 264 100% 98%; /* #F5F0FF - Light, desaturated purple */
-    --foreground: 222 84% 5%;
-    --card: 264 100% 100%;
-    --card-foreground: 222 84% 5%;
-    --popover: 264 100% 100%;
-    --popover-foreground: 222 84% 5%;
-    --primary: 263 100% 88%; /* #D0BFFF - Soft lavender */
-    --primary-foreground: 222 84% 5%;
-    --primary-action: 98 52% 51%; /* #76c043 - Soft Green */
+    --background: 240 10% 97%; /* #F5F7FA - Very light, cool gray */
+    --foreground: 240 10% 3.9%;
+    --card: 240 10% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 240 10% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 84% 59%; /* #6D28D9 - Vibrant purple */
+    --primary-foreground: 210 40% 98%;
+    --primary-action: 158 75% 44%; /* #22C55E - Bright Green */
     --primary-action-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 201 71% 77%; /* #A0D2EB - Muted blue */
-    --accent-foreground: 222 84% 5%;
-    --destructive: 0 84% 60%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 263 100% 88%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 84% 59%;
     --radius: 0.8rem;
     --chart-1: 220 70% 50%;
     --chart-2: 170 70% 40%;
@@ -34,27 +34,27 @@
   }
 
   .dark {
-    --background: 264 20% 8%; /* Darker purple for dark mode */
+    --background: 240 10% 3.9%;
     --foreground: 210 40% 98%;
-    --card: 264 20% 12%;
+    --card: 240 10% 3.9%;
     --card-foreground: 210 40% 98%;
-    --popover: 264 20% 8%;
+    --popover: 240 10% 3.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 263 80% 70%; /* #D0BFFF - Brighter lavender for dark mode */
-    --primary-foreground: 222 84% 5%;
-    --primary-action: 98 45% 45%;
+    --primary: 262 84% 69%;
+    --primary-foreground: 210 40% 98%;
+    --primary-action: 158 65% 54%;
     --primary-action-foreground: 210 40% 98%;
-    --secondary: 217 33% 17%;
+    --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 201 50% 60%; /* #A0D2EB - Brighter blue for dark mode */
-    --accent-foreground: 222 84% 5%;
-    --destructive: 0 63% 31%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 263 80% 70%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 262 84% 69%;
     --chart-1: 220 70% 50%;
     --chart-2: 170 70% 40%;
     --chart-3: 200 70% 45%;
@@ -77,7 +77,7 @@
 }
 
 .gradient-background {
-  background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), hsl(var(--accent) / 0.8));
+  background: linear-gradient(-45deg, hsl(var(--primary) / 0.8), hsl(220 70% 60% / 0.8));
   background-size: 400% 400%;
   animation: gradient 15s ease infinite;
 }

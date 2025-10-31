@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, Home, BookOpen, Bot, PenSquare } from 'lucide-react';
+import { Compass, Home, BookOpen, PenSquare } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
@@ -10,8 +10,6 @@ const navItems = [
   { href: '/explore', icon: Compass, label: 'Explore' },
   { href: '/my-day', icon: Home, label: 'My Day' },
   { href: '/journal', icon: PenSquare, label: 'Journal' },
-  // { href: '/my-mood', icon: BarChart, label: 'My Mood' },
-  // { href: '/ai-assistant', icon: Bot, label: 'Assistant' },
 ];
 
 export function BottomNavBar() {
@@ -22,8 +20,13 @@ export function BottomNavBar() {
     return null; // Don't show nav bar if user is not logged in or loading
   }
 
+  // Hide on onboarding pages
+  if (pathname.startsWith('/welcome')) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/80 backdrop-blur-sm md:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur-sm md:hidden">
       <div className="grid h-16 grid-cols-3">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -35,11 +38,11 @@ export function BottomNavBar() {
                 'flex flex-col items-center justify-center gap-1 text-sm font-medium transition-colors',
                 isActive
                   ? 'text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : 'text-muted-foreground hover:text-primary'
               )}
             >
               <item.icon className="h-6 w-6" />
-              <span>{item.label}</span>
+              <span className="text-xs">{item.label}</span>
             </Link>
           );
         })}
