@@ -1,3 +1,5 @@
+import { LucideIcon } from "lucide-react";
+
 export type GuidedExercise = {
   id: string;
   title: string;
@@ -103,4 +105,25 @@ export type UserPreferences = {
     meditationExperience: string[];
     contentPreference: string[];
     dailyPlan?: DailyPlanEvent[];
+}
+
+// For Journal Flow
+export type JournalEntryData = {
+  userId: string | null;
+  timestamp: any;
+  overallMood: string;
+  emotions: string[];
+  activities: string[];
+  reflectionText: string;
+}
+
+export type EmotionCategory = {
+    name: string;
+    color: string;
+    emotions: string[];
+}
+
+export type JournalActivity = {
+    name: string;
+    icon: LucideIcon;
 }

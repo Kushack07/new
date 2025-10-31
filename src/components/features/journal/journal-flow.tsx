@@ -3,16 +3,14 @@
 import { useState } from 'react';
 import { useUser, useFirestore, addDocumentNonBlocking } from '@/firebase';
 import { collection, serverTimestamp } from 'firebase/firestore';
-
-// Define the structure for the journal entry
-interface JournalEntryData {
-  userId: string | null;
-  timestamp: any; // Using 'any' for Firestore's serverTimestamp()
-  overallMood: string;
-  emotions: string[];
-  activities: string[];
-  reflectionText: string;
-}
+import { AnimatePresence } from 'framer-motion';
+import { Step1_Mood } from './step1-mood';
+import { Step2_Emotions } from './step2-emotions';
+import { Step3_Activities } from './step3-activities';
+import { Step4_Reflection } from './step4-reflection';
+import { Step5_Confirmation } from './step5-confirmation';
+import { JournalEntryData } from '@/lib/definitions';
+import { Progress } from '@/components/ui/progress';
 
 interface JournalFlowProps {
   onClose: () => void;
@@ -22,14 +20,20 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
   const { user } = useUser();
   const firestore = useFirestore();
   const [step, setStep] = useState(1);
+  const [isSaving, setIsSaving] = useState(false);
   
   // State for all collected data
   const [overallMood, setOverallMood] = useState('');
   const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
   const [selectedActivities, setSelectedActivities] = useState<string[]>([]);
   const [reflectionText, setReflectionText] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
 
+  const totalSteps = 5;
+  const progressPercentage = ((step - 1) / (totalSteps - 1)) * 100;
+
+  const handleNextStep = () => setStep(prev => Math.min(prev + 1, totalSteps));
+  const handlePrevStep = () => setStep(prev => Math.max(prev - 1, 1));
+  
   const saveFullEntry = async () => {
     if (isSaving || !firestore || !user) return;
     setIsSaving(true);
@@ -46,37 +50,70 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
     const entriesRef = collection(firestore, 'journal_entries');
     try {
       await addDocumentNonBlocking(entriesRef, entryData);
-      setStep(step + 1); // Move to confirmation step
+      handleNextStep(); // Move to confirmation step
     } catch (error) {
       console.error("Error saving journal entry: ", error);
-      // Optionally, show an error message to the user
     } finally {
-        setIsSaving(false);
+      setIsSaving(false);
     }
   };
 
   const renderStep = () => {
     switch (step) {
-      // Future steps will be added here
-      // case 1: return <Step1_Mood ... />;
-      // case 2: return <Step2_Emotions ... />;
-      // case 3: return <Step3_Activities ... />;
-      // case 4: return <Step4_Reflection ... />;
-      // case 5: return <Step5_Confirmation ... />;
-      default:
+      case 1:
         return (
-            <div className="p-4">
-                <p>Journal Flow Initialized. Current step: {step}</p>
-                <p>This component will manage the multi-step journal entry process.</p>
-                <button onClick={onClose} className="mt-4 p-2 bg-red-500 text-white rounded">Close</button>
-            </div>
+          <Step1_Mood 
+            onSelectMood={(mood) => {
+              setOverallMood(mood);
+              handleNextStep();
+            }}
+          />
         );
+      case 2:
+        return (
+          <Step2_Emotions
+            selectedEmotions={selectedEmotions}
+            setSelectedEmotions={setSelectedEmotions}
+            onContinue={handleNextStep}
+            onBack={handlePrevStep}
+          />
+        );
+      case 3:
+        return (
+          <Step3_Activities
+            selectedActivities={selectedActivities}
+            setSelectedActivities={setSelectedActivities}
+            onContinue={handleNextStep}
+            onBack={handlePrevStep}
+          />
+        );
+      case 4:
+        return (
+          <Step4_Reflection
+            reflectionText={reflectionText}
+            setReflectionText={setReflectionText}
+            onSave={saveFullEntry}
+            onBack={handlePrevStep}
+            isSaving={isSaving}
+          />
+        );
+      case 5:
+        return <Step5_Confirmation onClose={onClose} />;
+      default:
+        return null;
     }
   };
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-white">
-      {renderStep()}
+      <div className="p-4">
+        <Progress value={progressPercentage} className="w-full h-2"/>
+      </div>
+      <div className="flex-1 overflow-y-auto">
+        <AnimatePresence mode="wait">
+          {renderStep()}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
-import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion, Meditation, MusicTrack, SleepStory, Soundscape } from '@/lib/definitions';
-import { BrainCircuit, Wind, Fingerprint } from 'lucide-react';
+import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion, Meditation, MusicTrack, SleepStory, Soundscape, EmotionCategory, JournalActivity } from '@/lib/definitions';
+import { BrainCircuit, Wind, Fingerprint, Heart, Hand, Lightbulb, Pizza, Dumbbell, User, Plane, GraduationCap, Film, Briefcase, Users, Anchor, Leaf } from 'lucide-react';
 import { PlaceHolderImages } from './placeholder-images';
 
 export const guidedExercises: GuidedExercise[] = [
@@ -41,7 +41,7 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'Practice observing your thoughts and feelings without judgment.',
     Icon: BrainCircuit,
     imageId: 'mindfulness-exercise',
-    videoId: 'I-q-2533_o0',
+    videoId: 'I-q-25033_o0',
     steps: [
       'Sit comfortably and close your eyes.',
       'Focus on your breath, noticing the sensation of each inhale and exhale.',
@@ -211,4 +211,40 @@ export const raccoonEmotions: RaccoonEmotion[] = [
     imagePath: findImage('raccu-neutral'),
     backgroundColor: '#A1A1AA', // zinc-400
   },
+];
+
+export const emotionCategories: EmotionCategory[] = [
+    {
+        name: 'Positive',
+        color: 'lightgreen',
+        emotions: ['Joy', 'Hope', 'Gratitude', 'Confidence', 'Love', 'Excitement', 'Pride', 'Contentment']
+    },
+    {
+        name: 'Neutral',
+        color: 'lightorange',
+        emotions: ['Optimism', 'Surprise', 'Curiosity', 'Anticipation']
+    },
+    {
+        name: 'Negative',
+        color: 'lightred',
+        emotions: ['Rage', 'Fear', 'Anger', 'Disgust', 'Sadness', 'Anxiety', 'Shame', 'Guilt', 'Loneliness', 'Jealousy']
+    }
+];
+
+export const journalActivities: JournalActivity[] = [
+  { name: 'Sleep', icon: Dumbbell },
+  { name: 'Work', icon: Briefcase },
+  { name: 'Family', icon: Users },
+  { name: 'Friends', icon: User },
+  { name: 'Dating', icon: Heart },
+  { name: 'Travel', icon: Plane },
+  { name: 'Learning', icon: GraduationCap },
+  { name: 'Movies', icon: Film },
+  { name: 'Sport', icon: Dumbbell },
+  { name: 'Food', icon: Pizza },
+  { name: 'Hobby', icon: Lightbulb },
+  { name: 'Chores', icon: Hand },
+  { name: 'Health', icon: Heart },
+  { name: 'Spirituality', icon: Anchor },
+  { name: 'Nature', icon: Leaf },
 ];

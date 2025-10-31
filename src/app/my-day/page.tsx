@@ -26,9 +26,8 @@ export default function MyDayPage() {
                         <Button
                             onClick={() => setIsJournalFlowOpen(true)}
                             className="w-full md:w-auto text-lg"
+                            variant="action"
                             style={{
-                                backgroundColor: 'hsl(var(--primary-action))',
-                                color: 'hsl(var(--primary-action-foreground))',
                                 borderRadius: '9999px',
                                 padding: '1rem 2.5rem',
                             }}
