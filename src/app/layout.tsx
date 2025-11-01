@@ -10,12 +10,27 @@ import { initiateAnonymousSignIn } from '@/firebase/non-blocking-login';
 import { FloatingRaccu } from '@/components/features/floating-raccu';
 import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 import { BottomNavBar } from '@/components/layout/bottom-nav-bar';
+import { BackgroundMusicProvider } from '@/contexts/background-music-context';
+import { BackgroundMusicControl } from '@/components/features/background-music-control';
+import { ErrorBoundary } from '@/components/error-boundary';
+import { GoogleAnalyticsProvider } from '@/components/providers/google-analytics-provider';
+import { registerServiceWorker } from '@/lib/service-worker';
+import { usePerformance, useMemoryMonitoring } from '@/hooks/use-performance';
+import { AutoAuth } from '@/components/auth/auto-auth';
+import { FirebaseErrorBoundary } from '@/components/auth/firebase-error-boundary';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
+  
+  // Initialize performance monitoring
+  usePerformance('app_layout');
+  useMemoryMonitoring();
 
   useEffect(() => {
+    // Register service worker for offline functionality
+    registerServiceWorker();
+    
     // This effect ensures a user is always signed in, creating an anonymous
     // user if no one is logged in.
     if (!isUserLoading && !user && auth) {
@@ -62,12 +77,12 @@ export default function RootLayout({
 }>) {
 
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" className="h-full dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -76,16 +91,25 @@ export default function RootLayout({
           'font-body antialiased min-h-screen bg-background'
         )}
       >
-        <FirebaseClientProvider>
-          <AuthWrapper>
-            <div className="pb-20">
-              {children}
-            </div>
-            <FloatingRaccu />
-            <FirebaseErrorListener />
-            <BottomNavBar />
-          </AuthWrapper>
-        </FirebaseClientProvider>
+        <ErrorBoundary>
+          <FirebaseClientProvider>
+            <BackgroundMusicProvider>
+              <AuthWrapper>
+                <FirebaseErrorBoundary>
+                  <AutoAuth>
+                    <div className="pb-20">
+                      {children}
+                    </div>
+                    <FloatingRaccu />
+                    <FirebaseErrorListener />
+                    <BottomNavBar />
+                    <BackgroundMusicControl />
+                  </AutoAuth>
+                </FirebaseErrorBoundary>
+              </AuthWrapper>
+            </BackgroundMusicProvider>
+          </FirebaseClientProvider>
+        </ErrorBoundary>
         <Toaster />
         <Analytics />
       </body>

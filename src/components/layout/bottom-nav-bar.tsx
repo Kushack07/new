@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, Home, BookOpen, PenSquare, Wind } from 'lucide-react';
+import { Compass, Home, BookOpen, PenSquare, Wind, Music } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
@@ -10,6 +10,7 @@ const navItems = [
   { href: '/explore', icon: Compass, label: 'Explore' },
   { href: '/my-day', icon: Home, label: 'My Day' },
   { href: '/breath', icon: Wind, label: 'Breath' },
+  { href: '/music', icon: Music, label: 'Music' },
   { href: '/journal', icon: PenSquare, label: 'Journal' },
 ];
 
@@ -29,7 +30,7 @@ export function BottomNavBar() {
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur-sm md:hidden">
-      <div className="grid h-16 grid-cols-4">
+      <div className="grid h-16 grid-cols-5">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (

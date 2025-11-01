@@ -12,4 +12,5 @@ import '@/ai/flows/get-video-recommendations.ts';
 import '@/ai/flows/text-to-speech.ts';
 import '@/ai/flows/generate-suggestion.ts';
 import '@/ai/flows/generate-daily-plan.ts';
+import '@/ai/flows/generate-personalized-questions.ts';
 import '@/ai/flows/generate-meditation.ts';

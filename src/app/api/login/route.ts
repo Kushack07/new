@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
   const expiresIn = 60 * 60 * 24 * 5 * 1000;
 
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieStore.set('session', idToken, {
       maxAge: expiresIn,
       httpOnly: true,

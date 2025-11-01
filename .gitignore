@@ -10,6 +10,17 @@
 !.yarn/releases
 !.yarn/versions
 
+# environment variables
+.env
+.env.local
+.env*.local
+*.env
+
+# service account keys
+*-key.json
+service-account*.json
+*.key.json
+
 # testing
 /coverage
 
@@ -43,3 +54,5 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+# Local Netlify folder
+.netlify

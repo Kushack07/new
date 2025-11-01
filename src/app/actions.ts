@@ -10,7 +10,9 @@ import { getMoodForecast as getMoodForecastFlow, MoodForecastOutput } from '@/ai
 import { textToSpeech as textToSpeechFlow, TextToSpeechInput, TextToSpeechOutput } from '@/ai/flows/text-to-speech';
 import { generateSuggestion as generateSuggestionFlow, GenerateSuggestionInput, GenerateSuggestionOutput } from '@/ai/flows/generate-suggestion';
 import { generateDailyPlan as generateDailyPlanFlow, GenerateDailyPlanInput, GenerateDailyPlanOutput } from '@/ai/flows/generate-daily-plan';
+import { generatePersonalizedQuestions as generatePersonalizedQuestionsFlow, GeneratePersonalizedQuestionsInput, GeneratePersonalizedQuestionsOutput } from '@/ai/flows/generate-personalized-questions';
 import { generateMeditation as generateMeditationFlow, GenerateMeditationInput, GenerateMeditationOutput } from '@/ai/flows/generate-meditation';
+import { generatePersonalizedChatResponse, PersonalizedChatInput, PersonalizedChatOutput } from '@/ai/flows/personalized-chat-response';
 import { mockPastWeekEntries } from '@/lib/data';
 import type { JournalAnalysis } from '@/lib/definitions';
 import { getVideoRecommendations } from '@/ai/flows/get-video-recommendations';
@@ -149,8 +151,16 @@ export async function generateDailyPlan(input: GenerateDailyPlanInput): Promise<
   return await generateDailyPlanFlow(input);
 }
 
+export async function generatePersonalizedQuestions(input: GeneratePersonalizedQuestionsInput): Promise<GeneratePersonalizedQuestionsOutput> {
+  return await generatePersonalizedQuestionsFlow(input);
+}
+
 export async function generateMeditation(input: GenerateMeditationInput): Promise<GenerateMeditationOutput> {
     return await generateMeditationFlow(input);
+}
+
+export async function getPersonalizedChatResponse(input: PersonalizedChatInput): Promise<PersonalizedChatOutput> {
+    return await generatePersonalizedChatResponse(input);
 }
 
 export interface AuthFormState {

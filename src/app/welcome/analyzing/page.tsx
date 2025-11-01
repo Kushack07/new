@@ -2,77 +2,248 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useDatabase, useUser } from '@/firebase';
+import { useDatabase, useUser, useAuth } from '@/firebase';
 import { ref, get, set } from 'firebase/database';
-import { generateDailyPlan } from '@/app/actions';
+import { redisCache } from '@/lib/redis-cache';
 import type { UserPreferences } from '@/lib/definitions';
+import { getChatHistory, formatChatHistoryForAI } from '@/lib/get-chat-history';
+import { withAuth, createUserPath } from '@/lib/firebase-auth-utils';
 
 export default function AnalyzingPage() {
   const router = useRouter();
   const database = useDatabase();
+  const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const [error, setError] = useState<string | null>(null);
   const [preferences, setPreferences] = useState<UserPreferences | null>(null);
   const [isLoadingPrefs, setIsLoadingPrefs] = useState(true);
+  const [loadingTimeout, setLoadingTimeout] = useState(false);
 
   // Fetch preferences from RTDB
   useEffect(() => {
-    if (!database || !user) return;
-    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
-    get(preferencesRef).then(snapshot => {
-      if (snapshot.exists()) {
-        setPreferences(snapshot.val());
+    if (isUserLoading) return;
+    
+    const fetchPreferences = async () => {
+      try {
+        await withAuth(auth, async (authenticatedUser) => {
+          console.log('🔍 Fetching preferences for user:', authenticatedUser.uid);
+          const preferencesRef = ref(database, createUserPath(authenticatedUser, 'preferences/main'));
+          const snapshot = await get(preferencesRef);
+        
+          if (snapshot.exists()) {
+            setPreferences(snapshot.val());
+            console.log('✅ Loaded user preferences');
+          } else {
+            console.log('⚠️ No preferences found, creating defaults');
+            const defaultPreferences: UserPreferences = {
+              completedOnboarding: false,
+              goals: ['wellness'],
+              currentFeeling: ['ready'],
+              whatsOnMind: ['getting started'],
+              sleepDescription: ['normal'],
+              stressTriggers: ['general'],
+              anxiousMoments: ['sometimes'],
+              happinessObstacle: ['stress'],
+              learningPreference: ['breathing'],
+              guidancePreference: ['rest'],
+              topicsCuriosity: ['friends'],
+              practiceTime: ['caring'],
+              timeCommitment: ['health'],
+              practiceLocation: ['direct'],
+              mainMotivation: ['discussion'],
+              whatLookingFor: ['planning'],
+              progressTracking: ['visual'],
+              meditationExperience: ['achievement'],
+              contentPreference: ['meditation']
+            };
+            
+            await set(preferencesRef, defaultPreferences);
+            setPreferences(defaultPreferences);
+            console.log('✅ Created default preferences');
+          }
+        });
+      } catch (error) {
+        console.error('❌ Failed to fetch user preferences:', error);
+        setError('Failed to load your preferences. Please try again.');
+      } finally {
+        setIsLoadingPrefs(false);
       }
-      setIsLoadingPrefs(false);
-    }).catch(err => {
-      console.error("Error fetching preferences:", err);
-      setIsLoadingPrefs(false);
-    });
-  }, [database, user]);
+    };
 
+    fetchPreferences();
+  }, [auth, isUserLoading]);
+
+  // Timeout for preferences loading
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (isLoadingPrefs && !preferences) {
+        console.log('⏰ Preferences loading timed out, using fallback');
+        setLoadingTimeout(true);
+        setIsLoadingPrefs(false);
+      }
+    }, 10000);
+
+    return () => clearTimeout(timeout);
+  }, [isLoadingPrefs, preferences]);
 
   useEffect(() => {
-    // Wait until we have all the necessary data: user, database, and their preferences.
-    if (isUserLoading || isLoadingPrefs || !preferences || !user || !database) {
+    if (isUserLoading || isLoadingPrefs) {
+      return;
+    }
+
+    if (!user) {
+      console.log('❌ No user found, redirecting to login');
+      router.replace('/');
+      return;
+    }
+
+    if (!database) {
+      console.log('❌ No database connection, redirecting to home');
+      router.replace('/');
+      return;
+    }
+
+    if (!preferences && !loadingTimeout) {
+      console.log('⏳ Still waiting for preferences...');
       return;
     }
 
     const createPlanAndRedirect = async () => {
-      // If a plan already exists, don't regenerate it. Redirect immediately.
-      if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
-        router.replace('/my-plan');
-        return;
-      }
-
       try {
-        // 1. Generate the plan using the AI flow.
-        const planOutput = await generateDailyPlan(preferences);
+        const currentPreferences = preferences || {
+          completedOnboarding: false,
+          goals: ['wellness'],
+          currentFeeling: ['ready'],
+          whatsOnMind: ['getting started'],
+          sleepDescription: ['normal'],
+          stressTriggers: ['general'],
+          anxiousMoments: ['sometimes'],
+          happinessObstacle: ['stress'],
+          copingMechanisms: ['breathing'],
+          selfCareActivities: ['rest'],
+          supportSystems: ['friends'],
+          personalityTraits: ['caring'],
+          lifeAspects: ['health'],
+          communicationStyle: ['direct'],
+          conflictResolution: ['discussion'],
+          timeManagement: ['planning'],
+          learningStyle: ['visual'],
+          motivationSources: ['achievement'],
+          relaxationTechniques: ['meditation'],
+          physicalActivities: ['walking'],
+          creativePursuits: ['writing'],
+          socialPreferences: ['small groups'],
+          environmentalPreferences: ['quiet'],
+          technologyComfort: ['moderate'],
+          healthPriorities: ['mental wellness'],
+          careerAspects: ['balance'],
+          relationshipValues: ['trust'],
+          spiritualPractices: ['mindfulness'],
+          financialGoals: ['stability'],
+          travelPreferences: ['local'],
+          foodPreferences: ['healthy'],
+          entertainmentChoices: ['reading']
+        };
+
+        // Check if plan already exists
+        if ((currentPreferences as UserPreferences).dailyPlan && (currentPreferences as UserPreferences).dailyPlan!.length > 0) {
+          console.log('✅ Daily plan already exists, redirecting to plan page');
+          try {
+            await redisCache.cacheUserData(user!.uid, 'daily-plan', (currentPreferences as UserPreferences).dailyPlan!);
+          } catch (redisError) {
+            console.warn('Failed to cache existing plan:', redisError);
+          }
+          router.replace('/my-plan');
+          return;
+        }
+
+        // Fetch chat history with authentication
+        let formattedChatHistory: any = [];
+        try {
+          await withAuth(auth, async (authenticatedUser) => {
+            console.log('🔍 Fetching chat history for user:', authenticatedUser.uid);
+            const chatHistory = await getChatHistory(database, authenticatedUser.uid, 50);
+            formattedChatHistory = formatChatHistoryForAI(chatHistory);
+            console.log('✅ Chat history fetched successfully');
+          });
+        } catch (error) {
+          console.warn('⚠️ Failed to fetch chat history, proceeding without it:', error);
+          formattedChatHistory = [];
+        }
         
-        const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+        // Generate plan via API
+        console.log('🤖 Generating new daily plan with AI...');
+        const response = await fetch('/api/generate-plan', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...currentPreferences,
+            chatHistory: formattedChatHistory,
+          }),
+        });
 
-        if (planOutput?.dailyPlan) {
-          // 2. Save the plan to RTDB. We don't await this for speed.
-          set(preferencesRef, { ...preferences, dailyPlan: planOutput.dailyPlan });
+        if (!response.ok) {
+          throw new Error(`Plan generation failed: ${response.status} ${response.statusText}`);
+        }
 
-          // 3. Pass the plan data directly to the next page via URL query to bypass database latency.
+        const planOutput = await response.json();
+        console.log('📋 API Response:', { success: planOutput?.success, hasPlan: !!planOutput?.dailyPlan });
+        
+        if (planOutput?.success && planOutput?.dailyPlan) {
+          console.log('✅ Daily plan generated successfully');
+          
+          // Save to Firebase with authentication
+          try {
+            await withAuth(auth, async (authenticatedUser) => {
+              console.log('💾 Saving plan to Firebase for user:', authenticatedUser.uid);
+              const preferencesRef = ref(database, createUserPath(authenticatedUser, 'preferences/main'));
+              await set(preferencesRef, { ...currentPreferences, dailyPlan: planOutput.dailyPlan });
+              console.log('✅ Successfully saved plan to Firebase');
+            });
+          } catch (firebaseError) {
+            console.error('❌ Firebase save failed:', firebaseError);
+            console.log('⚠️ Continuing without Firebase save...');
+          }
+
+          // Cache in Redis with authentication
+          try {
+            await withAuth(auth, async (authenticatedUser) => {
+              await redisCache.cacheUserData(authenticatedUser.uid, 'daily-plan', planOutput.dailyPlan);
+              console.log('✅ Cached daily plan in Redis');
+            });
+          } catch (redisError) {
+            console.warn('Failed to cache new plan:', redisError);
+          }
+
+          // Redirect with plan data
           const planQueryParam = encodeURIComponent(JSON.stringify(planOutput.dailyPlan));
+          console.log('🚀 Redirecting to plan page');
           router.replace(`/my-plan?plan=${planQueryParam}`);
 
         } else {
-            throw new Error("AI failed to generate a valid plan.");
+          const errorMsg = planOutput?.error || "AI failed to generate a valid plan.";
+          throw new Error(errorMsg);
         }
 
-      } catch (err) {
-        console.error("Failed to generate or save the daily plan:", err);
+      } catch (err: any) {
+        console.error("❌ Failed to generate or save the daily plan:", err);
+        console.error("❌ Error details:", {
+          message: err.message,
+          stack: err.stack,
+          user: user?.uid,
+          hasDatabase: !!database,
+          hasPreferences: !!preferences
+        });
         setError("Sorry, we couldn't create your plan right now. Please try again later.");
-        // Optional: Redirect the user back to a safe page after showing the error.
         setTimeout(() => router.replace('/welcome'), 5000);
       }
     };
 
     createPlanAndRedirect();
 
-  }, [preferences, isUserLoading, isLoadingPrefs, user, database, router]);
+  }, [preferences, isUserLoading, isLoadingPrefs, user, database, router, loadingTimeout, auth]);
   
   if (error) {
     return (

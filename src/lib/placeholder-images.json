@@ -2,39 +2,39 @@
   "placeholderImages": [
     {
       "id": "breathing-exercise",
-      "description": "A person meditating peacefully outdoors by a lake.",
-      "imageUrl": "https://images.unsplash.com/photo-1536007164800-b7f11331f35c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8bWVkaXRhdGlvbiUyMG5hdHVyZXxlbnwwfHx8fDE3NjE0ODc2ODV8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "meditation nature"
+      "description": "Person practicing breathing exercises in a serene natural setting for mental wellness.",
+      "imageUrl": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "breathing meditation wellness"
     },
     {
       "id": "grounding-exercise",
-      "description": "A close-up of a hand gently touching a dewy leaf.",
-      "imageUrl": "https://images.unsplash.com/photo-1484538441406-ea31a113806f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxoYW5kJTIwbmF0dXJlfGVufDB8fHx8MTc2MTU3NTA0OXww&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "hand nature"
+      "description": "Mindful grounding exercise showing connection with nature for mental wellness.",
+      "imageUrl": "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "grounding mindfulness nature wellness"
     },
     {
       "id": "mindfulness-exercise",
-      "description": "Stacked stones on a beach at sunset.",
-      "imageUrl": "https://images.unsplash.com/photo-1532009877282-3340270e0529?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx6ZW4lMjBzdG9uZXN8ZW58MHx8fHwxNzYxNTc1MDQ5fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "zen stones"
+      "description": "Peaceful mindfulness practice in a natural serene environment promoting mental wellness.",
+      "imageUrl": "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "mindfulness meditation wellness nature"
     },
     {
       "id": "therapist-photo",
-      "description": "A friendly and professional-looking therapist.",
-      "imageUrl": "https://images.unsplash.com/photo-1612523138351-4643808db8f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxkb2N0b3IlMjBwcm9mZXNzaW9uYWx8ZW58MHx8fHwxNzYxNDk4NzEwfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "therapist professional"
+      "description": "A compassionate mental health professional in a welcoming therapy environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "therapist mental health professional"
     },
     {
       "id": "about-sentiheal",
-      "description": "A person looking out over a calm body of water, symbolizing peace and reflection.",
-      "imageUrl": "https://images.unsplash.com/photo-1604881991720-f91add269bed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtZW50YWwlMjBoZWFsdGh8ZW58MHx8fHwxNzYxNTgzNTU5fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "mental health"
+      "description": "A peaceful scene of someone meditating in nature, symbolizing mental wellness and inner peace.",
+      "imageUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "meditation mental wellness peace"
     },
     {
       "id": "hero-background-calm",
-      "description": "Abstract generative art of calm, flowing green and teal waves.",
-      "imageUrl": "https://images.unsplash.com/photo-1579546929662-7112e75fdcfb?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      "imageHint": "calm background"
+      "description": "Peaceful meditation scene with soft natural lighting and calming environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=2070&auto=format&fit=crop&q=80",
+      "imageHint": "meditation wellness calm"
     },
     {
       "id": "blog-mindfulness",
@@ -183,8 +183,62 @@
     {
       "id": "google-calendar-ui",
       "description": "UI mockup showing Google Calendar integration",
-      "imageUrl": "https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/google-calendar-mockup.png",
+      "imageUrl": "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=1080&auto=format&fit=crop&q=80",
       "imageHint": "calendar integration"
+    },
+    {
+      "id": "seamless-integration",
+      "description": "Person using smartphone with calendar and wellness apps in a modern workspace",
+      "imageUrl": "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "seamless integration technology wellness"
+    },
+    {
+      "id": "proactive-wellness",
+      "description": "AI-powered wellness insights displayed on a modern device with nature background",
+      "imageUrl": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "proactive AI wellness insights"
+    },
+    {
+      "id": "mindful-technology",
+      "description": "Person meditating with technology devices showing wellness apps in harmony",
+      "imageUrl": "https://images.unsplash.com/photo-1573164713714-d95e436ab8d6?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "mindful technology balance"
+    },
+    {
+      "id": "wellness-dashboard",
+      "description": "Clean, modern wellness dashboard interface with calming colors",
+      "imageUrl": "https://images.unsplash.com/photo-1551650975-87deedd944c3?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "wellness dashboard interface"
+    },
+    {
+      "id": "nature-therapy",
+      "description": "Peaceful forest scene with sunlight filtering through trees, perfect for therapy content",
+      "imageUrl": "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "nature therapy forest sunlight"
+    },
+    {
+      "id": "meditation-space",
+      "description": "Minimalist meditation corner with cushions and plants in natural light",
+      "imageUrl": "https://images.unsplash.com/photo-1545389336-cf090694435e?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "meditation space minimalist"
+    },
+    {
+      "id": "breathing-nature",
+      "description": "Person doing breathing exercises by a calm lake with mountains in background",
+      "imageUrl": "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "breathing exercises nature lake"
+    },
+    {
+      "id": "wellness-journey",
+      "description": "Winding path through beautiful landscape symbolizing wellness journey",
+      "imageUrl": "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "wellness journey path landscape"
+    },
+    {
+      "id": "digital-wellness",
+      "description": "Modern tablet displaying wellness content in a serene natural setting",
+      "imageUrl": "https://images.unsplash.com/photo-1434626881859-194d67b2b86f?w=1080&auto=format&fit=crop&q=80",
+      "imageHint": "digital wellness technology nature"
     }
   ]
 }

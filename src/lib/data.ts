@@ -1,6 +1,7 @@
 import type { GuidedExercise, VideoRecommendation, BlogPost, RaccoonEmotion, Meditation, MusicTrack, SleepStory, Soundscape, EmotionCategory, JournalActivity } from '@/lib/definitions';
 import { BrainCircuit, Wind, Fingerprint, Heart, Hand, Lightbulb, Pizza, Dumbbell, User, Plane, GraduationCap, Film, Briefcase, Users, Anchor, Leaf } from 'lucide-react';
 import { PlaceHolderImages } from './placeholder-images';
+import { sanitizeVideoId } from './youtube-utils';
 
 export const guidedExercises: GuidedExercise[] = [
   {
@@ -53,18 +54,18 @@ export const guidedExercises: GuidedExercise[] = [
 ];
 
 export const allMeditations: Meditation[] = [
-  { id: 'med-anxiety-1', title: 'Letting Go of Anxiety', duration: '10 min', category: 'Anxiety', videoId: '4pLUleLdw20', imageId: 'meditation-anxiety-1', description: 'A guided session to release anxious thoughts and find a sense of peace.' },
-  { id: 'med-anxiety-2', title: 'Calm in the Storm', duration: '15 min', category: 'Anxiety', videoId: 'O-6f5wQXSu8', imageId: 'meditation-anxiety-2', description: 'Navigate difficult emotions with this grounding meditation for stressful moments.' },
-  { id: 'med-sleep-1', title: 'Deep Sleep Relaxation', duration: '20 min', category: 'Sleep', videoId: 'i_t_g2K23aI', imageId: 'meditation-sleep-1', description: 'A soothing meditation to help you relax your body and mind for a restful night.' },
-  { id: 'med-sleep-2', title: 'Wind Down for Sleep', duration: '12 min', category: 'Sleep', videoId: '2K4T9222y3E', imageId: 'meditation-sleep-2', description: 'Prepare for sleep by letting go of the day with this gentle guided practice.' },
-  { id: 'med-focus-1', title: 'Mindful Focus', duration: '5 min', category: 'Focus', videoId: 'z6X5oEig1wA', imageId: 'meditation-focus-1', description: 'Sharpen your concentration and bring clarity to your mind with this short focus meditation.' },
-  { id: 'med-focus-2', title: 'Clarity and Intention', duration: '15 min', category: 'Focus', videoId: 'ZToicYcHIOU', imageId: 'meditation-focus-2', description: 'Set a clear intention for your day and cultivate a focused mindset.' },
+  { id: 'med-anxiety-1', title: 'Letting Go of Anxiety', duration: '10 min', category: 'Anxiety', videoId: sanitizeVideoId('4pLUleLdw20', 'meditation'), imageId: 'meditation-anxiety-1', description: 'A guided session to release anxious thoughts and find a sense of peace.' },
+  { id: 'med-anxiety-2', title: 'Calm in the Storm', duration: '15 min', category: 'Anxiety', videoId: sanitizeVideoId('O-6f5wQXSu8', 'meditation'), imageId: 'meditation-anxiety-2', description: 'Navigate difficult emotions with this grounding meditation for stressful moments.' },
+  { id: 'med-sleep-1', title: 'Deep Sleep Relaxation', duration: '20 min', category: 'Sleep', videoId: sanitizeVideoId('i_t_g2K23aI', 'meditation'), imageId: 'meditation-sleep-1', description: 'A soothing meditation to help you relax your body and mind for a restful night.' },
+  { id: 'med-sleep-2', title: 'Wind Down for Sleep', duration: '12 min', category: 'Sleep', videoId: sanitizeVideoId('2K4T9222y3E', 'meditation'), imageId: 'meditation-sleep-2', description: 'Prepare for sleep by letting go of the day with this gentle guided practice.' },
+  { id: 'med-focus-1', title: 'Mindful Focus', duration: '5 min', category: 'Focus', videoId: sanitizeVideoId('z6X5oEig1wA', 'meditation'), imageId: 'meditation-focus-1', description: 'Sharpen your concentration and bring clarity to your mind with this short focus meditation.' },
+  { id: 'med-focus-2', title: 'Clarity and Intention', duration: '15 min', category: 'Focus', videoId: sanitizeVideoId('ZToicYcHIOU', 'meditation'), imageId: 'meditation-focus-2', description: 'Set a clear intention for your day and cultivate a focused mindset.' },
 ];
 
 export const musicTracks: MusicTrack[] = [
-    { id: 'music-1', title: 'Peaceful Piano', artist: 'SentiHeal Studios', imageId: 'music-piano', videoId: 'XULUBg_ZCkM' },
-    { id: 'music-2', title: 'Ambient Flow', artist: 'SentiHeal Studios', imageId: 'music-ambient', videoId: 'cali_Kp4z4U' },
-    { id: 'music-3', title: 'Lo-fi Focus Beats', artist: 'SentiHeal Studios', imageId: 'music-lofi', videoId: '5qap5aO4i9A' },
+    { id: 'music-1', title: 'Peaceful Piano', artist: 'SentiHeal Studios', imageId: 'music-piano', videoId: sanitizeVideoId('XULUBg_ZCkM', 'music') },
+    { id: 'music-2', title: 'Ambient Flow', artist: 'SentiHeal Studios', imageId: 'music-ambient', videoId: sanitizeVideoId('cali_Kp4z4U', 'music') },
+    { id: 'music-3', title: 'Lo-fi Focus Beats', artist: 'SentiHeal Studios', imageId: 'music-lofi', videoId: sanitizeVideoId('5qap5aO4i9A', 'music') },
 ];
 
 export const sleepStories: SleepStory[] = [
@@ -106,7 +107,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'A guided meditation to help you find calm and clarity.',
     link: 'https://www.youtube.com/watch?v=z6X5oEig1wA',
     reason: 'Since you mentioned feeling overwhelmed, this short meditation could help.',
-    videoId: 'z6X5oEig1wA',
+    videoId: sanitizeVideoId('z6X5oEig1wA', 'recommendation'),
     tags: ['stress', 'anxiety', 'overwhelmed', 'meditation'],
   },
   {
@@ -115,7 +116,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'Learn practical strategies to bounce back from adversity.',
     link: 'https://www.youtube.com/watch?v=1o2nGAg2v_M',
     reason: 'To help you build strength for when things feel tough.',
-    videoId: '1o2nGAg2v_M',
+    videoId: sanitizeVideoId('1o2nGAg2v_M', 'recommendation'),
     tags: ['sadness', 'criticism', 'resilience', 'strength'],
   },
    {
@@ -124,7 +125,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'Discover how changing your mindset can help you face challenges with optimism.',
     link: 'https://www.youtube.com/watch?v=75GFzikmRY0',
     reason: 'To build on your recent feelings of hope and optimism for the future.',
-    videoId: '75GFzikmRY0',
+    videoId: sanitizeVideoId('75GFzikmRY0', 'recommendation'),
     tags: ['optimism', 'hope', 'growth mindset', 'motivation'],
   },
   {
@@ -133,7 +134,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'Psychologist Guy Winch on the importance of emotional hygiene.',
     link: 'https://www.youtube.com/watch?v=gIOf3MZuL0U',
     reason: 'To learn how to manage and treat psychological injuries.',
-    videoId: 'gIOf3MZuL0U',
+    videoId: sanitizeVideoId('gIOf3MZuL0U', 'recommendation'),
     tags: ['resilience', 'mental health', 'psychology'],
   },
   {
@@ -142,7 +143,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'A short, guided meditation to cultivate self-love and acceptance.',
     link: 'https://www.youtube.com/watch?v=Te8DnpcA4-A',
     reason: 'To help you cultivate a sense of self-worth and inner peace.',
-    videoId: 'Te8DnpcA4-A',
+    videoId: sanitizeVideoId('Te8DnpcA4-A', 'recommendation'),
     tags: ['self-love', 'sadness', 'anxiety', 'meditation'],
   },
   {
@@ -151,7 +152,7 @@ export const allRecommendations: VideoRecommendation[] = [
     description: 'A video explaining the cycle of overthinking and how to break it.',
     link: 'https://www.youtube.com/watch?v=-GXfLY4-d8w',
     reason: 'To help you break free from rumination and find mental clarity.',
-    videoId: '-GXfLY4-d8w',
+    videoId: sanitizeVideoId('-GXfLY4-d8w', 'recommendation'),
     tags: ['anxiety', 'overwhelmed', 'stress', 'overthinking'],
   },
 ];

@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/card';
 import { UserCheck, Youtube } from 'lucide-react';
 import { allRecommendations } from '@/lib/data';
+import { getSafeYouTubeThumbnail } from '@/lib/youtube-utils';
 import Image from 'next/image';
 import type { VideoRecommendation } from '@/lib/definitions';
 
@@ -47,11 +48,16 @@ export function PersonalizedRecommendations({ recommendations }: PersonalizedRec
                   {rec.videoId && (
                     <>
                       <Image
-                        src={`https://img.youtube.com/vi/${rec.videoId}/mqdefault.jpg`}
+                        src={getSafeYouTubeThumbnail(rec.videoId)}
                         alt={rec.title}
                         width={168}
                         height={94}
                         className="object-cover w-full h-full"
+                        onError={(e) => {
+                          // Fallback to a default image if YouTube thumbnail fails
+                          const target = e.target as HTMLImageElement;
+                          target.src = getSafeYouTubeThumbnail('z6X5oEig1wA'); // Default working video
+                        }}
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
                         <Youtube className="w-8 h-8 text-white" />

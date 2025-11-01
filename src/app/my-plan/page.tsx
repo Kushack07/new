@@ -1,18 +1,20 @@
 'use client';
 
-import { useDatabase, useUser } from '@/firebase';
+import { useDatabase, useUser, useAuth } from '@/firebase';
 import { ref, get } from 'firebase/database';
 import { Loader2 } from 'lucide-react';
 import { AppHeader } from '@/components/layout/app-header';
 import type { UserPreferences, DailyPlanEvent } from '@/lib/definitions';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { PlanDisplay } from '@/components/features/my-plan/plan-display';
+import { withAuth, createUserPath } from '@/lib/firebase-auth-utils';
 
-export default function MyPlanPage() {
+function MyPlanPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const database = useDatabase();
+  const auth = useAuth();
   const { user, isUserLoading } = useUser();
 
   const [plan, setPlan] = useState<DailyPlanEvent[] | null>(null);
@@ -39,28 +41,35 @@ export default function MyPlanPage() {
 
   // Fallback to RTDB if no URL plan is found. This is for return visits.
   useEffect(() => {
-    if (urlPlanParam || !database || !user) return; // Don't fetch if we got it from URL
+    if (urlPlanParam || isUserLoading) return; // Don't fetch if we got it from URL
 
-    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
-    get(preferencesRef).then(snapshot => {
-        if (snapshot.exists()) {
+    const fetchPlan = async () => {
+      try {
+        await withAuth(auth, async (authenticatedUser) => {
+          const preferencesRef = ref(database, createUserPath(authenticatedUser, 'preferences/main'));
+          const snapshot = await get(preferencesRef);
+          
+          if (snapshot.exists()) {
             const preferences = snapshot.val() as UserPreferences;
-             if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
-                setPlan(preferences.dailyPlan);
+            if (preferences?.dailyPlan && preferences.dailyPlan.length > 0) {
+              setPlan(preferences.dailyPlan);
             } else {
-                router.replace('/welcome');
+              router.replace('/welcome');
             }
-        } else {
+          } else {
             router.replace('/welcome');
-        }
-        setIsLoading(false);
-    }).catch(err => {
+          }
+        });
+      } catch (err) {
         console.error("Error fetching plan from RTDB", err);
-        setIsLoading(false);
         router.replace('/welcome');
-    });
+      } finally {
+        setIsLoading(false);
+      }
+    };
 
-  }, [database, user, urlPlanParam, router]);
+    fetchPlan();
+  }, [auth, isUserLoading, urlPlanParam, router]);
 
 
   if (isLoading || isUserLoading) {
@@ -91,5 +100,20 @@ export default function MyPlanPage() {
       <AppHeader />
       <PlanDisplay plan={plan} />
     </div>
+  );
+}
+
+export default function MyPlanPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex flex-col min-h-screen bg-background">
+        <AppHeader />
+        <main className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-10 h-10 animate-spin" />
+        </main>
+      </div>
+    }>
+      <MyPlanPageContent />
+    </Suspense>
   );
 }

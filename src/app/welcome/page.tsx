@@ -1,14 +1,17 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Check, Loader2 } from 'lucide-react';
+import { Check, Loader2, ArrowRight, X } from 'lucide-react';
 import { useDatabase, useUser } from '@/firebase';
 import { ref, set } from 'firebase/database';
+import { getChatHistory, formatChatHistoryForAI } from '@/lib/get-chat-history';
+import { generatePersonalizedQuestions } from '@/app/actions';
 
-const questions = [
+// Default questions fallback
+const defaultQuestions = [
   {
     key: 'goals',
     question: 'What are your main goals?',
@@ -127,6 +130,62 @@ export default function WelcomePage() {
   const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
   const [isLoading, setIsLoading] = useState(false);
+  const [questions, setQuestions] = useState(defaultQuestions);
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(true);
+  const [personalizedInsights, setPersonalizedInsights] = useState<string | null>(null);
+
+  // Fetch chat history and generate personalized questions on mount
+  useEffect(() => {
+    const loadPersonalizedQuestions = async () => {
+      if (!database || !user) {
+        setIsLoadingQuestions(false);
+        return;
+      }
+
+      try {
+        // Fetch chat history
+        const chatHistory = await getChatHistory(database, user.uid, 50);
+        
+        // If user has chat history, generate personalized questions
+        if (chatHistory.length > 0) {
+          const formattedChatHistory = formatChatHistoryForAI(chatHistory);
+          
+          try {
+            const { questions: personalizedQuestions, insights } = await generatePersonalizedQuestions({
+              chatHistory: formattedChatHistory,
+            });
+
+            if (personalizedQuestions && personalizedQuestions.length > 0) {
+              // Merge personalized questions with default questions (personalized first)
+              const mergedQuestions = [
+                ...personalizedQuestions.map(q => ({
+                  key: q.key,
+                  question: q.question,
+                  options: q.options,
+                  type: q.type as 'single' | 'multiple',
+                })),
+                // Keep some essential default questions
+                ...defaultQuestions.slice(5), // Keep last few default questions
+              ];
+              setQuestions(mergedQuestions);
+              if (insights) {
+                setPersonalizedInsights(insights);
+              }
+            }
+          } catch (error) {
+            console.error('Error generating personalized questions:', error);
+            // Fall back to default questions
+          }
+        }
+      } catch (error) {
+        console.error('Error loading chat history:', error);
+      } finally {
+        setIsLoadingQuestions(false);
+      }
+    };
+
+    loadPersonalizedQuestions();
+  }, [database, user]);
 
   const handleSelect = (key: string, option: string, type: 'single' | 'multiple' = 'multiple') => {
     setAnswers(prev => {
@@ -145,26 +204,51 @@ export default function WelcomePage() {
 
   const savePreferences = async (preferencesToSave: any) => {
     if (!user || !database) return Promise.resolve();
-    const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
-    return set(preferencesRef, preferencesToSave);
+    try {
+      const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
+      await set(preferencesRef, preferencesToSave);
+    } catch (error: any) {
+      // Handle permission errors gracefully
+      if (error?.code === 'PERMISSION_DENIED' || error?.message?.includes('Permission denied')) {
+        console.warn('Database permission denied - continuing without saving preferences');
+        return Promise.resolve();
+      }
+      // Re-throw other errors
+      throw error;
+    }
   };
   
   const handleFinish = async () => {
     setIsLoading(true);
-    const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
-    questions.forEach(q => {
-      if (!finalAnswers[q.key]) {
-        finalAnswers[q.key] = [];
+    try {
+      const finalAnswers: Record<string, any> = { ...answers, completedOnboarding: true };
+      questions.forEach(q => {
+        if (!finalAnswers[q.key]) {
+          finalAnswers[q.key] = [];
+        }
+      });
+      
+      if (!user || !database) {
+        router.push('/my-day');
+        return;
       }
-    });
-    
-    if (!user || !database) {
-      router.replace('/');
-      return;
-    };
-    
-    await savePreferences(finalAnswers);
-    router.replace('/welcome/analyzing');
+      
+      // Try to save preferences, but continue even if it fails
+      try {
+        await savePreferences(finalAnswers);
+      } catch (error) {
+        console.error('Error saving preferences:', error);
+        // Continue to analyzing page even if save fails
+      }
+      
+      router.push('/welcome/analyzing');
+    } catch (error) {
+      console.error('Error in handleFinish:', error);
+      // Still redirect even on error
+      router.push('/my-day');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleNext = () => {
@@ -178,65 +262,202 @@ export default function WelcomePage() {
   const handleSkip = async () => {
     if (isLoading) return;
     setIsLoading(true);
-    await savePreferences({ completedOnboarding: true });
-    // Redirect to the main dashboard, bypassing the complex logic on the homepage.
-    router.replace('/my-day');
+    try {
+      // Try to save preferences with timeout, but don't block navigation
+      const savePromise = savePreferences({ completedOnboarding: true }).catch(err => {
+        // Silently handle permission errors
+        if (err?.code === 'PERMISSION_DENIED' || err?.message?.includes('Permission denied')) {
+          console.warn('Permission denied - continuing without saving');
+        }
+      });
+      const timeoutPromise = new Promise((resolve) => setTimeout(resolve, 2000));
+      
+      // Don't wait for save to complete - proceed with navigation
+      Promise.race([savePromise, timeoutPromise]).catch(() => {});
+      
+      // Navigate immediately
+      router.push('/my-day');
+    } catch (error: any) {
+      console.error('Error in handleSkip:', error);
+      // Always redirect even on error
+      router.push('/my-day');
+    } finally {
+      // Reset loading after a short delay to allow navigation
+      setTimeout(() => setIsLoading(false), 500);
+    }
   }
 
+  const progress = questions.length > 0 ? ((currentStep + 1) / questions.length) * 100 : 0;
+  const hasSelection = questions[currentStep] && answers[questions[currentStep]?.key] && answers[questions[currentStep].key].length > 0;
+
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-center gradient-background text-white p-4">
-        <audio 
-            src={'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3'} 
-            loop 
-            autoPlay 
-            playsInline
-            className="hidden" 
-        />
-      <div className="relative z-10 w-full max-w-2xl text-center">
-        <Button
-            variant="ghost"
-            className="absolute top-0 right-0 text-white/50 hover:text-white hover:bg-white/10 transition-colors"
-            onClick={handleSkip}
-            disabled={isLoading}
-        >
-            Skip
-        </Button>
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden">
+      {/* Ambient Background with animated gradients */}
+      <div className="absolute inset-0 gradient-background-calm opacity-90"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 via-teal-500/20 to-green-500/20 animate-pulse"></div>
+      
+      {/* Floating ambient particles */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-20 left-20 w-72 h-72 bg-white/10 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-40 right-32 w-96 h-96 bg-teal-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-blue-400/15 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+      </div>
 
-        <div className="mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">{questions[currentStep].question}</h1>
-          <p className="text-white/70">{questions[currentStep].type === 'multiple' ? 'You can select more than one option.' : 'Please select one option.'}</p>
+      {/* Ambient audio */}
+      <audio 
+        src={'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3'} 
+        loop 
+        autoPlay 
+        playsInline
+        className="hidden" 
+      />
+
+      {/* Progress indicator at top */}
+      <div className="absolute top-4 left-0 right-0 px-4 z-20">
+        <div className="max-w-md mx-auto">
+          <div className="flex items-center justify-between mb-2 text-white/80 text-sm">
+            <span>Question {currentStep + 1} of {questions.length}</span>
+            <span>{Math.round(progress)}%</span>
+          </div>
+          <div className="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+            <div 
+              className="h-full bg-white rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-12">
-          {questions[currentStep].options.map(option => {
+      {/* Skip button */}
+      <Button
+        variant="ghost"
+        className="absolute top-4 right-4 z-20 text-white/70 hover:text-white hover:bg-white/20 transition-all rounded-full px-4"
+        onClick={handleSkip}
+        disabled={isLoading}
+      >
+        {isLoading ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          <>
+            <X className="w-4 h-4 mr-2" />
+            Skip
+          </>
+        )}
+      </Button>
+
+      {/* Main content */}
+      <div className="relative z-10 w-full max-w-3xl px-4 pb-32 md:pb-40">
+        {isLoadingQuestions ? (
+          <div className="text-center space-y-4">
+            <Loader2 className="w-8 h-8 animate-spin mx-auto text-white" />
+            <p className="text-white/80 text-lg">Getting to know you better...</p>
+          </div>
+        ) : (
+          <>
+            {personalizedInsights && currentStep === 0 && (
+              <div className="mb-6 p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
+                <p className="text-white/90 text-sm italic">✨ Based on our conversations: {personalizedInsights}</p>
+              </div>
+            )}
+            <div className="mb-8">
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4 text-white drop-shadow-lg">
+                {questions[currentStep]?.question || 'Loading...'}
+              </h1>
+              <p className="text-white/80 text-lg md:text-xl">
+                {questions[currentStep]?.type === 'multiple' 
+                  ? 'You can select one or more options' 
+                  : 'Please select one option'}
+              </p>
+            </div>
+          </>
+        )}
+
+        {/* Options grid */}
+        {!isLoadingQuestions && questions[currentStep] && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            {questions[currentStep].options.map((option, index) => {
             const isSelected = answers[questions[currentStep].key]?.includes(option);
             return (
               <button
                 key={option}
                 onClick={() => handleSelect(questions[currentStep].key, option, questions[currentStep].type)}
                 className={cn(
-                  'w-full p-6 rounded-full border-2 transition-all duration-300 text-lg',
+                  'group relative w-full p-6 rounded-2xl border-2 transition-all duration-300 text-left',
+                  'hover:scale-105 hover:shadow-2xl',
                   isSelected
-                    ? 'bg-white/20 border-white font-semibold'
-                    : 'bg-white/10 border-transparent hover:bg-white/20'
+                    ? 'bg-white/30 border-white backdrop-blur-md shadow-lg scale-105'
+                    : 'bg-white/10 border-white/30 backdrop-blur-sm hover:bg-white/20'
                 )}
+                style={{ animationDelay: `${index * 50}ms` }}
               >
-                <span className="flex items-center justify-center gap-3">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-lg md:text-xl font-medium text-white flex-1">
                     {option}
-                    {isSelected && <Check className="w-6 h-6" />}
-                </span>
+                  </span>
+                  {isSelected && (
+                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-white flex items-center justify-center">
+                      <Check className="w-5 h-5 text-primary" />
+                    </div>
+                  )}
+                </div>
+                {isSelected && (
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/20 to-transparent pointer-events-none"></div>
+                )}
               </button>
             );
           })}
+          </div>
+        )}
+      </div>
+
+      {/* Fixed bottom navigation with glassmorphism */}
+      <div className="fixed bottom-0 left-0 right-0 z-20 p-4 md:p-6 bg-gradient-to-t from-black/40 via-black/20 to-transparent backdrop-blur-md">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-center gap-4">
+            {/* Previous button (if not first step) */}
+            {currentStep > 0 && (
+              <Button
+                variant="outline"
+                onClick={() => setCurrentStep(currentStep - 1)}
+                className="rounded-full px-6 py-6 glass-card text-white border-white/30 hover:bg-white/20 backdrop-blur-md flex-1 transition-all hover:scale-105"
+                disabled={isLoading}
+              >
+                ← Previous
+              </Button>
+            )}
+            
+            {/* Next/Finish button - Always visible and prominent */}
+            <Button
+              onClick={handleNext}
+              disabled={!hasSelection || isLoading || isLoadingQuestions || questions.length === 0}
+              className={cn(
+                "rounded-full px-8 py-6 text-lg md:text-xl font-bold transition-all duration-300 flex items-center justify-center gap-2",
+                hasSelection && !isLoading && !isLoadingQuestions && questions.length > 0
+                  ? "bg-white text-primary hover:bg-white/90 hover:scale-105 shadow-2xl"
+                  : "bg-white/30 text-white/50 cursor-not-allowed"
+              )}
+              style={{ flex: currentStep > 0 ? '1' : '100%', minWidth: '140px' }}
+            >
+              {isLoading || isLoadingQuestions ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <>
+                  <span>{questions.length > 0 && currentStep === questions.length - 1 ? 'Finish' : 'Next'}</span>
+                  {questions.length > 0 && currentStep < questions.length - 1 && hasSelection && (
+                    <ArrowRight className="w-5 h-5 animate-pulse" />
+                  )}
+                </>
+              )}
+            </Button>
+          </div>
+          
+          {/* Helpful hint when no selection */}
+          {!hasSelection && !isLoading && !isLoadingQuestions && questions.length > 0 && (
+            <p className="text-white/60 text-sm text-center mt-3 animate-pulse">
+              Select an option to continue
+            </p>
+          )}
         </div>
-        
-        <Button
-          onClick={handleNext}
-          className="w-1/2 h-14 rounded-full bg-white text-primary-action text-xl font-bold hover:bg-white/90"
-          disabled={(!answers[questions[currentStep].key] || answers[questions[currentStep].key]?.length === 0) || isLoading}
-        >
-          {isLoading ? <Loader2 className="animate-spin" /> : (currentStep === questions.length - 1 ? 'Finish' : 'Next')}
-        </Button>
       </div>
     </div>
   );

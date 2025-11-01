@@ -11,6 +11,9 @@ import { useDatabase, useUser } from '@/firebase';
 import { ref, get } from 'firebase/database';
 import type { UserPreferences } from '@/lib/definitions';
 import { LiveRaccoon } from '@/components/features/live-raccoon';
+import { TimeBasedDashboard } from '@/components/features/time-based-dashboard';
+import { WhatsNewBanner } from '@/components/features/whats-new-banner';
+import { NotificationBar } from '@/components/features/notification-bar';
 
 const JournalFlow = lazy(() => import('@/components/features/journal/journal-flow').then(module => ({ default: module.JournalFlow })));
 
@@ -99,6 +102,10 @@ export default function MyDayPage() {
 
                     <LiveRaccoon />
 
+                    <WhatsNewBanner />
+
+                    <TimeBasedDashboard />
+
                     <Card className="shadow-md">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -119,6 +126,7 @@ export default function MyDayPage() {
 
                 </div>
             </main>
+            <NotificationBar />
         </div>
     );
 }

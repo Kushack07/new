@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { Logo } from '@/components/icons/logo';
 import { useAuth, useUser, useDatabase, useMemoFirebase } from '@/firebase';
+import { redisCache } from '@/lib/redis-cache';
+import { withAuth, createUserPath } from '@/lib/firebase-auth-utils';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
@@ -18,7 +20,7 @@ import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
 import { useToast } from '@/hooks/use-toast';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { ref, onValue } from 'firebase/database';
+import { ref, onValue, get } from 'firebase/database';
 import type { UserPreferences } from '@/lib/definitions';
 import { useEffect, useState } from 'react';
 
@@ -108,21 +110,44 @@ const NavLinks = () => {
 
 function StreakDisplay() {
     const database = useDatabase();
-    const { user } = useUser();
+    const auth = useAuth();
+    const { user, isUserLoading } = useUser();
     const [preferences, setPreferences] = useState<UserPreferences | null>(null);
 
     useEffect(() => {
-        if (!database || !user) return;
+        if (isUserLoading) return;
 
-        const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
-        const unsubscribe = onValue(preferencesRef, (snapshot) => {
-            if (snapshot.exists()) {
-                setPreferences(snapshot.val());
+        const loadStreak = async () => {
+            try {
+                await withAuth(auth, async (authenticatedUser) => {
+                    // Try Redis cache first
+                    const cachedStreak = await redisCache.getCachedMoodStreak(authenticatedUser.uid);
+                    if (cachedStreak !== null) {
+                        setPreferences({ currentStreak: cachedStreak } as UserPreferences);
+                        console.log('✅ Using cached mood streak:', cachedStreak);
+                        return;
+                    }
+
+                    // Fallback to Firebase with proper authentication
+                    const preferencesRef = ref(database, createUserPath(authenticatedUser, 'preferences/main'));
+                    const snapshot = await get(preferencesRef);
+                    if (snapshot.exists()) {
+                        const prefs = snapshot.val();
+                        setPreferences(prefs);
+                        // Cache the streak
+                        if (prefs.currentStreak) {
+                            await redisCache.cacheMoodStreak(authenticatedUser.uid, prefs.currentStreak);
+                        }
+                    }
+                });
+            } catch (error) {
+                console.error('Failed to load streak:', error);
+                // Silently fail - streak display is not critical
             }
-        });
+        };
 
-        return () => unsubscribe();
-    }, [database, user]);
+        loadStreak();
+    }, [auth, isUserLoading]);
 
 
     const streak = preferences?.currentStreak ?? 0;
@@ -193,35 +218,35 @@ function UserNav() {
 
 export function AppHeader() {
   return (
-    <header className="px-4 py-3 sm:px-6 lg:px-8 border-b sticky top-0 bg-background/95 backdrop-blur-sm z-40">
+    <header className="px-4 py-4 sm:px-6 lg:px-8 border-b border-border/50 sticky top-0 bg-background/80 backdrop-blur-md z-40 glass-card">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-2.5 group">
           <Logo />
-          <h1 className="text-2xl font-bold tracking-tighter text-foreground">
+          <h1 className="text-xl md:text-2xl font-bold tracking-tight text-foreground group-hover:text-primary transition-colors">
             SentiHeal
           </h1>
         </Link>
-        <nav className="hidden md:flex gap-6 items-center">
+        <nav className="hidden md:flex gap-8 items-center">
             <NavLinks />
         </nav>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
              <StreakDisplay />
              <UserNav />
              <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="md:hidden">
-                  <Menu className="h-6 w-6" />
+                <Button variant="ghost" size="icon" className="md:hidden rounded-full">
+                  <Menu className="h-5 w-5" />
                   <span className="sr-only">Toggle navigation menu</span>
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left">
-                 <Link href="/" className="flex items-center gap-3 mb-8">
+              <SheetContent side="left" className="glass-card border-r border-border/50">
+                 <Link href="/" className="flex items-center gap-2.5 mb-8 pb-8 border-b border-border/50">
                     <Logo />
-                    <h1 className="text-2xl font-bold tracking-tighter text-foreground">
+                    <h1 className="text-xl font-bold tracking-tight text-foreground">
                         SentiHeal
                     </h1>
                 </Link>
-                <nav className="grid gap-6 text-lg font-medium">
+                <nav className="grid gap-4 text-base font-medium">
                     <NavLinks />
                 </nav>
               </SheetContent>

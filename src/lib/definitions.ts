@@ -110,6 +110,15 @@ export type UserPreferences = {
     dailyPlan?: DailyPlanEvent[];
     currentStreak?: number;
     lastEntryDate?: string; // YYYY-MM-DD
+    hasSeenMoodTrackerIntro?: boolean;
+    checkInCount?: number;
+    unlockedMoodScore?: boolean;
+    moodTrackingReminders?: {
+      enabled: boolean;
+      days: number[];
+      time: string;
+    };
+    dismissedPromotions?: string[];
 }
 
 // For Journal Flow

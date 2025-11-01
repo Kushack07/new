@@ -6,11 +6,13 @@ import { breathingExercises, BreathingExercise } from "@/lib/breath-data";
 import { useEffect, useRef, useState } from "react";
 import { Slider } from "@/components/ui/slider";
 import { useInterval } from "@/hooks/use-interval";
+import { BreathingAnimation } from "@/components/features/breathing-animation";
 
 export default function BreathPage() {
   const [selectedExercise, setSelectedExercise] = useState<BreathingExercise | null>(breathingExercises[0]);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [showAnimation, setShowAnimation] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -29,11 +31,7 @@ export default function BreathPage() {
 
   const handleSelectExercise = (exercise: BreathingExercise) => {
     setSelectedExercise(exercise);
-    if (audioRef.current) {
-        audioRef.current.src = exercise.audioUrl;
-        audioRef.current.play();
-        setIsPlaying(true);
-    }
+    setShowAnimation(true);
   };
 
   const handleSkip = (direction: 'forward' | 'backward') => {
@@ -60,6 +58,14 @@ export default function BreathPage() {
 
   const duration = audioRef.current?.duration || selectedExercise?.durationSeconds || 0;
 
+  if (showAnimation && selectedExercise) {
+    return (
+      <BreathingAnimation
+        exercise={selectedExercise}
+        onClose={() => setShowAnimation(false)}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#1a1a2e] to-[#121212] text-white">

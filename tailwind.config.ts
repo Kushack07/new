@@ -10,8 +10,13 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"PT Sans"', 'sans-serif'],
-        headline: ['"PT Sans"', 'sans-serif'],
+        body: ['"Nunito"', '"PT Sans"', 'sans-serif'],
+        headline: ['"Nunito"', '"PT Sans"', 'sans-serif'],
+      },
+      animationDelay: {
+        '1000': '1000ms',
+        '2000': '2000ms',
+        '3000': '3000ms',
       },
       colors: {
         background: 'hsl(var(--background))',

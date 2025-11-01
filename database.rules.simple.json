@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "users": {
+      "$userId": {
+        ".read": "$userId === auth.uid",
+        ".write": "$userId === auth.uid"
+      }
+    },
+    "journal_entries": {
+      "$entryId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "emotionData": {
+      "$emotionDataId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}

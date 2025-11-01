@@ -7,9 +7,12 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
-import { getDialogflowResponse, transcribeAudio, textToSpeech } from '@/app/actions';
+import { getDialogflowResponse, transcribeAudio, textToSpeech, getPersonalizedChatResponse } from '@/app/actions';
 import { useUser, useDatabase } from '@/firebase';
 import { ref, push, serverTimestamp } from 'firebase/database';
+import { getChatHistory, formatChatHistoryForAI } from '@/lib/get-chat-history';
+import { getUserPreferences, formatPreferencesForAI } from '@/lib/get-user-preferences';
+import { redisCache } from '@/lib/redis-cache';
 import { RaccuIconAnimated } from '../icons/misc';
 
 interface Message {
@@ -60,6 +63,18 @@ export function ConversationalAgent() {
   const processAndRespond = async (messageText: string) => {
     if (!messageText.trim() || !database || !user) return;
     
+    // Check rate limiting for chat messages
+    const rateLimit = await redisCache.checkRateLimit(user.uid, 'chat', 20);
+    if (!rateLimit.allowed) {
+      const rateLimitMessage: Message = {
+        text: `Please slow down! You can send ${Math.ceil((rateLimit.resetTime - Date.now()) / 1000)} more messages in seconds.`,
+        sender: 'bot',
+        timestamp: serverTimestamp(),
+      };
+      setMessages(prev => [...prev, rateLimitMessage]);
+      return;
+    }
+    
     const userMessage: Message = {
       text: messageText,
       sender: 'user',
@@ -69,16 +84,41 @@ export function ConversationalAgent() {
     const conversationRef = ref(database, `users/${user.uid}/conversations`);
     push(conversationRef, userMessage);
 
-
     setIsBotResponding(true);
 
     try {
-      const history = messages.slice(-10);
+      // Get chat history and user preferences for personalization
+      const chatHistory = await getChatHistory(database, user.uid, 20);
+      const formattedChatHistory = formatChatHistoryForAI(chatHistory);
+      const userPreferences = await getUserPreferences(database, user.uid);
+      const formattedPreferences = formatPreferencesForAI(userPreferences);
 
-      const { response, suggestedExercise } = await getDialogflowResponse({
-        message: messageText,
-        history: history,
-      });
+      let response: string;
+      let suggestedExercise: any;
+
+      // Try to use the new personalized chat response first
+      try {
+        const personalizedResponse = await getPersonalizedChatResponse({
+          message: messageText,
+          chatHistory: formattedChatHistory,
+          userPreferences: formattedPreferences,
+        });
+        
+        response = personalizedResponse.response;
+        suggestedExercise = personalizedResponse.suggestedExercise;
+      } catch (personalizedError) {
+        console.warn('Personalized chat failed, falling back to Dialogflow:', personalizedError);
+        
+        // Fallback to Dialogflow if personalized response fails
+        const history = messages.slice(-10);
+        const dialogflowResponse = await getDialogflowResponse({
+          message: messageText,
+          history: history,
+        });
+        
+        response = dialogflowResponse.response;
+        suggestedExercise = dialogflowResponse.suggestedExercise;
+      }
       
       const botMessage: Message = {
         text: response,
@@ -93,7 +133,7 @@ export function ConversationalAgent() {
       playAudio(audioDataUri);
 
     } catch (error) {
-      console.error('Dialogflow or TTS error:', error);
+      console.error('Chat response error:', error);
       const errorMessageText = "I'm having a little trouble connecting right now. Please try again in a moment.";
       const errorMessage: Message = {
         text: errorMessageText,
