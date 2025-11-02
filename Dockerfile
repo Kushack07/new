@@ -8,20 +8,21 @@ RUN apk add --no-cache libc6-compat
 COPY package.json package-lock.json* ./
 RUN npm ci
 COPY . .
-# Build Next.js standalone output
+# Build Next.js
 RUN npm run build
+# Prune dev dependencies for smaller runtime image
+RUN npm prune --omit=dev
 
-# Runtime stage
+# Runtime stage: use next start (no standalone required)
 FROM node:18-alpine AS runner
 ENV NODE_ENV=production
 ENV PORT=8080
+ENV HOST=0.0.0.0
 WORKDIR /app
-# Copy Next.js standalone server and static assets
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-# For safety if Next needs package.json at runtime (analytics, etc.)
+# Copy necessary runtime files
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
 EXPOSE 8080
-# Next.js standalone outputs server.js at project root in standalone folder
-CMD ["node", "server.js"]
+CMD ["npx", "next", "start", "-p", "8080"]
