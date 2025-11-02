@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Music, Headphones, Heart, Brain } from 'lucide-react';
 import { WELLNESS_PLAYLISTS, getMusicByCategory, WELLNESS_MUSIC } from '@/lib/wellness-music';
+import RelaxMusicPlayer from '@/components/RelaxMusicPlayer';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 
@@ -97,6 +98,16 @@ export default function MusicPage() {
               playlist="Morning Meditation"
               showPlaylist={true}
             />
+          </div>
+        </div>
+      </section>
+
+      {/* Relax Music Quick Player */}
+      <section className="py-8">
+        <div className="container mx-auto px-6">
+          <div className="max-w-2xl mx-auto">
+            <h3 className="text-2xl font-semibold text-center mb-4">Relax Music Collection</h3>
+            <RelaxMusicPlayer />
           </div>
         </div>
       </section>

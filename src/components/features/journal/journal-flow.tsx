@@ -48,11 +48,16 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
   const handlePrevStep = () => setStep(prev => Math.max(prev - 1, 1));
   
   const saveFullEntry = async () => {
-    if (isSaving || !database || !user) return;
+    if (isSaving) return;
+    // Require at least an overall mood to proceed
+    if (!overallMood) {
+      handleNextStep();
+      return;
+    }
     setIsSaving(true);
     
     const entryData: JournalEntryData = {
-      userId: user.uid,
+      userId: user?.uid ?? null,
       timestamp: serverTimestamp(),
       overallMood,
       emotions: selectedEmotions,
@@ -60,14 +65,21 @@ export function JournalFlow({ onClose }: JournalFlowProps) {
       reflectionText,
     };
     
+    // If DB or user is missing (guest mode), skip persistence but still finish the flow
+    if (!database || !user) {
+      handleNextStep();
+      setIsSaving(false);
+      return;
+    }
+
     const entriesRef = ref(database, 'journal_entries');
     const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
 
     try {
       // --- Streak Logic ---
       const prefsSnap = await get(preferencesRef);
-      const prefsData = prefsSnap.exists() ? prefsSnap.val() as UserPreferences : {};
-      
+      const prefsData = (prefsSnap.exists() ? prefsSnap.val() : {}) as Partial<UserPreferences>;
+
       const currentStreak = prefsData.currentStreak ?? 0;
       const lastEntryDate = prefsData.lastEntryDate;
       const today = getTodayDateString();

@@ -8,11 +8,13 @@ import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { Slider } from "@/components/ui/slider";
 import { SoundMixer } from "@/components/features/sound-mixer";
+import { useBackgroundMusic } from "@/contexts/background-music-context";
 
 export function Soundscapes() {
   const [nowPlaying, setNowPlaying] = useState<string | null>(null);
   const [volume, setVolume] = useState(50);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const bg = useBackgroundMusic();
 
   useEffect(() => {
     if (!audioRef.current) {
@@ -27,7 +29,20 @@ export function Soundscapes() {
   }, [volume]);
 
   const handlePlayPause = (scape: typeof soundscapes[0]) => {
-    if (audioRef.current) {
+    // Prefer YouTube background player if youtubeId present
+    if (scape.youtubeId) {
+      if (nowPlaying === scape.id) {
+        bg.pause();
+        setNowPlaying(null);
+      } else {
+        bg.play(`https://www.youtube.com/watch?v=${scape.youtubeId}`);
+        setNowPlaying(scape.id);
+      }
+      return;
+    }
+
+    // Fallback to local MP3 via HTMLAudio
+    if (audioRef.current && scape.audioUrl) {
       if (nowPlaying === scape.id) {
         audioRef.current.pause();
         setNowPlaying(null);

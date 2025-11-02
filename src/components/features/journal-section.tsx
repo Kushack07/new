@@ -54,6 +54,7 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
 
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [audioError, setAudioError] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
   const [textValue, setTextValue] = useState('');
@@ -89,6 +90,10 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
     } else {
       setSuggestion('');
     }
+    // Broadcast typing state for Live Raccu to reflect emotion in real time
+    if (debouncedTextValue.trim().length > 5) {
+      window.dispatchEvent(new CustomEvent('journalTyping', { detail: { text: debouncedTextValue } }));
+    }
   }, [debouncedTextValue]);
 
   const handleApplySuggestion = () => {
@@ -105,7 +110,18 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
   const handleStartRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      // Pick a supported mimeType across browsers
+      let desiredType = '';
+      if (typeof MediaRecorder !== 'undefined') {
+        if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
+          desiredType = 'audio/webm;codecs=opus';
+        } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/webm')) {
+          desiredType = 'audio/webm';
+        } else if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported('audio/mp4')) {
+          desiredType = 'audio/mp4';
+        }
+      }
+      const mediaRecorder = new MediaRecorder(stream, desiredType ? { mimeType: desiredType } : undefined);
       mediaRecorderRef.current = mediaRecorder;
       const chunks: Blob[] = [];
       mediaRecorder.ondataavailable = (event) => {
@@ -113,7 +129,8 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
       };
       mediaRecorder.onstop = async () => {
         setIsTranscribing(true);
-        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        const blobType = desiredType || 'audio/webm';
+        const audioBlob = new Blob(chunks, { type: blobType });
         const reader = new FileReader();
         reader.readAsDataURL(audioBlob);
         reader.onloadend = async () => {
@@ -126,7 +143,7 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             }
           } catch (error) {
             console.error('Transcription failed:', error);
-            // Optionally, show an error to the user
+            setAudioError('Voice note transcription is unavailable right now. Please type your feelings.');
           } finally {
             setIsTranscribing(false);
           }
@@ -134,9 +151,10 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
       };
       mediaRecorder.start();
       setIsRecording(true);
+      setAudioError(null);
     } catch (error) {
       console.error('Error accessing microphone:', error);
-      // Optionally, show an error to the user that mic access was denied
+      setAudioError('Microphone access denied or unsupported on this device.');
     }
   };
 
@@ -190,6 +208,9 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
             disabled={isRecording || isTranscribing}
             onChange={(e) => setTextValue(e.target.value)}
           />
+          {audioError && (
+            <p className="text-xs text-destructive mt-2">{audioError}</p>
+          )}
            {(isSuggestionLoading || suggestion) && (
               <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground p-2 bg-secondary/50 rounded-md">
                 {isSuggestionLoading ? (

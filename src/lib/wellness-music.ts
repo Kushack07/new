@@ -12,6 +12,8 @@ export interface WellnessTrack {
   category: 'meditation' | 'ambient' | 'nature' | 'binaural' | 'piano' | 'sleep' | 'focus';
   duration: number; // in seconds
   audioUrl: string;
+  // Optional: if provided, player will render inline YouTube iframe instead of <audio>
+  youtubeId?: string;
   imageId?: string;
   tags: string[];
   bpm?: number;
@@ -22,12 +24,13 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
   // Meditation Music
   {
     id: 'peaceful-mind',
-    title: 'Peaceful Mind',
+    title: 'Peaceful Music',
     artist: 'Meditation Collective',
     description: 'Gentle ambient sounds perfect for mindfulness meditation and deep relaxation',
     category: 'meditation',
     duration: 600, // 10 minutes
-    audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav', // Placeholder - replace with actual URLs
+    audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/rain.mp3',
+    youtubeId: 'YRJ6xoiRcpQ',
     imageId: 'meditation-anxiety-1',
     tags: ['mindfulness', 'calm', 'breathing', 'relaxation'],
     bpm: 60,
@@ -40,7 +43,8 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
     description: 'Flowing meditation music with Tibetan singing bowls and nature sounds',
     category: 'meditation',
     duration: 900, // 15 minutes
-    audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/fireplace.mp3',
+    youtubeId: 'l_RteEP_pOI',
     imageId: 'meditation-focus-1',
     tags: ['zen', 'singing bowls', 'spiritual', 'deep meditation'],
     bpm: 55,
@@ -50,12 +54,13 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
   // Ambient Music
   {
     id: 'floating-clouds',
-    title: 'Floating Clouds',
+    title: 'Floating Cloud',
     artist: 'Ambient Dreams',
     description: 'Ethereal ambient soundscape that promotes deep relaxation and stress relief',
     category: 'ambient',
     duration: 720, // 12 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'b49WIEW3zqQ',
     imageId: 'music-ambient',
     tags: ['ethereal', 'spacious', 'stress relief', 'atmospheric'],
     bpm: 50,
@@ -69,6 +74,7 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
     category: 'ambient',
     duration: 1200, // 20 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'eMILQOM_sBk',
     imageId: 'sleep-story-stars',
     tags: ['cosmic', 'expansive', 'visualization', 'contemplation'],
     bpm: 45,
@@ -78,24 +84,39 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
   // Nature Sounds
   {
     id: 'forest-rain',
-    title: 'Forest Rain Symphony',
+    title: 'Gentle Rain',
     artist: 'Nature Sounds Collective',
     description: 'Gentle rain falling in a peaceful forest, perfect for sleep and relaxation',
     category: 'nature',
     duration: 1800, // 30 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'M0qWBKQ7ldY',
     imageId: 'soundscape-rain',
     tags: ['rain', 'forest', 'sleep', 'natural'],
     license: 'Public Domain'
   },
   {
+    id: 'forest-night',
+    title: 'Forest Night',
+    artist: 'Nature Sounds Collective',
+    description: 'Mysterious and relaxing nighttime forest ambience',
+    category: 'nature',
+    duration: 1800,
+    audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: '3TNK916Pjto',
+    imageId: 'soundscape-forest',
+    tags: ['forest', 'night', 'ambience', 'relaxing'],
+    license: 'Public Domain'
+  },
+  {
     id: 'ocean-waves',
-    title: 'Gentle Ocean Waves',
+    title: 'Ocean Waves',
     artist: 'Coastal Sounds',
     description: 'Rhythmic ocean waves lapping against the shore, naturally calming',
     category: 'nature',
     duration: 1500, // 25 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'bn9F19Hi1Lk',
     imageId: 'soundscape-ocean',
     tags: ['ocean', 'waves', 'rhythmic', 'calming'],
     license: 'Public Domain'
@@ -108,6 +129,7 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
     category: 'nature',
     duration: 2400, // 40 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'g6Ye4xwXyAw',
     imageId: 'soundscape-fire',
     tags: ['fire', 'crackling', 'cozy', 'grounding'],
     license: 'Public Domain'
@@ -122,6 +144,7 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
     category: 'piano',
     duration: 480, // 8 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'E42TfodDzUk',
     imageId: 'music-piano',
     tags: ['piano', 'contemplative', 'journaling', 'reflection'],
     bpm: 70,
@@ -135,6 +158,7 @@ export const WELLNESS_MUSIC: WellnessTrack[] = [
     category: 'piano',
     duration: 660, // 11 minutes
     audioUrl: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.wav',
+    youtubeId: 'f1khMl3MpOY',
     imageId: 'music-piano',
     tags: ['healing', 'therapeutic', 'emotional', 'piano'],
     bpm: 65,

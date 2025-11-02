@@ -33,7 +33,16 @@ export default function MyDayPage() {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        if (isUserLoading || !user || !database) return;
+        // If still loading auth state, wait
+        if (isUserLoading) return;
+
+        // Allow guests: if no user, render the page without DB reads
+        if (!user) {
+            setIsLoading(false);
+            return;
+        }
+
+        if (!database) return;
 
         const preferencesRef = ref(database, `users/${user.uid}/preferences/main`);
         get(preferencesRef).then(snapshot => {
@@ -41,11 +50,8 @@ export default function MyDayPage() {
                 const preferences = snapshot.val() as UserPreferences;
                 if (!preferences.completedOnboarding) {
                     router.replace('/welcome');
-                } else if (preferences.dailyPlan && preferences.dailyPlan.length > 0) {
-                    // User has a plan, they should probably be on the plan page.
-                    router.replace('/my-plan');
                 } else {
-                    // Onboarding complete, no plan, stay here.
+                    // Even if a plan exists, keep the user on My Day per UX preference.
                     setIsLoading(false);
                 }
             } else {
@@ -87,7 +93,7 @@ export default function MyDayPage() {
                             <h1 className="text-3xl font-bold text-foreground">Hello there!</h1>
                             <p className="text-foreground/80 mt-2 mb-6">Ready to check in with yourself?</p>
                             <Button
-                                onClick={() => setIsJournalFlowOpen(true)}
+                                onClick={() => router.push('/my-plan')}
                                 className="w-full md:w-auto text-lg bg-white text-primary hover:bg-gray-100"
                                 style={{
                                     borderRadius: '9999px',
@@ -95,7 +101,7 @@ export default function MyDayPage() {
                                     boxShadow: '0 4px 14px 0 rgb(0 0 0 / 10%)'
                                 }}
                             >
-                                Check in your mood
+                                Check your mood
                             </Button>
                         </div>
                     </div>

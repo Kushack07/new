@@ -26,7 +26,7 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'Engage your senses to ground yourself in the present moment.',
     Icon: Fingerprint,
     imageId: 'grounding-exercise',
-    videoId: 'c36g1-tco10',
+    videoId: '30VMIEmA114',
     steps: [
       'Acknowledge 5 things you can see around you.',
       'Acknowledge 4 things you can touch around you.',
@@ -42,7 +42,7 @@ export const guidedExercises: GuidedExercise[] = [
     description: 'Practice observing your thoughts and feelings without judgment.',
     Icon: BrainCircuit,
     imageId: 'mindfulness-exercise',
-    videoId: 'I-q-25033_o0',
+    videoId: 'ZToicYcHIOU',
     steps: [
       'Sit comfortably and close your eyes.',
       'Focus on your breath, noticing the sensation of each inhale and exhale.',
@@ -54,11 +54,11 @@ export const guidedExercises: GuidedExercise[] = [
 ];
 
 export const allMeditations: Meditation[] = [
-  { id: 'med-anxiety-1', title: 'Letting Go of Anxiety', duration: '10 min', category: 'Anxiety', videoId: sanitizeVideoId('4pLUleLdw20', 'meditation'), imageId: 'meditation-anxiety-1', description: 'A guided session to release anxious thoughts and find a sense of peace.' },
+  { id: 'med-anxiety-1', title: 'Letting Go of Anxiety', duration: '10 min', category: 'Anxiety', videoId: sanitizeVideoId('6arfMc9Aj4k', 'meditation'), imageId: 'meditation-anxiety-1', description: 'A guided session to release anxious thoughts and find a sense of peace.' },
   { id: 'med-anxiety-2', title: 'Calm in the Storm', duration: '15 min', category: 'Anxiety', videoId: sanitizeVideoId('O-6f5wQXSu8', 'meditation'), imageId: 'meditation-anxiety-2', description: 'Navigate difficult emotions with this grounding meditation for stressful moments.' },
-  { id: 'med-sleep-1', title: 'Deep Sleep Relaxation', duration: '20 min', category: 'Sleep', videoId: sanitizeVideoId('i_t_g2K23aI', 'meditation'), imageId: 'meditation-sleep-1', description: 'A soothing meditation to help you relax your body and mind for a restful night.' },
-  { id: 'med-sleep-2', title: 'Wind Down for Sleep', duration: '12 min', category: 'Sleep', videoId: sanitizeVideoId('2K4T9222y3E', 'meditation'), imageId: 'meditation-sleep-2', description: 'Prepare for sleep by letting go of the day with this gentle guided practice.' },
-  { id: 'med-focus-1', title: 'Mindful Focus', duration: '5 min', category: 'Focus', videoId: sanitizeVideoId('z6X5oEig1wA', 'meditation'), imageId: 'meditation-focus-1', description: 'Sharpen your concentration and bring clarity to your mind with this short focus meditation.' },
+  { id: 'med-sleep-1', title: 'Deep Sleep Relaxation', duration: '20 min', category: 'Sleep', videoId: sanitizeVideoId('rO0MT1oPPK4', 'meditation'), imageId: 'meditation-sleep-1', description: 'A soothing meditation to help you relax your body and mind for a restful night.' },
+  { id: 'med-sleep-2', title: 'Wind Down for Sleep', duration: '12 min', category: 'Sleep', videoId: sanitizeVideoId('WXBvOS_b8hs', 'meditation'), imageId: 'meditation-sleep-2', description: 'Prepare for sleep by letting go of the day with this gentle guided practice.' },
+  { id: 'med-focus-1', title: 'Mindful Focus', duration: '5 min', category: 'Focus', videoId: sanitizeVideoId('ausxoXBrmWs', 'meditation'), imageId: 'meditation-focus-1', description: 'Sharpen your concentration and bring clarity to your mind with this short focus meditation.' },
   { id: 'med-focus-2', title: 'Clarity and Intention', duration: '15 min', category: 'Focus', videoId: sanitizeVideoId('ZToicYcHIOU', 'meditation'), imageId: 'meditation-focus-2', description: 'Set a clear intention for your day and cultivate a focused mindset.' },
 ];
 
@@ -74,10 +74,10 @@ export const sleepStories: SleepStory[] = [
 ];
 
 export const soundscapes: Soundscape[] = [
-    { id: 'scape-1', title: 'Gentle Rain', imageId: 'soundscape-rain', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/rain.mp3' },
-    { id: 'scape-2', title: 'Forest Night', imageId: 'soundscape-forest', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3' },
-    { id: 'scape-3', title: 'Ocean Waves', imageId: 'soundscape-ocean', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/ocean.mp3' },
-    { id: 'scape-4', title: 'Cozy Fireplace', imageId: 'soundscape-fire', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/fireplace.mp3' },
+    { id: 'scape-1', title: 'Gentle Rain', imageId: 'soundscape-rain', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/rain.mp3', youtubeId: 'M0qWBKQ7ldY' },
+    { id: 'scape-2', title: 'Forest Night', imageId: 'soundscape-forest', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3', youtubeId: '3TNK916Pjto' },
+    { id: 'scape-3', title: 'Ocean Waves', imageId: 'soundscape-ocean', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/ocean.mp3', youtubeId: 'bn9F19Hi1Lk' },
+    { id: 'scape-4', title: 'Cozy Fireplace', imageId: 'soundscape-fire', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/fireplace.mp3', youtubeId: 'g6Ye4xwXyAw' },
 ];
 
 export const mockWeeklySentiment = [
@@ -105,18 +105,18 @@ export const allRecommendations: VideoRecommendation[] = [
     id: 'video-1',
     title: 'A 10-Minute Meditation for Stress',
     description: 'A guided meditation to help you find calm and clarity.',
-    link: 'https://www.youtube.com/watch?v=z6X5oEig1wA',
+    link: 'https://www.youtube.com/watch?v=z6X5oEIg6Ak',
     reason: 'Since you mentioned feeling overwhelmed, this short meditation could help.',
-    videoId: sanitizeVideoId('z6X5oEig1wA', 'recommendation'),
+    videoId: sanitizeVideoId('z6X5oEIg6Ak', 'recommendation'),
     tags: ['stress', 'anxiety', 'overwhelmed', 'meditation'],
   },
   {
     id: 'video-7',
     title: 'Building Resilience: A Key to Mental Strength',
     description: 'Learn practical strategies to bounce back from adversity.',
-    link: 'https://www.youtube.com/watch?v=1o2nGAg2v_M',
+    link: 'https://www.youtube.com/watch?v=dS05MCh14Vk',
     reason: 'To help you build strength for when things feel tough.',
-    videoId: sanitizeVideoId('1o2nGAg2v_M', 'recommendation'),
+    videoId: sanitizeVideoId('dS05MCh14Vk', 'recommendation'),
     tags: ['sadness', 'criticism', 'resilience', 'strength'],
   },
    {

@@ -9,9 +9,16 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AudioContentWrapper } from "@/components/features/audio-content-wrapper";
+import { sanitizeVideoId } from "@/lib/youtube-utils";
 
 export function SleepStories() {
   const [selectedStory, setSelectedStory] = useState<string | null>(null);
+  const youtubeMap: Record<string, string> = {
+    // sleep-1: The Whispering Woods — Eva Green
+    'sleep-1': sanitizeVideoId('wt0istn9-6s', 'story'),
+    // sleep-2: Starlight Voyage
+    'sleep-2': sanitizeVideoId('eiNFxz2XxlI', 'story'),
+  };
   return (
     <>
     <Card className="border-0 shadow-calm bg-gradient-to-br from-white to-secondary/30 dark:from-card dark:to-secondary/20">
@@ -73,7 +80,32 @@ export function SleepStories() {
     {selectedStory && (() => {
       const story = sleepStories.find(s => s.id === selectedStory);
       if (!story) return null;
-      // For now, using a placeholder audio URL - in production, this would come from the data
+      const ytId = youtubeMap[story.id];
+      if (ytId) {
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+            <div className="w-full max-w-3xl bg-background rounded-xl overflow-hidden shadow-xl">
+              <div className="aspect-video w-full">
+                <iframe
+                  className="w-full h-full"
+                  src={`https://www.youtube.com/embed/${ytId}`}
+                  title={story.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+              <div className="p-4 flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-semibold">{story.title}</h3>
+                  <p className="text-sm text-muted-foreground">Narrated by {story.narrator}</p>
+                </div>
+                <Button variant="outline" onClick={() => setSelectedStory(null)}>Close</Button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+      // Fallback to audio player if no YouTube mapping
       const audioUrl = `https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/stories/${story.id}.mp3`;
       return (
         <AudioContentWrapper

@@ -237,7 +237,6 @@ export default function AnalyzingPage() {
           hasPreferences: !!preferences
         });
         setError("Sorry, we couldn't create your plan right now. Please try again later.");
-        setTimeout(() => router.replace('/welcome'), 5000);
       }
     };
 

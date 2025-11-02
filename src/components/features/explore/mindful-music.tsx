@@ -16,9 +16,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { WellnessMusicPlayer } from '../wellness-music-player';
+import { useBackgroundMusic } from '@/contexts/background-music-context';
 
 export function MindfulMusic() {
   const [selectedTrack, setSelectedTrack] = useState<string | null>(null);
+  const bg = useBackgroundMusic();
   
   // Get music tracks suitable for mindfulness (ambient, meditation, piano)
   const mindfulTracks = [
@@ -84,7 +86,22 @@ export function MindfulMusic() {
                   </div>
                 </div>
                 
-                <PlayCircle className="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                {/* Inline Play: start global background player without opening YouTube UI */}
+                <button
+                  aria-label={`Play ${track.title}`}
+                  className="p-1 rounded-full hover:bg-primary/10"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const url = track.youtubeId
+                      ? `https://www.youtube.com/watch?v=${track.youtubeId}`
+                      : (track.audioUrl || '');
+                    if (url) {
+                      bg.play(url);
+                    }
+                  }}
+                >
+                  <PlayCircle className="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                </button>
               </div>
             </DialogTrigger>
             

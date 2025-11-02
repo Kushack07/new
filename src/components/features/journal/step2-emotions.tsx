@@ -37,7 +37,7 @@ export function Step2_Emotions({ selectedEmotions, setSelectedEmotions, onContin
       className="p-8 w-full max-w-lg mx-auto"
     >
       <h2 className="text-3xl font-bold text-center mb-2">Emotions explorer</h2>
-      <p className="text-muted-foreground text-center mb-8">What specific feelings came up for you today? Select as many as you like.</p>
+      <p className="text-muted-foreground text-center mb-8">What specific feelings came up for you today? Select as many as you like (optional).</p>
 
       <div className="space-y-6 mb-8">
         {emotionCategories.map(category => (
@@ -73,7 +73,6 @@ export function Step2_Emotions({ selectedEmotions, setSelectedEmotions, onContin
             onClick={onContinue} 
             variant="action" 
             className="rounded-full px-8 py-4"
-            disabled={selectedEmotions.length === 0}
         >
             Continue
         </Button>

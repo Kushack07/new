@@ -3,7 +3,8 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { allMeditations } from "@/lib/data";
+import { allMeditations } from '@/lib/data';
+import { sanitizeVideoId } from '@/lib/youtube-utils';
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Library } from "lucide-react";
 import Image from "next/image";
@@ -56,13 +57,18 @@ export function MeditationLibrary() {
                                                     <DialogDescription>{meditation.description}</DialogDescription>
                                                 </DialogHeader>
                                                 <div className="aspect-video w-full mt-4">
-                                                    <iframe
-                                                        className="w-full h-full rounded-lg"
-                                                        src={`https://www.youtube.com/embed/${meditation.videoId}`}
-                                                        title={`YouTube video player for ${meditation.title}`}
-                                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                        allowFullScreen
-                                                    ></iframe>
+                                                    {(() => {
+                                                      const vid = sanitizeVideoId(meditation.videoId, 'meditation');
+                                                      return (
+                                                        <iframe
+                                                          className="w-full h-full rounded-lg"
+                                                          src={`https://www.youtube.com/embed/${vid}`}
+                                                          title={`YouTube video player for ${meditation.title}`}
+                                                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                          allowFullScreen
+                                                        ></iframe>
+                                                      );
+                                                    })()}
                                                 </div>
                                             </DialogContent>
                                         </Dialog>

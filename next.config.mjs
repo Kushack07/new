@@ -47,6 +47,9 @@ const nextConfig = {
     ],
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 60,
+    // Quick fix: serve external images directly without server optimization
+    // This avoids optimizer issues in Alpine/Cloud Run and ensures images load now
+    unoptimized: true,
   },
   compress: true,
   poweredByHeader: false,

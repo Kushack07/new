@@ -217,6 +217,7 @@ function UserNav() {
 }
 
 export function AppHeader() {
+  const { user } = useUser();
   return (
     <header className="px-4 py-4 sm:px-6 lg:px-8 border-b border-border/50 sticky top-0 bg-background/80 backdrop-blur-md z-40 glass-card">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -232,25 +233,27 @@ export function AppHeader() {
         <div className="flex items-center gap-3">
              <StreakDisplay />
              <UserNav />
-             <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden rounded-full">
-                  <Menu className="h-5 w-5" />
-                  <span className="sr-only">Toggle navigation menu</span>
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="glass-card border-r border-border/50">
-                 <Link href="/" className="flex items-center gap-2.5 mb-8 pb-8 border-b border-border/50">
-                    <Logo />
-                    <h1 className="text-xl font-bold tracking-tight text-foreground">
-                        SentiHeal
-                    </h1>
-                </Link>
-                <nav className="grid gap-4 text-base font-medium">
-                    <NavLinks />
-                </nav>
-              </SheetContent>
-            </Sheet>
+             {!user && (
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="md:hidden rounded-full">
+                    <Menu className="h-5 w-5" />
+                    <span className="sr-only">Toggle navigation menu</span>
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="glass-card border-r border-border/50">
+                  <Link href="/" className="flex items-center gap-2.5 mb-8 pb-8 border-b border-border/50">
+                      <Logo />
+                      <h1 className="text-xl font-bold tracking-tight text-foreground">
+                          SentiHeal
+                      </h1>
+                  </Link>
+                  <nav className="grid gap-4 text-base font-medium">
+                      <NavLinks />
+                  </nav>
+                </SheetContent>
+              </Sheet>
+            )}
         </div>
       </div>
     </header>

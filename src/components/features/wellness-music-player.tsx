@@ -198,33 +198,51 @@ export function WellnessMusicPlayer({
     return colors[category] || 'bg-gray-100 text-gray-800';
   };
 
+  const usingYouTube = Boolean(currentTrack.youtubeId);
+
   return (
     <div className={`w-full space-y-6 ${className}`}>
-      {/* Hidden Audio Element */}
-      <audio
-        ref={audioRef}
-        src={currentTrack.audioUrl}
-        preload="metadata"
-      />
+      {/* Media Element: use YouTube iframe if youtubeId present, else HTMLAudio */}
+      {!usingYouTube && (
+        <audio
+          ref={audioRef}
+          src={currentTrack.audioUrl}
+          preload="metadata"
+        />
+      )}
 
       {/* Main Player */}
       <Card className="overflow-hidden">
         <CardContent className="p-0">
           <div className="flex flex-col md:flex-row">
-            {/* Album Art */}
-            <div className="md:w-1/3 aspect-square relative">
-              <Image
-                src={getTrackImage(currentTrack) || ''}
-                alt={currentTrack.title}
-                fill
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white">
-                <Badge className={getCategoryColor(currentTrack.category)}>
-                  {currentTrack.category}
-                </Badge>
-              </div>
+            {/* Visual / Player Area */}
+            <div className="md:w-1/3 relative">
+              {usingYouTube ? (
+                <div className="aspect-video w-full rounded-lg overflow-hidden">
+                  <iframe
+                    className="w-full h-full"
+                    src={`https://www.youtube.com/embed/${currentTrack.youtubeId}`}
+                    title={`YouTube player for ${currentTrack.title}`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
+              ) : (
+                <div className="aspect-square relative">
+                  <Image
+                    src={getTrackImage(currentTrack) || ''}
+                    alt={currentTrack.title}
+                    fill
+                    className="object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                  <div className="absolute bottom-4 left-4 text-white">
+                    <Badge className={getCategoryColor(currentTrack.category)}>
+                      {currentTrack.category}
+                    </Badge>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Player Controls */}
@@ -244,22 +262,24 @@ export function WellnessMusicPlayer({
                 </div>
               </div>
 
-              {/* Progress Bar */}
-              <div className="space-y-2 mb-4">
-                <Slider
-                  value={[duration ? (currentTime / duration) * 100 : 0]}
-                  onValueChange={handleSeek}
-                  max={100}
-                  step={1}
-                  className="w-full"
-                />
-                <div className="flex justify-between text-sm text-muted-foreground">
-                  <span>{formatDuration(Math.floor(currentTime))}</span>
-                  <span>{formatDuration(Math.floor(duration || currentTrack.duration))}</span>
+              {/* Progress Bar (hidden when using YouTube to avoid desync) */}
+              {!usingYouTube && (
+                <div className="space-y-2 mb-4">
+                  <Slider
+                    value={[duration ? (currentTime / duration) * 100 : 0]}
+                    onValueChange={handleSeek}
+                    max={100}
+                    step={1}
+                    className="w-full"
+                  />
+                  <div className="flex justify-between text-sm text-muted-foreground">
+                    <span>{formatDuration(Math.floor(currentTime))}</span>
+                    <span>{formatDuration(Math.floor(duration || currentTrack.duration))}</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Controls */}
+              {/* Controls (disable transport when using YouTube) */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Button
@@ -271,15 +291,21 @@ export function WellnessMusicPlayer({
                     <Shuffle className="h-4 w-4" />
                   </Button>
                   
-                  <Button variant="outline" size="sm" onClick={handlePrevious}>
+                  <Button variant="outline" size="sm" onClick={handlePrevious} disabled={usingYouTube}>
                     <SkipBack className="h-4 w-4" />
                   </Button>
                   
-                  <Button onClick={togglePlay} size="lg" className="rounded-full">
-                    {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
-                  </Button>
+                  {!usingYouTube ? (
+                    <Button onClick={togglePlay} size="lg" className="rounded-full">
+                      {isPlaying ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
+                    </Button>
+                  ) : (
+                    <Button size="lg" className="rounded-full" disabled>
+                      <Play className="h-6 w-6" />
+                    </Button>
+                  )}
                   
-                  <Button variant="outline" size="sm" onClick={handleNext}>
+                  <Button variant="outline" size="sm" onClick={handleNext} disabled={usingYouTube}>
                     <SkipForward className="h-4 w-4" />
                   </Button>
                   
@@ -288,6 +314,7 @@ export function WellnessMusicPlayer({
                     size="sm"
                     onClick={() => setIsRepeat(!isRepeat)}
                     className={isRepeat ? 'bg-primary text-primary-foreground' : ''}
+                    disabled={usingYouTube}
                   >
                     <Repeat className="h-4 w-4" />
                   </Button>

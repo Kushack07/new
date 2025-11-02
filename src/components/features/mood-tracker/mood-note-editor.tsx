@@ -30,7 +30,13 @@ export function MoodNoteEditor({ mood, date, existingNote, entryId, onSave, onSk
   });
 
   const handleSave = async () => {
-    if (!user || !database || isSaving) return;
+    if (isSaving) return;
+
+    // Guest fallback: if no auth or DB, proceed without persistence
+    if (!user || !database) {
+      onSave();
+      return;
+    }
 
     setIsSaving(true);
     try {
