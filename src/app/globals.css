@@ -154,3 +154,41 @@
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 200ms;
 }
+
+/* Night sky gradient + layers (global background) */
+.night-gradient {
+  background:
+    radial-gradient(1200px 800px at 70% 10%, rgba(118,117,192,.15), transparent 60%),
+    radial-gradient(900px 600px at 20% 0%, rgba(88,86,160,.12), transparent 60%),
+    #191942; /* base indigo */
+}
+
+.stars-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.foliage-top-left,
+.foliage-top-right {
+  position: fixed;
+  top: -20px;
+  width: min(24vw, 380px);
+  height: min(24vh, 260px);
+  background-repeat: no-repeat;
+  background-size: contain;
+  opacity: .14;
+  filter: drop-shadow(0 2px 12px rgba(0,0,0,.5));
+  pointer-events: none;
+  animation: gentle-sway 16s ease-in-out infinite alternate;
+  z-index: 1;
+}
+
+.foliage-top-left { left: -12px; background-position: top left; transform-origin: top left; }
+.foliage-top-right { right: -12px; background-position: top right; transform-origin: top right; transform: scaleX(-1); }
+
+@keyframes gentle-sway {
+  0%   { transform: translateY(0) rotate(-0.4deg); }
+  100% { transform: translateY(2px) rotate(0.6deg); }
+}

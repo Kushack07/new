@@ -36,9 +36,6 @@ export class VertexAIClient {
 
   constructor(apiKey?: string) {
     this.apiKey = apiKey || process.env.VERTEX_AI_API_KEY || '';
-    if (!this.apiKey) {
-      throw new Error('Vertex AI API key is required');
-    }
   }
 
   async generateContent(
@@ -50,6 +47,9 @@ export class VertexAIClient {
       systemPrompt?: string;
     }
   ): Promise<string> {
+    if (!this.apiKey) {
+      throw new Error('Vertex AI API key is required');
+    }
     const contents: VertexAIRequest['contents'] = [];
 
     // Add system prompt if provided

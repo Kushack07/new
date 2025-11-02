@@ -36,7 +36,7 @@ const VALID_VIDEO_IDS = {
  */
 export async function validateYouTubeVideoId(videoId: string): Promise<boolean> {
   try {
-    const response = await fetch(`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`, {
+    const response = await fetch(`https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`, {
       method: 'HEAD',
       mode: 'no-cors' // This will still work for checking if the image exists
     });
@@ -52,16 +52,16 @@ export async function validateYouTubeVideoId(videoId: string): Promise<boolean> 
 export function getSafeYouTubeThumbnail(videoId: string, fallbackVideoId?: string): string {
   // First try the provided video ID
   if (videoId && videoId.length === 11) {
-    return `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+    return `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg`;
   }
   
   // If fallback is provided, use it
   if (fallbackVideoId && fallbackVideoId.length === 11) {
-    return `https://img.youtube.com/vi/${fallbackVideoId}/mqdefault.jpg`;
+    return `https://i.ytimg.com/vi/${fallbackVideoId}/mqdefault.jpg`;
   }
   
   // Default to a known working video (peaceful meditation)
-  return `https://img.youtube.com/vi/${VALID_VIDEO_IDS['stress-meditation']}/mqdefault.jpg`;
+  return `https://i.ytimg.com/vi/${VALID_VIDEO_IDS['stress-meditation']}/mqdefault.jpg`;
 }
 
 /**

@@ -34,6 +34,12 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'i.ytimg.com',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'storage.googleapis.com',
         port: '',
         pathname: '/**',
@@ -87,7 +93,7 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
     // Fix for Node.js modules in browser environment
     if (!isServer) {
       config.resolve.fallback = {
@@ -126,7 +132,7 @@ const nextConfig = {
       
       // Ignore specific modules that cause issues
       config.plugins.push(
-        new config.webpack.IgnorePlugin({
+        new webpack.IgnorePlugin({
           resourceRegExp: /^(async_hooks|perf_hooks|worker_threads|child_process)$/,
         })
       );

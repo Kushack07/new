@@ -18,6 +18,7 @@ import { registerServiceWorker } from '@/lib/service-worker';
 import { usePerformance, useMemoryMonitoring } from '@/hooks/use-performance';
 import { AutoAuth } from '@/components/auth/auto-auth';
 import { FirebaseErrorBoundary } from '@/components/auth/firebase-error-boundary';
+import StarsCanvas from '@/components/StarsCanvas';
 
 function AuthWrapper({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
@@ -29,7 +30,9 @@ function AuthWrapper({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Register service worker for offline functionality
-    registerServiceWorker();
+    if (process.env.NODE_ENV === 'production') {
+      registerServiceWorker();
+    }
     
     // This effect ensures a user is always signed in, creating an anonymous
     // user if no one is logged in.
@@ -97,7 +100,27 @@ export default function RootLayout({
               <AuthWrapper>
                 <FirebaseErrorBoundary>
                   <AutoAuth>
-                    <div className="pb-20">
+                    {/* Global background layers */}
+                    <div aria-hidden className="fixed inset-0 -z-10 night-gradient" />
+                    <StarsCanvas />
+                    <div
+                      aria-hidden
+                      className="foliage-top-left"
+                      style={{
+                        backgroundImage:
+                          "url('https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/palm-leaf-silhouette.png')",
+                      }}
+                    />
+                    <div
+                      aria-hidden
+                      className="foliage-top-right"
+                      style={{
+                        backgroundImage:
+                          "url('https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/palm-leaf-silhouette.png')",
+                      }}
+                    />
+
+                    <div className="pb-20 relative z-10">
                       {children}
                     </div>
                     <FloatingRaccu />
