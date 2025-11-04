@@ -29,10 +29,10 @@ if (!googleAIKey && !vertexAIKey) {
 export const ai = genkit({
   plugins: [
     googleAI({
-      apiKey: googleAIKey,
+      apiKey: googleAIKey || vertexAIKey,
     })
   ],
-  model: 'googleai/gemini-2.0-flash-exp', // Latest Gemini model with personalization
+  model: 'googleai/gemini-2.5-flash', // Stable Gemini 2.5 Flash model
 });
 
 if (googleAIKey) {

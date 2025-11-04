@@ -8,6 +8,7 @@ import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
 import { Slider } from "@/components/ui/slider";
 import { SoundMixer } from "@/components/features/sound-mixer";
+import { SoundscapeYouTubePlayers } from "@/components/features/soundscape-youtube-players";
 import { useBackgroundMusic } from "@/contexts/background-music-context";
 
 export function Soundscapes() {
@@ -58,6 +59,8 @@ export function Soundscapes() {
   return (
     <div className="space-y-8">
       <SoundMixer />
+      
+      <SoundscapeYouTubePlayers />
       
       <Card className="border-0 shadow-calm bg-gradient-to-br from-white to-secondary/30 dark:from-card dark:to-secondary/20">
         <CardHeader className="pb-4">

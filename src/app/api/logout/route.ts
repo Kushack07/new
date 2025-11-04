@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 
 export async function POST() {
   try {
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     cookieStore.set('session', '', { expires: new Date(0), path: '/' });
     return NextResponse.json({ status: 'success' }, { status: 200 });
   } catch (error) {

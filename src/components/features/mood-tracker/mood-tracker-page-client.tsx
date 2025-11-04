@@ -12,14 +12,6 @@ import { HabitReminderModal } from './habit-reminder-modal';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Bell } from 'lucide-react';
-import { AuthDebug } from '@/components/debug/auth-debug';
-import { FirebaseTest } from '@/components/debug/firebase-test';
-import { FirebaseConnectionTest } from '@/components/debug/firebase-connection-test';
-import { MongoDBTest } from '@/components/debug/mongodb-test';
-import { VertexAITest } from '@/components/debug/vertex-ai-test';
-import { RedisTest } from '@/components/debug/redis-test';
-import { StorageTest } from '@/components/debug/storage-test';
-import { CalendarTest } from '@/components/debug/calendar-test';
 import type { UserPreferences } from '@/lib/definitions';
 
 export function MoodTrackerPageClient() {
@@ -129,15 +121,6 @@ export function MoodTrackerPageClient() {
         open={showReminderModal}
         onOpenChange={setShowReminderModal}
       />
-      
-      <AuthDebug />
-      <FirebaseTest />
-      <FirebaseConnectionTest />
-      <MongoDBTest />
-      <VertexAITest />
-      <RedisTest />
-      <StorageTest />
-      <CalendarTest />
     </main>
   );
 }

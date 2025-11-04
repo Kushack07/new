@@ -1,0 +1,76 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    
+    "journal_entries": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$entryId": {
+        ".validate": "newData.hasChildren(['userId', 'timestamp', 'overallMood'])",
+        "userId": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "timestamp": {
+          ".validate": "newData.val() <= now"
+        },
+        "overallMood": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "emotions": {
+          ".validate": "newData.val() == null || newData.hasChildren()"
+        },
+        "activities": {
+          ".validate": "newData.val() == null || newData.hasChildren()"
+        },
+        "reflectionText": {
+          ".validate": "newData.val() == null || newData.isString()"
+        },
+        "editedAt": {
+          ".validate": "newData.val() == null || newData.val() <= now"
+        }
+      }
+    },
+    
+    "mood_entries": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$entryId": {
+        ".validate": "newData.hasChildren(['userId', 'timestamp', 'mood'])",
+        "userId": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "timestamp": {
+          ".validate": "newData.val() <= now"
+        },
+        "mood": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "note": {
+          ".validate": "newData.val() == null || newData.isString()"
+        }
+      }
+    },
+    
+    "chat_history": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    
+    "user_preferences": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    }
+  }
+}

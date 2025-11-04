@@ -36,6 +36,12 @@ class RedisManager {
   }
 
   private getConfig(): RedisConfig {
+    // Check if Redis is disabled
+    if (process.env.DISABLE_REDIS_CACHE === 'true') {
+      console.log('⚠️ Redis caching is disabled via DISABLE_REDIS_CACHE flag');
+      return { provider: 'local', host: 'disabled', port: 0 };
+    }
+    
     // Determine Redis provider based on environment variables
     if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
       return {
@@ -59,6 +65,13 @@ class RedisManager {
   }
 
   private async initializeClient() {
+    // Skip initialization if Redis is disabled
+    if (this.config.host === 'disabled') {
+      console.log('⚠️ Redis initialization skipped - caching disabled');
+      this.isConnected = false;
+      return;
+    }
+    
     try {
       switch (this.config.provider) {
         case 'upstash':

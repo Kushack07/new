@@ -1,7 +1,8 @@
 export const getVertexApiKey = (): string => {
-  if (process.env.NODE_ENV === "production" && !process.env.VERTEX_API_KEY) {
-    console.warn("⚠️ Missing Vertex AI API key at build — skipping check");
+  const key = process.env.GOOGLE_AI_API_KEY || process.env.VERTEX_AI_API_KEY;
+  if (process.env.NODE_ENV === "production" && !key) {
+    console.warn("⚠️ Missing Google/Vertex AI API key at build — using dummy key");
     return "DUMMY_KEY";
   }
-  return process.env.VERTEX_API_KEY || "DUMMY_KEY";
+  return key || "DUMMY_KEY";
 };

@@ -46,13 +46,48 @@ const generateSuggestionFlow = ai.defineFlow(
     if (input.text.trim().length < 10) {
       return { suggestion: '' };
     }
+    
     try {
-      const {output} = await prompt(input);
-      return output!;
+      // Fallback to direct API call if genkit fails
+      const response = await ai.generate({
+        model: 'googleai/gemini-2.5-flash',
+        prompt: `You are an empathetic assistant helping a user write a journal entry. Based on the beginning of their sentence, provide one thoughtful and encouraging way to complete it. Keep the suggestion concise (under 20 words) and directly related to the user's input.
+
+User's partial entry: "${input.text}"
+
+Your suggested completion (just the completion, no quotes):`,
+        config: {
+          temperature: 0.7,
+          maxOutputTokens: 50,
+        }
+      });
+      
+      const suggestion = response.text?.trim() || '';
+      return { suggestion };
     } catch (error) {
       console.error("Error generating suggestion:", error);
-      // Return an empty suggestion on error to prevent crashing
-      return { suggestion: '' };
+      
+      // Smart fallback based on text analysis
+      const text = input.text.toLowerCase();
+      let suggestion = '';
+      
+      if (text.includes('feel') || text.includes('feeling')) {
+        suggestion = 'and I want to acknowledge these emotions with kindness.';
+      } else if (text.includes('today') || text.includes('this morning')) {
+        suggestion = 'and I\'m taking it one moment at a time.';
+      } else if (text.includes('work') || text.includes('job')) {
+        suggestion = 'and I\'m learning to set healthy boundaries.';
+      } else if (text.includes('stress') || text.includes('anxious')) {
+        suggestion = 'but I know this feeling will pass.';
+      } else if (text.includes('grateful') || text.includes('thankful')) {
+        suggestion = 'for the small moments of joy in my day.';
+      } else if (text.includes('tired') || text.includes('exhausted')) {
+        suggestion = 'and I deserve rest and self-compassion.';
+      } else {
+        suggestion = 'and I\'m being gentle with myself through this.';
+      }
+      
+      return { suggestion };
     }
   }
 );

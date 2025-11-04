@@ -6,6 +6,7 @@ import { ref, query, orderByChild, get } from 'firebase/database';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Smile } from 'lucide-react';
+import { getMoodEmoji } from '@/lib/mood-utils';
 import Link from 'next/link';
 import type { JournalEntryData } from '@/lib/definitions';
 
@@ -93,14 +94,4 @@ export function MoodTrackerCard() {
   );
 }
 
-function getMoodEmoji(mood: string): string {
-  const moodMap: Record<string, string> = {
-    'Awesome': '😄',
-    'Good': '😊',
-    'Meh': '😐',
-    'Bad': '😕',
-    'Awful': '😩',
-  };
-  return moodMap[mood] || '😊';
-}
 

@@ -1,9 +1,10 @@
 export const firebaseConfig = {
-  "projectId": "studio-3079792767-5ecbe",
-  "appId": "1:1075135034068:web:f29c04eeea12c7d09c8141",
-  "apiKey": "AIzaSyBVYnIEYdosZ4dh7DMpUdmAsdJpjJ6vSo4",
-  "authDomain": "studio-3079792767-5ecbe.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "1075135034068",
-  "databaseURL": "https://studio-3079792767-5ecbe-default-rtdb.firebaseio.com/"
+  projectId: "web-51f49",
+  appId: "1:649383124635:web:4e36c0c4f431dda011b03e",
+  apiKey: "AIzaSyCosvSFGmjFpPV3wYAJnw5QO2V1hinSkNk",
+  authDomain: "web-51f49.firebaseapp.com",
+  measurementId: "G-LDH5FEF330",
+  messagingSenderId: "649383124635",
+  storageBucket: "web-51f49.appspot.com",
+  databaseURL: "https://web-51f49-default-rtdb.firebaseio.com/",
 };

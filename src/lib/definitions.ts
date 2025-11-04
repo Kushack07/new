@@ -78,6 +78,9 @@ export type Soundscape = {
     imageId: string;
     audioUrl: string;
     youtubeId?: string;
+    fallbackUrl?: string;
+    description?: string;
+    category?: string;
 };
 
 export type DailyPlanEvent = {

@@ -74,10 +74,46 @@ export const sleepStories: SleepStory[] = [
 ];
 
 export const soundscapes: Soundscape[] = [
-    { id: 'scape-1', title: 'Gentle Rain', imageId: 'soundscape-rain', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/rain.mp3', youtubeId: 'M0qWBKQ7ldY' },
-    { id: 'scape-2', title: 'Forest Night', imageId: 'soundscape-forest', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/forest.mp3', youtubeId: '3TNK916Pjto' },
-    { id: 'scape-3', title: 'Ocean Waves', imageId: 'soundscape-ocean', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/ocean.mp3', youtubeId: 'bn9F19Hi1Lk' },
-    { id: 'scape-4', title: 'Cozy Fireplace', imageId: 'soundscape-fire', audioUrl: 'https://storage.googleapis.com/static.aiforge.studio/dev/sentiheal/fireplace.mp3', youtubeId: 'g6Ye4xwXyAw' },
+    { 
+        id: 'scape-1', 
+        title: 'Gentle Rain', 
+        imageId: 'soundscape-rain', 
+        audioUrl: 'https://www.soundjay.com/misc/sounds/rain-01.wav',
+        youtubeId: 'q76bMs-NwRk',
+        fallbackUrl: 'https://www.soundjay.com/misc/sounds/rain-02.wav',
+        description: 'Soothing rain sounds for relaxation and focus',
+        category: 'nature'
+    },
+    { 
+        id: 'scape-2', 
+        title: 'Forest Night', 
+        imageId: 'soundscape-forest', 
+        audioUrl: 'https://www.soundjay.com/nature/sounds/forest-01.wav',
+        youtubeId: 'xNN7iTA57jM',
+        fallbackUrl: 'https://www.soundjay.com/nature/sounds/forest-02.wav',
+        description: 'Peaceful forest ambience with gentle night sounds',
+        category: 'nature'
+    },
+    { 
+        id: 'scape-3', 
+        title: 'Ocean Waves', 
+        imageId: 'soundscape-ocean', 
+        audioUrl: 'https://www.soundjay.com/nature/sounds/ocean-01.wav',
+        youtubeId: 'bn9F19Hi1Lk',
+        fallbackUrl: 'https://www.soundjay.com/nature/sounds/ocean-02.wav',
+        description: 'Calming ocean waves for deep relaxation',
+        category: 'nature'
+    },
+    { 
+        id: 'scape-4', 
+        title: 'Cozy Fireplace', 
+        imageId: 'soundscape-fire', 
+        audioUrl: 'https://www.soundjay.com/misc/sounds/fire-01.wav',
+        youtubeId: 'g6Ye4xwXyAw',
+        fallbackUrl: 'https://www.soundjay.com/misc/sounds/fire-02.wav',
+        description: 'Warm crackling fireplace sounds for comfort and grounding',
+        category: 'comfort'
+    },
 ];
 
 export const mockWeeklySentiment = [

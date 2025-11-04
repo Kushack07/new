@@ -6,6 +6,7 @@ import { ref, query, orderByChild, get } from 'firebase/database';
 import { redisCache } from '@/lib/redis-cache';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import type { JournalEntryData } from '@/lib/definitions';
+import { getMoodEmoji } from '@/lib/mood-utils';
 
 interface DayMood {
   date: string; // YYYY-MM-DD
@@ -142,14 +143,4 @@ export function MoodCalendar() {
   );
 }
 
-function getMoodEmoji(mood: string): string {
-  const moodMap: Record<string, string> = {
-    'Awesome': '😄',
-    'Good': '😊',
-    'Meh': '😐',
-    'Bad': '😕',
-    'Awful': '😩',
-  };
-  return moodMap[mood] || '😊';
-}
 

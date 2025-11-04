@@ -84,8 +84,35 @@ export function JournalSection({ onAnalysisComplete }: { onAnalysisComplete: (st
   useEffect(() => {
     if (debouncedTextValue.trim().length > 10) {
       startSuggestionTransition(async () => {
-        const { suggestion: newSuggestion } = await generateSuggestion({ text: debouncedTextValue });
-        setSuggestion(newSuggestion);
+        try {
+          // Use direct API route for more reliable suggestions
+          const response = await fetch('/api/ai-suggestion', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ text: debouncedTextValue }),
+          });
+          
+          if (response.ok) {
+            const { suggestion: newSuggestion } = await response.json();
+            setSuggestion(newSuggestion);
+          } else {
+            // Fallback to original method
+            const { suggestion: newSuggestion } = await generateSuggestion({ text: debouncedTextValue });
+            setSuggestion(newSuggestion);
+          }
+        } catch (error) {
+          console.error('Suggestion generation failed:', error);
+          // Fallback to original method
+          try {
+            const { suggestion: newSuggestion } = await generateSuggestion({ text: debouncedTextValue });
+            setSuggestion(newSuggestion);
+          } catch (fallbackError) {
+            console.error('Fallback suggestion also failed:', fallbackError);
+            setSuggestion('');
+          }
+        }
       });
     } else {
       setSuggestion('');

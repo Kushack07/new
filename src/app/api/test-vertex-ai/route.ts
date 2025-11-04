@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Missing AI API key' }, { status: 500 });
     }
 
-    const model = process.env.GOOGLE_AI_MODEL || 'gemini-1.5-flash';
+    const model = process.env.GOOGLE_AI_MODEL || 'gemini-2.5-flash';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
     const res = await fetch(url, {

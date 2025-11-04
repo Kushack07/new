@@ -4,9 +4,8 @@ import { useState, useRef, useEffect, type FormEvent } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Loader2, Mic, Send, Square, User, Zap } from 'lucide-react';
+import { Loader2, Mic, Send, Square, User, Zap, ChevronDown } from 'lucide-react';
 import { getDialogflowResponse, transcribeAudio, textToSpeech, getPersonalizedChatResponse } from '@/app/actions';
 import { useUser, useDatabase } from '@/firebase';
 import { ref, push, serverTimestamp } from 'firebase/database';
@@ -32,7 +31,14 @@ export function ConversationalAgent() {
   const [isBotResponding, setIsBotResponding] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>([
+    // Add some test messages to see scrolling in action
+    { text: "Hello! How are you feeling today?", sender: 'bot', timestamp: Date.now() },
+    { text: "I'm feeling a bit stressed about work", sender: 'user', timestamp: Date.now() },
+    { text: "I understand that work stress can be overwhelming. It's completely normal to feel this way. Would you like to try a quick breathing exercise to help you relax?", sender: 'bot', timestamp: Date.now() },
+    { text: "Yes, that would be helpful", sender: 'user', timestamp: Date.now() },
+    { text: "Great! Let's do a simple 4-7-8 breathing exercise. Breathe in for 4 counts, hold for 7, then exhale for 8. Ready?", sender: 'bot', timestamp: Date.now() },
+  ]);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -42,10 +48,13 @@ export function ConversationalAgent() {
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
+      // Use setTimeout to ensure DOM is updated
+      setTimeout(() => {
+        scrollAreaRef.current?.scrollTo({
+          top: scrollAreaRef.current.scrollHeight,
+          behavior: 'smooth',
+        });
+      }, 100);
     }
   };
 
@@ -96,28 +105,41 @@ export function ConversationalAgent() {
       let response: string;
       let suggestedExercise: any;
 
-      // Try to use the new personalized chat response first
+      // Use direct API call with better error handling
       try {
-        const personalizedResponse = await getPersonalizedChatResponse({
-          message: messageText,
-          chatHistory: formattedChatHistory,
-          userPreferences: formattedPreferences,
+        const chatResponse = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            message: messageText,
+            chatHistory: formattedChatHistory.slice(-5), // Last 5 messages for context
+            preferences: formattedPreferences
+          }),
         });
         
-        response = personalizedResponse.response;
-        suggestedExercise = personalizedResponse.suggestedExercise;
-      } catch (personalizedError) {
-        console.warn('Personalized chat failed, falling back to Dialogflow:', personalizedError);
+        if (chatResponse.ok) {
+          const chatData = await chatResponse.json();
+          response = chatData.response || "I'm here to listen and support you! 💙";
+          suggestedExercise = chatData.suggestedExercise;
+        } else {
+          throw new Error(`Chat API failed: ${chatResponse.status}`);
+        }
+      } catch (chatError) {
+        console.warn('Chat API failed, using intelligent fallback:', chatError);
         
-        // Fallback to Dialogflow if personalized response fails
-        const history = messages.slice(-10);
-        const dialogflowResponse = await getDialogflowResponse({
-          message: messageText,
-          history: history,
-        });
-        
-        response = dialogflowResponse.response;
-        suggestedExercise = dialogflowResponse.suggestedExercise;
+        // Intelligent fallback based on message content
+        const lowerMessage = messageText.toLowerCase();
+        if (lowerMessage.includes('sad') || lowerMessage.includes('down')) {
+          response = "I hear that you're feeling down. It's okay to have these feelings - they're valid. Would you like to try a gentle breathing exercise or write about what's on your mind? I'm here with you. 💙";
+        } else if (lowerMessage.includes('anxious') || lowerMessage.includes('worried') || lowerMessage.includes('stress')) {
+          response = "Anxiety can feel overwhelming, but you're not alone. Try taking three deep breaths with me: in for 4, hold for 4, out for 4. Sometimes just acknowledging our feelings helps. What's making you feel this way? 🌸";
+        } else if (lowerMessage.includes('happy') || lowerMessage.includes('good') || lowerMessage.includes('great')) {
+          response = "I love hearing that you're feeling good! It's wonderful to celebrate these positive moments. What's bringing you joy today? Let's savor this feeling together! ✨";
+        } else if (lowerMessage.includes('tired') || lowerMessage.includes('exhausted')) {
+          response = "Being tired is your body and mind telling you they need care. Have you been getting enough rest? Sometimes a short break, some gentle stretches, or just acknowledging that it's okay to rest can help. 🌙";
+        } else {
+          response = "Thank you for sharing with me. I'm here to listen and support you through whatever you're experiencing. How are you feeling right now, and what would be most helpful? 💙";
+        }
       }
       
       const botMessage: Message = {
@@ -129,8 +151,9 @@ export function ConversationalAgent() {
       setMessages(prev => [...prev, botMessage]);
       push(conversationRef, botMessage);
       
-      const { audioDataUri } = await textToSpeech({ text: response });
-      playAudio(audioDataUri);
+      // Temporarily disable text-to-speech to avoid Genkit issues
+      // const { audioDataUri } = await textToSpeech({ text: response });
+      // playAudio(audioDataUri);
 
     } catch (error) {
       console.error('Chat response error:', error);
@@ -142,8 +165,9 @@ export function ConversationalAgent() {
       };
       setMessages(prev => [...prev, errorMessage]);
       push(conversationRef, errorMessage);
-      const { audioDataUri } = await textToSpeech({ text: errorMessageText });
-      playAudio(audioDataUri);
+      // Temporarily disable text-to-speech to avoid Genkit issues
+      // const { audioDataUri } = await textToSpeech({ text: errorMessageText });
+      // playAudio(audioDataUri);
 
     } finally {
       setIsBotResponding(false);
@@ -202,19 +226,33 @@ export function ConversationalAgent() {
   const isLoading = isBotResponding || isTranscribing;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <RaccuIconAnimated className="w-8 h-8" />
-          Chat with Raccu
-        </CardTitle>
-        <CardDescription>
-          Hey there! I’m Raccu, your little emotional support buddy. Here to listen, understand, and help you feel better.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-72 w-full pr-4" ref={scrollAreaRef}>
-          <div className="space-y-4">
+    <div className="flex flex-col h-full">
+      {/* Welcome message for first time users */}
+      {messages.length === 0 && (
+        <div className="p-4 bg-muted/20 border-b border-border/30">
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <RaccuIconAnimated className="w-6 h-6 text-primary" />
+            </div>
+            <div className="text-sm text-muted-foreground">
+              <p className="font-medium text-foreground mb-1">Hey there! 👋</p>
+              <p>I'm Raccu, your emotional support buddy. I'm here to listen, understand, and help you feel better. How are you doing today?</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Messages Area */}
+      <div className="flex-1 overflow-hidden relative">
+        <div 
+          className="h-full w-full overflow-y-auto px-4 py-4 scroll-smooth scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100" 
+          ref={scrollAreaRef}
+          style={{ 
+            scrollbarWidth: 'thin',
+            scrollbarColor: '#cbd5e0 #f7fafc'
+          }}
+        >
+          <div className="space-y-4 pb-4">
             {messages.map((message, index) => (
               <div key={index} className={`flex items-start gap-3 ${message.sender === 'user' ? 'justify-end' : ''}`}>
                 {message.sender === 'bot' && (
@@ -260,21 +298,40 @@ export function ConversationalAgent() {
               </div>
             )}
           </div>
-        </ScrollArea>
+        </div>
         <audio ref={audioRef} className="hidden" />
-      </CardContent>
-      <CardFooter>
+        
+        {/* Scroll to bottom button */}
+        {messages.length > 3 && (
+          <Button
+            onClick={scrollToBottom}
+            size="sm"
+            variant="outline"
+            className="absolute bottom-4 right-4 h-8 w-8 p-0 rounded-full shadow-lg bg-white/90 dark:bg-black/90 hover:bg-white dark:hover:bg-black border-2"
+          >
+            <ChevronDown className="w-4 h-4" />
+          </Button>
+        )}
+      </div>
+
+      {/* Input Area */}
+      <div className="p-4 border-t border-border/30 bg-white/50 dark:bg-black/10">
         <form onSubmit={handleSubmit} className="flex w-full items-center space-x-2">
           <Input
             id="message"
             placeholder="Type or record your message..."
-            className="flex-1"
+            className="flex-1 bg-white/70 dark:bg-black/20 border-border/50"
             autoComplete="off"
             value={input}
             onChange={e => setInput(e.target.value)}
             disabled={isLoading}
           />
-          <Button type="submit" size="icon" disabled={isLoading || !input.trim()}>
+          <Button 
+            type="submit" 
+            size="icon" 
+            disabled={isLoading || !input.trim()}
+            className="bg-primary hover:bg-primary/90"
+          >
             {isBotResponding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span className="sr-only">Send</span>
           </Button>
@@ -289,7 +346,21 @@ export function ConversationalAgent() {
             {isTranscribing ? <Loader2 className="h-4 w-4 animate-spin" /> : (isRecording ? <Square /> : <Mic />)}
           </Button>
         </form>
-      </CardFooter>
-    </Card>
+        
+        {/* Status indicators */}
+        {isRecording && (
+          <div className="flex items-center gap-2 mt-2 text-xs text-red-600">
+            <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+            <span>Recording... Speak now</span>
+          </div>
+        )}
+        {isTranscribing && (
+          <div className="flex items-center gap-2 mt-2 text-xs text-blue-600">
+            <Loader2 className="w-3 h-3 animate-spin" />
+            <span>Processing your voice...</span>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

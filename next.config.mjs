@@ -3,9 +3,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
     remotePatterns: [
       {
@@ -74,25 +71,30 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
-    turbo: {
-      rules: {
-        '*.svg': {
-          loaders: ['@svgr/webpack'],
-          as: '*.js',
-        },
+    optimizeCss: true,
+    serverActions: {
+      bodySizeLimit: '2mb',
+      allowedOrigins: ['localhost:3000', '127.0.0.1:*', '127.0.0.1:65104'],
+    },
+  },
+  turbopack: {
+    root: process.cwd(),
+    rules: {
+      '*.svg': {
+        loaders: ['@svgr/webpack'],
+        as: '*.js',
       },
     },
-    optimizeCss: true,
-    serverComponentsExternalPackages: [
-      'genkit',
-      '@genkit-ai/google-genai',
-      '@google-cloud/speech',
-      '@google-cloud/text-to-speech',
-      '@google-cloud/vision',
-      'googleapis',
-      '@tensorflow/tfjs'
-    ],
   },
+  serverExternalPackages: [
+    'genkit',
+    '@genkit-ai/google-genai',
+    '@google-cloud/speech',
+    '@google-cloud/text-to-speech',
+    '@google-cloud/vision',
+    'googleapis',
+    '@tensorflow/tfjs'
+  ],
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
   },

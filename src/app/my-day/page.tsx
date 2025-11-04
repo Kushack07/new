@@ -106,11 +106,14 @@ export default function MyDayPage() {
                         </div>
                     </div>
 
-                    <LiveRaccoon />
-
                     <WhatsNewBanner />
 
                     <TimeBasedDashboard />
+
+                    {/* Emotion Mirror - Optional Feature */}
+                    <div className="mt-8">
+                        <LiveRaccoon />
+                    </div>
 
                     <Card className="shadow-md">
                         <CardHeader>
