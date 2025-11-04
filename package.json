@@ -10,7 +10,7 @@
     "build": "next build",
     "build:analyze": "ANALYZE=true npm run build",
     "build:fast": "NODE_ENV=production next build --experimental-build-mode=compile",
-    "start": "next start",
+    "start": "next start -p $PORT",
     "start:turbo": "next start --turbo",
     "lint": "next lint --fix",
     "lint:fast": "next lint --fix --max-warnings 0",
@@ -59,7 +59,8 @@
     "date-fns": "^3.6.0",
     "dotenv": "^16.6.1",
     "embla-carousel-react": "^8.6.0",
-    "firebase": "^11.9.1",
+    "firebase": "^11.10.0",
+    "firebase-admin": "^13.5.0",
     "framer-motion": "^11.5.7",
     "genkit": "^1.22.0",
     "googleapis": "^164.1.0",
@@ -88,5 +89,13 @@
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
-  }
+  },
+  "description": "",
+  "main": "test-apis.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
 }
